@@ -306,6 +306,7 @@ sites, loot, requirements, sink values and nearest nodes match.
 - [ ] T099 [P] Update the layout table in `README.md` and the working rules in `CLAUDE.md` for `mcp/` and `tools/world-data/`
 - [ ] T100 Audit `mcp/tests/fixtures/` for account identifiers before the repo goes public (research.md R10)
 - [ ] T101 With the user's go-ahead, register the server with Claude Code at user scope per quickstart.md, then run quickstart.md's conversation checks in a new session and record the results
+  - Registered 2026-11-25 with the user's go-ahead (runs from source, reads `mcp/.env`); `claude mcp get` shows it connected, and a client started with the registered command answered list_saves, choose_save latest, whats_built, production_rates and stock against the real saves. The conversation checks wait for the end of the feature.
 
 ---
 

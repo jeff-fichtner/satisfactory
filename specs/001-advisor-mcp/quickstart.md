@@ -35,11 +35,16 @@ Fill `.env` with this machine's locations:
 3. **Real data**: `npm run test:real` passes: every real save reads or is reported
    unreadable with a reason; the largest reads in under 20 s; all blueprints index in under
    60 s; spot values match the game (current phase, coupons, one known belt).
-4. **Register with Claude Code** (user scope), passing the same variables:
+4. **Register with Claude Code** (user scope). The server runs from source, so each new
+   session gets the current code with no build step, and it reads the same `mcp/.env` as
+   the real-data suite, so the settings live in one place (a missing `.env` stops Node at
+   start with an error naming the file):
 
    ```powershell
-   claude mcp add satisfactory --scope user -e SATISFACTORY_INSTALL=... -e SATISFACTORY_SAVE_DIRS=... -e SATISFACTORY_BLUEPRINT_DIR=... -e SATISFACTORY_REPO_BLUEPRINTS=... -e SATISFACTORY_WORLD_DATA=... -- node C:\dev\games\satisfactory\mcp\dist\server.js
+   claude mcp add satisfactory --scope user -- node --env-file=C:/dev/games/satisfactory/mcp/.env C:/dev/games/satisfactory/mcp/node_modules/tsx/dist/cli.mjs C:/dev/games/satisfactory/mcp/src/server.ts
    ```
+
+   `claude mcp get satisfactory` then shows it connected.
 
 5. **In a new Claude Code session**, ask and expect:
    - "What saves do I have?" → the list, `grass_1.11` newest.
