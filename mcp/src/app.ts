@@ -1,0 +1,18 @@
+import { join } from 'node:path';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { loadConfig } from './config.js';
+import { loadCatalog } from './gamedata/catalog.js';
+import { SaveStore } from './save/saves.js';
+import type { ToolContext } from './tools/context.js';
+import { registerSaveTools } from './tools/saves.js';
+
+/** Builds the server and its tools. Throws when configuration or game data is unusable. */
+export function createServer(env: Record<string, string | undefined> = process.env): McpServer {
+  const config = loadConfig(env);
+  const catalog = loadCatalog(join(config.install, 'CommunityResources', 'Docs', 'en-US.json'));
+  const ctx: ToolContext = { config, catalog, saves: new SaveStore(config.saveDirs) };
+
+  const server = new McpServer({ name: 'satisfactory', version: '0.1.0' });
+  registerSaveTools(server, ctx);
+  return server;
+}
