@@ -50,7 +50,10 @@ export function parseSaveBytes(name: string, bytes: ArrayBuffer): RawSave {
   const objects: SaveObject[] = [];
   const taken = new Set<string>();
   for (const level of Object.values(save.levels)) {
-    objects.push(...level.objects);
+    // One push per object: spreading a large level into push() exceeds the call stack.
+    for (const object of level.objects) {
+      objects.push(object);
+    }
     for (const ref of level.collectables) {
       taken.add(ref.pathName);
     }

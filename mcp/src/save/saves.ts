@@ -156,17 +156,22 @@ export class SaveStore {
     } else if (saves.some((s) => s.session === spec)) {
       this.choice = { kind: 'session', session: spec };
     } else {
-      const wanted = spec.toLowerCase().replace(/\.sav$/, '');
-      const match = saves.find(
-        (s) =>
-          s.saveName.toLowerCase() === wanted || s.fileName.toLowerCase().replace(/\.sav$/, '') === wanted,
-      );
+      const match = matchSave(saves, spec);
       if (match === undefined) {
         throw new UnreadableSaveError(`No save or session named "${spec}".`);
       }
       this.choice = { kind: 'pinned', path: match.path };
     }
     return this.current();
+  }
+
+  /** A save by save name or file name, without changing what later answers come from. */
+  find(name: string): SaveRef {
+    const match = matchSave(this.list().saves, name);
+    if (match === undefined) {
+      throw new UnreadableSaveError(`No save named "${name}".`);
+    }
+    return toRef(match, 'pinned');
   }
 
   /** The save to answer from now: the pinned save, or the chosen session's newest save. */
@@ -229,4 +234,11 @@ function toRef(info: SaveInfo, followMode: SaveRef['followMode']): SaveRef {
     buildVersion: info.buildVersion,
     followMode,
   };
+}
+
+function matchSave(saves: SaveInfo[], spec: string): SaveInfo | undefined {
+  const wanted = spec.toLowerCase().replace(/\.sav$/, '');
+  return saves.find(
+    (s) => s.saveName.toLowerCase() === wanted || s.fileName.toLowerCase().replace(/\.sav$/, '') === wanted,
+  );
 }

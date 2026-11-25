@@ -4,6 +4,7 @@ import { loadConfig } from './config.js';
 import { loadCatalog } from './gamedata/catalog.js';
 import { SaveStore } from './save/saves.js';
 import type { ToolContext } from './tools/context.js';
+import { registerFactoryTools } from './tools/factory.js';
 import { registerSaveTools } from './tools/saves.js';
 
 /** Builds the server and its tools. Throws when configuration or game data is unusable. */
@@ -14,5 +15,6 @@ export function createServer(env: Record<string, string | undefined> = process.e
 
   const server = new McpServer({ name: 'satisfactory', version: '0.1.0' });
   registerSaveTools(server, ctx);
+  registerFactoryTools(server, ctx);
   return server;
 }

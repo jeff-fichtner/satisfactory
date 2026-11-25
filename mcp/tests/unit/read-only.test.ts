@@ -25,6 +25,11 @@ function snapshot(dir: string): string[] {
 const calls: [string, Record<string, unknown>][] = [
   ['list_saves', {}],
   ['choose_save', { save: 'grass_1.11' }],
+  ['whats_built', {}],
+  ['whats_built', { type: 'Smelter' }],
+  ['production_rates', {}],
+  ['stock', { save: 'early-later' }],
+  ['compare_saves', { from: 'early', to: 'early-later' }],
 ];
 
 describe('the server never changes game data', () => {
@@ -48,7 +53,7 @@ describe('the server never changes game data', () => {
     const server = await connect(fixture.env);
     try {
       const offered = await server.listTools();
-      expect(offered.sort()).toEqual(calls.map(([name]) => name).sort());
+      expect(offered.sort()).toEqual([...new Set(calls.map(([name]) => name))].sort());
       for (const [name, args] of calls) {
         const answer = await server.call(name, args);
         expect(answer.isError, `${name}: ${answer.text}`).toBe(false);

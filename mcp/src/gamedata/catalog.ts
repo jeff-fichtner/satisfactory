@@ -153,13 +153,16 @@ export function parseDocs(groups: NativeGroup[]): Catalog {
       for (const cls of group.Classes) {
         const className = str(cls, 'ClassName');
         const sink = str(cls, 'mResourceSinkPoints');
+        const form = parseForm(str(cls, 'mForm'));
+        // The export gives fluid energy per litre; the catalog uses cubic metres.
+        const energyScale = form === 'liquid' || form === 'gas' ? 1000 : 1;
         items.set(className, {
           className,
           displayName: str(cls, 'mDisplayName'),
-          form: parseForm(str(cls, 'mForm')),
+          form,
           sinkPoints:
             sink === '' || sink === '0' ? null : parseNumber(sink, `${className}.mResourceSinkPoints`),
-          energyValue: num(cls, 'mEnergyValue', 0),
+          energyValue: num(cls, 'mEnergyValue', 0) * energyScale,
           stackSize: str(cls, 'mStackSize'),
         });
       }

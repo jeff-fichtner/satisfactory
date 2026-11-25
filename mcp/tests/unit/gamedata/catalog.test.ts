@@ -31,8 +31,9 @@ describe('items', () => {
     expect(catalog.items.get('Desc_Water_C')?.form).toBe('liquid');
   });
 
-  it('reads energy values for fuels', () => {
+  it('reads energy values for fuels, per item for solids and per cubic metre for fluids', () => {
     expect(catalog.items.get('Desc_Coal_C')?.energyValue).toBe(300);
+    expect(catalog.items.get('Desc_LiquidFuel_C')?.energyValue).toBe(750);
   });
 });
 

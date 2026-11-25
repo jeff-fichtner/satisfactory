@@ -1,13 +1,15 @@
 /**
  * Writes tests/fixtures/docs-sample.json: a small subset of the install's game data
  * (CommunityResources/Docs/en-US.json) in the same format (UTF-16 LE with BOM, same
- * native-class grouping). It keeps a handful of recipes, buildings and schematics and
- * every item and building they reference, so the sample is internally consistent.
+ * native-class grouping). It keeps a handful of recipes, buildings and schematics, every
+ * class the fixture saves and blueprints reference, and every item and building those
+ * reference in turn, so the sample is internally consistent.
  *
  * Run: npx tsx --env-file=.env scripts/make-docs-sample.ts
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Parser } from '@etothepii/satisfactory-file-parser';
 import { required } from '../src/config.js';
 
 interface NativeGroup {
@@ -63,22 +65,82 @@ for (const type of ['EST_Milestone', 'EST_Alternate']) {
 }
 
 const keep = new Set<string>([...recipes, ...buildings, ...schematics]);
-// Pull in every item referenced by kept recipes and schematic costs, and every building
-// a kept recipe is produced in.
-for (const name of [...keep]) {
+
+// Everything the fixture saves and blueprints reference (buildings, recipes, items, fuels),
+// so tests over the fixtures see the same game data the real install would give them.
+const fixturesDir = join(import.meta.dirname, '..', 'tests', 'fixtures');
+function collectClassNames(node: unknown, out: Set<string>): void {
+  if (typeof node === 'string') {
+    const m = /\.([A-Za-z0-9_-]+_C)$/.exec(node);
+    if (m?.[1] !== undefined) out.add(m[1]);
+  } else if (Array.isArray(node)) {
+    for (const item of node) collectClassNames(item, out);
+  } else if (typeof node === 'object' && node !== null) {
+    for (const value of Object.values(node)) collectClassNames(value, out);
+  }
+}
+const referenced = new Set<string>();
+for (const file of readdirSync(fixturesDir).filter((f) => f.endsWith('.sav'))) {
+  collectClassNames(
+    Parser.ParseSave(file, new Uint8Array(readFileSync(join(fixturesDir, file))).buffer),
+    referenced,
+  );
+}
+const blueprintRoot = join(fixturesDir, 'blueprints');
+for (const session of readdirSync(blueprintRoot)) {
+  for (const file of readdirSync(join(blueprintRoot, session)).filter((f) => f.endsWith('.sbp'))) {
+    const base = join(blueprintRoot, session, file.replace(/\.sbp$/, ''));
+    collectClassNames(
+      Parser.ParseBlueprintFiles(
+        file,
+        new Uint8Array(readFileSync(`${base}.sbp`)).buffer,
+        new Uint8Array(readFileSync(`${base}.sbpcfg`)).buffer,
+      ),
+      referenced,
+    );
+  }
+}
+for (const name of referenced) {
+  if (byName.has(name)) keep.add(name);
+}
+
+// A building's cost comes from the recipe that produces its descriptor.
+const recipeGroup = docs.find((g) => g.NativeClass.includes("FGRecipe'"));
+function buildRecipeOf(building: string): string | undefined {
+  const descriptor = `${building.replace(/^Build_/, 'Desc_')}'`;
+  const match = recipeGroup?.Classes.find(
+    (r) => typeof r.mProduct === 'string' && r.mProduct.includes(descriptor),
+  );
+  return match === undefined ? undefined : String(match.ClassName);
+}
+
+// Pull in every item referenced by kept recipes and schematic costs, every building a kept
+// recipe is produced in, and the build recipe of every kept building.
+const pending = [...keep];
+const enqueue = (name: string): void => {
+  if (!keep.has(name)) {
+    keep.add(name);
+    pending.push(name);
+  }
+};
+for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
   const entry = byName.get(name);
   if (entry === undefined) throw new Error(`${name} not in game data`);
   const { cls } = entry;
+  if (name.startsWith('Build_')) {
+    const recipe = buildRecipeOf(name);
+    if (recipe !== undefined) enqueue(recipe);
+  }
   for (const field of ['mIngredients', 'mProduct', 'mCost', 'mProducedIn']) {
     const value = cls[field];
     for (const ref of classNamesIn(typeof value === 'string' ? value : '')) {
-      if (byName.has(ref)) keep.add(ref);
+      if (byName.has(ref)) enqueue(ref);
     }
   }
   if (Array.isArray(cls.mFuel)) {
     for (const fuel of cls.mFuel as Record<string, string>[]) {
       for (const ref of [fuel.mFuelClass, fuel.mSupplementalResourceClass, fuel.mByproduct]) {
-        if (ref !== undefined && byName.has(ref)) keep.add(ref);
+        if (ref !== undefined && byName.has(ref)) enqueue(ref);
       }
     }
   }

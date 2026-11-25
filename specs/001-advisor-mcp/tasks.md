@@ -81,20 +81,20 @@ hand-checked values in `mcp/tests/fixtures/README.md`.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T025 [P] [US1] Write failing tests for building extraction in `mcp/tests/unit/save/model.test.ts`: counts per type including lightweight buildables; production buildings with recipe, clock speed, amplification, idle state and position (`data-model.md` Building.recipe, Building.clockSpeed, Building.amplification, Building.idle)
-- [ ] T026 [P] [US1] Write failing tests for rates in `mcp/tests/unit/save/rates.test.ts`: per-item produced and consumed per minute, generators' fuel burned and waste produced, idle buildings excluded, overclock and somersloop amplification applied, `data-model.md` ItemRate.status shortfall/surplus/balanced
-- [ ] T027 [P] [US1] Write failing tests for stock in `mcp/tests/unit/save/stock.test.ts`: containers, player inventory and dimensional depot separately and in total (`data-model.md` Stock)
-- [ ] T028 [P] [US1] Write failing tests for save comparison in `mcp/tests/unit/save/compare.test.ts`: built, removed and changed buildings, new unlocks, stock and delivery deltas between two fixture saves of one session (`data-model.md` SaveDiff)
-- [ ] T029 [P] [US1] Write failing tests for unknown content in `mcp/tests/unit/save/unknown.test.ts`: a building or item missing from the catalog is reported by internal name and does not stop the rest
+- [X] T025 [P] [US1] Write failing tests for building extraction in `mcp/tests/unit/save/model.test.ts`: counts per type including lightweight buildables; production buildings with recipe, clock speed, amplification, idle state and position (`data-model.md` Building.recipe, Building.clockSpeed, Building.amplification, Building.idle)
+- [X] T026 [P] [US1] Write failing tests for rates in `mcp/tests/unit/save/rates.test.ts`: per-item produced and consumed per minute, generators' fuel burned and waste produced, idle buildings excluded, overclock and somersloop amplification applied, `data-model.md` ItemRate.status shortfall/surplus/balanced
+- [X] T027 [P] [US1] Write failing tests for stock in `mcp/tests/unit/save/stock.test.ts`: containers, player inventory and dimensional depot separately and in total (`data-model.md` Stock)
+- [X] T028 [P] [US1] Write failing tests for save comparison in `mcp/tests/unit/save/compare.test.ts`: built, removed and changed buildings, new unlocks, stock and delivery deltas between two fixture saves of one session (`data-model.md` SaveDiff)
+- [X] T029 [P] [US1] Write failing tests for unknown content in `mcp/tests/unit/save/unknown.test.ts`: a building or item missing from the catalog is reported by internal name and does not stop the rest
 
 ### Implementation for User Story 1
 
-- [ ] T030 [US1] Implement the save model (buildings with `data-model.md` Building.recipe, Building.clockSpeed, Building.amplification, Building.idle; lightweight buildables; unknown content) in `mcp/src/save/model.ts` until T025 and T029 pass
-- [ ] T031 [US1] Implement per-item rates with `data-model.md` ItemRate.status in `mcp/src/save/rates.ts` until T026 passes
-- [ ] T032 [P] [US1] Implement stock in `mcp/src/save/stock.ts` until T027 passes
-- [ ] T033 [P] [US1] Implement save comparison in `mcp/src/save/compare.ts` until T028 passes
-- [ ] T034 [US1] Implement tools `list_saves` and `choose_save` in `mcp/src/tools/saves.ts` and `whats_built`, `production_rates`, `stock`, `compare_saves` in `mcp/src/tools/factory.ts`, registered in `mcp/src/server.ts`, per contracts/mcp-tools.md
-- [ ] T035 [US1] Write the real-data test `mcp/tests/real/read-save.real.test.ts`: every real save reads or is reported unreadable with a reason; the largest real save answers `whats_built` in under 20 s; a follow-up answers in under 2 s; `grass_1.11` is newest
+- [X] T030 [US1] Implement the save model (buildings with `data-model.md` Building.recipe, Building.clockSpeed, Building.amplification, Building.idle; lightweight buildables; unknown content) in `mcp/src/save/model.ts` until T025 and T029 pass
+- [X] T031 [US1] Implement per-item rates with `data-model.md` ItemRate.status in `mcp/src/save/rates.ts` until T026 passes
+- [X] T032 [P] [US1] Implement stock in `mcp/src/save/stock.ts` until T027 passes
+- [X] T033 [P] [US1] Implement save comparison in `mcp/src/save/compare.ts` until T028 passes
+- [X] T034 [US1] Implement tools `list_saves` and `choose_save` in `mcp/src/tools/saves.ts` and `whats_built`, `production_rates`, `stock`, `compare_saves` in `mcp/src/tools/factory.ts`, registered in `mcp/src/server.ts`, per contracts/mcp-tools.md
+- [X] T035 [US1] Write the real-data test `mcp/tests/real/read-save.real.test.ts`: every real save reads or is reported unreadable with a reason; the largest real save answers `whats_built` in under 20 s; a follow-up answers in under 2 s; `grass_1.11` is newest
 
 **Checkpoint**: User Story 1 works on its own; the server is usable for "what's built and what am I short on".
 
