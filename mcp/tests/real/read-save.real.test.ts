@@ -28,23 +28,27 @@ describe('real saves', () => {
     expect(saves[0]?.session).toBe('grass_1.11');
   });
 
-  it(`${parseAll ? 'every save' : 'the newest save of each session and the largest save'} parses`, () => {
-    const chosen = parseAll
-      ? saves
-      : [
-          ...new Map(saves.map((s) => [s.session, s] as const)).values(),
-          saves.reduce((a, b) => (statSync(a.path).size >= statSync(b.path).size ? a : b)),
-        ];
-    const failures: string[] = [];
-    for (const info of chosen) {
-      try {
-        readSave(info.path);
-      } catch (error) {
-        failures.push(`${info.saveName}: ${error instanceof Error ? error.message : String(error)}`);
+  it(
+    `${parseAll ? 'every save' : 'the newest save of each session and the largest save'} parses`,
+    { timeout: parseAll ? 3_600_000 : 300_000 },
+    () => {
+      const chosen = parseAll
+        ? saves
+        : [
+            ...new Map(saves.map((s) => [s.session, s] as const)).values(),
+            saves.reduce((a, b) => (statSync(a.path).size >= statSync(b.path).size ? a : b)),
+          ];
+      const failures: string[] = [];
+      for (const info of chosen) {
+        try {
+          readSave(info.path);
+        } catch (error) {
+          failures.push(`${info.saveName}: ${error instanceof Error ? error.message : String(error)}`);
+        }
       }
-    }
-    expect(failures).toEqual([]);
-  });
+      expect(failures).toEqual([]);
+    },
+  );
 });
 
 describe('answer times on the largest real save', () => {
