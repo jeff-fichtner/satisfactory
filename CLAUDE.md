@@ -17,8 +17,9 @@ These paths differ per machine. Code takes them from configuration and fails lou
 one is missing or wrong; it never guesses a default.
 
 ## Working rules
-- Game files, saves and the mod manager's config are read-only to tooling unless the
-  user asks for a write. Never modify a save in place: write a new file beside it.
+- Saves, blueprints, game files and the mod manager's config may be changed, but only
+  non-destructively: write beside the original or back it up first, write atomically,
+  never delete what the user made without being asked, and report what changed.
 - Saves and blueprints are binary; the parser is `@etothepii/satisfactory-file-parser`.
 - The Unreal/SML mod project lives outside this repo, on D:.
 - Published Artifacts live in `artifacts/`.

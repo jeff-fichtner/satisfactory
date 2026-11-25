@@ -1,50 +1,96 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Satisfactory Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Specs Stay in Spec Spaces
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+`specs/`, `.specify/` and `.claude/` are AI-assist scaffolding. Shipped code (`src/`,
+`tests/`, scripts, `README.md`, `docs/`) MUST stand on its own: it never references specs,
+requirement numbers or principle numbers, and states each rule directly instead.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Rationale: a reader of the code may not have the workflow that produced it.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Convention Over Configuration
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+The tooling (Spec Kit, the speckit engine, the check gate, the stack below) is set up and
+complete. Features MUST use it as it stands and MUST NOT re-decide it per feature. A change
+to the tooling is its own unit of work.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### III. TypeScript Behind One Check Gate
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+Code is TypeScript with strict type checking. Dependencies and the Node version are pinned.
+A single check gate (format + lint + typecheck + test) MUST pass on every commit, not only
+at the end of a feature.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Rationale: the save and blueprint parser is a TypeScript library, and one gate keeps every
+step known-good.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### IV. Careful, Non-Destructive Edits to Game Data
+
+Tooling MAY change saves, blueprints, mod-manager configuration and game-install files when
+a feature calls for it. Every such change MUST be non-destructive:
+
+- The prior state stays recoverable: either the change goes to a new file beside the
+  original, or a timestamped backup is written before the original is replaced.
+- Writes are atomic (write to a temporary file, then rename), so an interrupted write never
+  leaves a half-written file.
+- Nothing the user made (a save, a blueprint, a session folder) is deleted without an
+  explicit request for that deletion.
+- Every write reports what it changed and where the backup is.
+
+Rationale: game data is changed on purpose, often, by the game itself and by this tooling.
+What must never happen is a change that cannot be undone.
+
+### V. No Guessed Paths
+
+Game install, save, blueprint and mod-manager locations come from configuration. A missing
+location, or one that does not exist, MUST stop the program at startup with an error naming
+the setting. Code never falls back to a default location.
+
+Rationale: these paths differ per machine, and a guessed one reads as "no saves found"
+rather than as the configuration mistake it is.
+
+### VI. Tested Against Real Game Data
+
+Parsing, planning and building logic is tested against real game data: small saves and
+blueprints checked into the repo as fixtures, and the game's own recipe data. A separate
+real-data suite runs against the machine's actual saves and blueprints; it reads their
+locations from configuration and fails loudly when they are not configured. The check gate
+runs on the checked-in fixtures; feature verification also runs the real-data suite.
+
+Rationale: made-up data passes tests that real saves fail.
+
+## Technology & Environment
+
+- Runtime: Node.js (version pinned in the repo), TypeScript, npm with exact dependency
+  versions.
+- MCP server built on the official Model Context Protocol TypeScript SDK.
+- Saves and blueprints are read and written with `@etothepii/satisfactory-file-parser`.
+- Recipe, item and building data comes from the game install's `CommunityResources/Docs`
+  export, not from third-party wikis or calculators.
+- The in-game builder is a Satisfactory Mod Loader (Unreal Engine, C++) project that lives
+  outside this repo; this repo holds its specs and the MCP side that talks to it.
+- The primary machine is Windows. Code handles Windows paths and does not assume a POSIX
+  layout.
+
+## Development Workflow
+
+- Each feature is a spec under `specs/`, on its own branch, carried through the speckit
+  engine lifecycle: specify, clarify, plan, tasks, analyze, implement, converge, verify,
+  close.
+- The check gate is green at every commit on a feature branch.
+- The user reviews each feature and approves it before it merges to `main`.
+- Standing product choices are recorded in `decisions.md`, with what was passed over.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs all specs, plans and code in the repo. Every plan's Constitution
+Check confirms compliance with each principle above, and any exception is written into the
+plan with its reason.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Amendments are made with `/speckit-constitution`, only after the user confirms the change in
+conversation. Versioning follows semantic versioning: MAJOR for removing or redefining a
+principle, MINOR for adding a principle or section or materially expanding one, PATCH for
+wording.
+
+**Version**: 1.0.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-24
