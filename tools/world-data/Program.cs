@@ -1,6 +1,6 @@
+using System.Text;
 using CUE4Parse.FileProvider;
-using CUE4Parse.MappingsProvider.Usmap;
-using CUE4Parse.UE4.Versions;
+using CUE4Parse.UE4.Objects.UObject;
 using Newtonsoft.Json;
 using WorldData;
 
@@ -17,25 +17,152 @@ catch (ConfigException e)
 static int Run(string[] args)
 {
     var command = args.Length > 0 ? args[0] : "";
+    var rest = args.Skip(1).ToArray();
     switch (command)
     {
+        case "extract":
+            return Extract(Config.Install(), Config.WorldData());
+        case "fixture":
+            return Fixture(Config.Install(), rest[0], rest.Skip(1).ToHashSet());
         case "usmap":
             return DiagnoseUsmap(Config.Install());
         case "find":
-            return Find(Config.Install(), args.Skip(1).ToArray());
-        case "dump":
-            return Dump(Config.Install(), args.Skip(1).ToArray());
+            return Find(GameFiles.Open(Config.Install()), rest);
         case "classes":
-            return Classes(Config.Install(), args.Skip(1).ToArray());
+            return Classes(GameFiles.Open(Config.Install()), rest);
+        case "dump":
+            return Dump(GameFiles.Open(Config.Install()), rest);
+        case "sample":
+            return Sample(GameFiles.Open(Config.Install()), rest);
+        case "cat":
+            Console.Write(Encoding.UTF8.GetString(GameFiles.Open(Config.Install()).SaveAsset(rest[0])));
+            return 0;
         default:
-            Console.Error.WriteLine("usage: world-data usmap | find <text>... | dump <package path>... | classes <path prefix> [class filter]");
+            Console.Error.WriteLine(
+                """
+                usage: world-data <command>
+                  extract                         write world-<build>.json into SATISFACTORY_WORLD_DATA
+                  usmap                           walk the shipped usmap and report what CUE4Parse cannot read
+                  find <text>...                  list pak files whose path contains every text
+                  classes <path prefix> [filter]  count object classes in the packages under a path
+                  dump <package> [class] [count]  print a package's objects as JSON
+                  sample <class>...               print the first placed object of each class and its root component
+                  cat <file>                      print a text file from the paks
+                """);
             return 2;
     }
 }
 
-static int Classes(string install, string[] args)
+static int Extract(string install, string worldData)
 {
-    var provider = Open(install);
+    var started = DateTime.UtcNow;
+    var build = GameBuild.Read(install);
+    var provider = GameFiles.Open(install);
+    var ini = Encoding.UTF8.GetString(provider.SaveAsset("FactoryGame/Config/DefaultGame.ini"));
+    var source = new MapReader(provider, ini).Read();
+    var world = WorldMapper.Map(source, build.Changelist, build.GameVersion, DateTimeOffset.UtcNow);
+    var path = WorldWriter.Write(worldData, world);
+    Console.WriteLine($"Wrote {path} in {(DateTime.UtcNow - started).TotalSeconds:F0} s (game {build.GameVersion}, build {build.Changelist}):");
+    Console.WriteLine($"  {world.Nodes.Count} nodes, {world.CrashSites.Count} crash sites, {world.Collectibles.Count} collectibles, {world.Pickups.Count} pickups, {world.Phases.Count} phases.");
+    Console.WriteLine($"  {world.Problems.Count} problems{(world.Problems.Count > 0 ? ":" : ".")}");
+    foreach (var problem in world.Problems.Take(20))
+    {
+        Console.WriteLine($"    {problem}");
+    }
+
+    return 0;
+}
+
+/// <summary>
+/// Writes what the reader takes for the named objects (each pod with its debris and pieces), with
+/// every loot pool and phase, as a test fixture for the mapper.
+/// </summary>
+static int Fixture(string install, string outFile, HashSet<string> names)
+{
+    var provider = GameFiles.Open(install);
+    var ini = Encoding.UTF8.GetString(provider.SaveAsset("FactoryGame/Config/DefaultGame.ini"));
+    var source = new MapReader(provider, ini).Read();
+    var byId = source.Actors.ToDictionary(a => WorldMapper.LevelPrefix + a.Name, a => a);
+    var chosen = new List<ActorSource>();
+    void Add(ActorSource actor)
+    {
+        if (!chosen.Contains(actor))
+        {
+            chosen.Add(actor);
+        }
+    }
+
+    foreach (var actor in source.Actors.Where(a => names.Contains(a.Name)))
+    {
+        Add(actor);
+        if (WorldMapper.SoftObjectId(WorldMapper.Find(actor.Properties, "mLinkedCrashSiteDebris")) is { } debrisId && byId.TryGetValue(debrisId, out var debris))
+        {
+            Add(debris);
+            foreach (var piece in WorldMapper.Find(debris.Properties, "mSavedSimulatedDebrisActors")?.Children() ?? [])
+            {
+                if (WorldMapper.SoftObjectId(piece) is { } pieceId && byId.TryGetValue(pieceId, out var pieceActor))
+                {
+                    Add(pieceActor);
+                }
+            }
+        }
+    }
+
+    var missing = names.Except(chosen.Select(a => a.Name)).ToList();
+    if (missing.Count > 0)
+    {
+        Console.Error.WriteLine($"Not in the map: {string.Join(", ", missing)}");
+        return 1;
+    }
+
+    var fixture = source with { Actors = chosen };
+    File.WriteAllText(outFile, JsonConvert.SerializeObject(fixture, Formatting.Indented));
+    Console.WriteLine($"Wrote {chosen.Count} objects, {fixture.Pools.Count} pools and {fixture.Phases.Count} phases to {outFile}.");
+    return 0;
+}
+
+static int DiagnoseUsmap(string install)
+{
+    var (asCue4Parse, asShipped) = Usmap.Diagnose(File.ReadAllBytes(GameFiles.UsmapPath(install)));
+    foreach (var (label, walk) in new[] { ("As CUE4Parse reads it", asCue4Parse), ("With optional properties carrying no inner type", asShipped) })
+    {
+        Console.WriteLine($"{label}: {walk.NameCount} names, {walk.EnumCount} enums, {walk.StructsRead} of {walk.StructCount} structs read.");
+        if (walk.Failure is { } f)
+        {
+            Console.WriteLine($"  First unreadable part: byte {f.Offset}, {f.Context}: {f.Reason}.");
+        }
+
+        Console.WriteLine($"  Optional properties seen: {walk.OptionalUses.Count}");
+    }
+
+    if (asShipped.Failure is null)
+    {
+        Console.WriteLine("Optional properties in the shipped usmap:");
+        foreach (var use in asShipped.OptionalUses)
+        {
+            Console.WriteLine($"  {use}");
+        }
+    }
+
+    return asShipped.Failure is null ? 0 : 1;
+}
+
+static int Find(IFileProvider provider, string[] terms)
+{
+    var matches = provider.Files.Keys
+        .Where(k => terms.All(t => k.Contains(t, StringComparison.OrdinalIgnoreCase)))
+        .ToList();
+    Console.WriteLine($"{matches.Count} of {provider.Files.Count} files match.");
+    foreach (var path in matches.Take(60))
+    {
+        Console.WriteLine($"  {path}");
+    }
+
+    return 0;
+}
+
+static int Classes(IFileProvider provider, string[] args)
+{
     var prefix = args[0];
     var filter = args.Length > 1 ? args[1] : null;
     var counts = new Dictionary<string, int>();
@@ -80,110 +207,57 @@ static int Classes(string install, string[] args)
     return 0;
 }
 
-static string UsmapPath(string install)
+static int Dump(IFileProvider provider, string[] args)
 {
-    return Path.Combine(install, "CommunityResources", "FactoryGame.usmap");
-}
-
-static int DiagnoseUsmap(string install)
-{
-    var (asCue4Parse, asShipped) = Usmap.Diagnose(File.ReadAllBytes(UsmapPath(install)));
-    foreach (var (label, walk) in new[] { ("As CUE4Parse reads it", asCue4Parse), ("With optional properties carrying no inner type", asShipped) })
-    {
-        Console.WriteLine($"{label}: {walk.NameCount} names, {walk.EnumCount} enums, {walk.StructsRead} of {walk.StructCount} structs read.");
-        if (walk.Failure is { } f)
-        {
-            Console.WriteLine($"  First unreadable part: byte {f.Offset}, {f.Context}: {f.Reason}.");
-        }
-
-        Console.WriteLine($"  Optional properties seen: {walk.OptionalUses.Count}");
-    }
-
-    if (asShipped.Failure is null)
-    {
-        Console.WriteLine("Optional properties in the shipped usmap:");
-        foreach (var use in asShipped.OptionalUses)
-        {
-            Console.WriteLine($"  {use}");
-        }
-    }
-
-    return asShipped.Failure is null ? 0 : 1;
-}
-
-static DefaultFileProvider Open(string install)
-{
-    var mappings = new BytesUsmapProvider(Usmap.ToCue4Parse(File.ReadAllBytes(UsmapPath(install))));
-    var paks = Path.Combine(install, "FactoryGame", "Content", "Paks");
-    var provider = new DefaultFileProvider(
-        paks,
-        SearchOption.TopDirectoryOnly,
-        new VersionContainer(EGame.GAME_UE5_6),
-        StringComparer.OrdinalIgnoreCase);
-    provider.MappingsContainer = mappings;
-    provider.Initialize();
-    provider.Mount();
-    return provider;
-}
-
-static int Find(string install, string[] terms)
-{
-    var provider = Open(install);
-    Console.WriteLine($"{provider.Files.Count} files mounted.");
-    var matches = provider.Files.Keys
-        .Where(k => terms.All(t => k.Contains(t, StringComparison.OrdinalIgnoreCase)))
-        .ToList();
-    Console.WriteLine($"{matches.Count} match.");
-    foreach (var path in matches.Take(60))
-    {
-        Console.WriteLine($"  {path}");
-    }
-
-    return 0;
-}
-
-static int Dump(string install, string[] args)
-{
-    // dump <package> [class] [count] [name filter]
-    var provider = Open(install);
     var package = provider.LoadPackage(args[0]);
     var className = args.Length > 1 ? args[1] : null;
     var count = args.Length > 2 ? int.Parse(args[2]) : int.MaxValue;
-    var nameFilter = args.Length > 3 ? args[3] : null;
     var shown = 0;
     for (var i = 0; i < package.ExportMapLength && shown < count; i++)
     {
         var export = package.ExportsLazy[i].Value;
-        if (className is not null && export.Class?.Name.ToString() != className)
+        if (className is null || export.Class?.Name.ToString() == className)
         {
-            continue;
+            Console.WriteLine(JsonConvert.SerializeObject(export, Formatting.Indented));
+            shown++;
         }
-
-        if (nameFilter is not null && !export.Name.Contains(nameFilter, StringComparison.OrdinalIgnoreCase))
-        {
-            continue;
-        }
-
-        Console.WriteLine(JsonConvert.SerializeObject(export, Formatting.Indented));
-        shown++;
     }
 
     return 0;
 }
 
-/// <summary>A CUE4Parse type mappings provider loaded from bytes in memory.</summary>
-internal sealed class BytesUsmapProvider : UsmapTypeMappingsProvider
+static int Sample(IFileProvider provider, string[] classNames)
 {
-    private readonly byte[] bytes;
-
-    public BytesUsmapProvider(byte[] bytes)
+    var wanted = new HashSet<string>(classNames);
+    var packages = provider.Files.Keys
+        .Where(k => k.StartsWith(GameFiles.MapFolder, StringComparison.OrdinalIgnoreCase) && k.EndsWith(".umap"))
+        .OrderBy(k => k.Contains("_Generated_"))
+        .ToList();
+    foreach (var path in packages)
     {
-        this.bytes = bytes;
-        Load(bytes);
+        if (wanted.Count == 0)
+        {
+            break;
+        }
+
+        var package = provider.LoadPackage(path);
+        for (var i = 0; i < package.ExportMapLength; i++)
+        {
+            var export = package.ExportsLazy[i].Value;
+            if (!wanted.Remove(export.Class?.Name.ToString() ?? ""))
+            {
+                continue;
+            }
+
+            Console.WriteLine($"=== {export.Class?.Name} in {path}");
+            Console.WriteLine(JsonConvert.SerializeObject(export, Formatting.Indented));
+            if (export.TryGetValue(out FPackageIndex root, "RootComponent") && root.TryLoad(out var component))
+            {
+                Console.WriteLine("--- root component");
+                Console.WriteLine(JsonConvert.SerializeObject(component, Formatting.Indented));
+            }
+        }
     }
 
-    public override void Reload()
-    {
-        Load(bytes);
-    }
+    return 0;
 }

@@ -13,6 +13,7 @@
     <PackageReference Include="CUE4Parse" Version="1.2.2.202611" />
     <!-- CUE4Parse 1.2.2.202611 pulls Microsoft.Bcl.Memory 9.0.0 (GHSA-73j8-2gch-69rq); pinned to the version CUE4Parse itself moved to. -->
     <PackageReference Include="Microsoft.Bcl.Memory" Version="11.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
 </Project>

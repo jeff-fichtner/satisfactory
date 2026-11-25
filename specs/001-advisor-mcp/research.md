@@ -83,6 +83,13 @@ All findings below were checked hands-on against copies of the user's real files
     save records each rolled choice as `mDismantleRefundsIndex` on the pod or debris object, so
     a site the save holds has exact loot; a site it does not hold yet has possible bundles with
     their odds (data-model.md CrashSite.loot).
+  - Placed item stacks (`FGItemPickup_Spawnable`, 703 on the map) carry no item in the asset
+    files; the save holds each one's item and count, so the world file lists them by id and
+    position (data-model.md Pickup).
+  - The extractor (`world-data extract`) writes the whole world in about 50 s. Checked against
+    the user's newest save: all 2,309 of its world objects, its 409 taken collectibles and the
+    39 nodes its extractors sit on are found by id, and each extractor stands exactly on its
+    node's position.
 - **The R3 fallback choice was not needed**: the spike succeeded, so waiting for CUE4Parse,
   community data and shipping without world data are off the table.
 - **Alternatives considered**: a TypeScript pak reader (none mature for UE5 IoStore with

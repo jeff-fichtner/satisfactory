@@ -19,12 +19,18 @@ the recipe (the game data is malformed or misread), never skipped silently.
 
 ## World (from the extracted world file, per game build)
 
+One file per game build, `world-<build>.json` in `SATISFACTORY_WORLD_DATA`, where build is the
+changelist save headers record (`buildVersion`). It also holds the game version, when it was
+extracted, and `problems`: anything the extractor could not read, by object. Every id is the
+save's object name for that object (`Persistent_Level:PersistentLevel.<name>`).
+
 | Entity | Fields | Notes |
 |---|---|---|
-| ResourceNode | id, resource item, purity (impure, normal, pure), kind (solid, well satellite, geyser), position | id matches the save's object name for that node. |
-| CrashSite | id, position, hardDrive (yes/no), loot: the pools of the pod and its linked debris, each a list of bundles [weight, items [item, amount]], openRequirement (power MW, or items [item, amount], or none) | Unknown parts are recorded as unknown. The game rolls one bundle per pool; the world file holds the pools, the save holds the roll. |
+| ResourceNode | id, kind (node, geyser, well satellite, well core), resource item, purity (impure, normal, pure; none for a well core), position, core (a satellite's well core) | A node is mined or pumped by miners and oil extractors; wells are a core plus satellites. |
+| CrashSite | id, position, hardDrive (yes/no), loot: one source per object that gives loot (the pod, its debris marker, its debris pieces and ship wreckage), each with its pool's bundles [weight, items [item, amount]], openRequirement (power MW, or items [item, amount], or none) | Unknown parts are recorded as unknown. The game rolls one bundle per pool; the world file holds the pools, the save holds the roll. |
 | Collectible | id, kind (somersloop, mercer sphere, power slug blue/yellow/purple), position | |
-| PhaseCost | phase, items [item, amount] | Space elevator phases in order. |
+| Pickup | id, position | An item stack placed in the world. The game decides its item and count in play; the save holds them (`mPickupItems`), the asset files do not. |
+| PhaseCost | phase, id (the game phase asset), lastTier (the last milestone tier the phase opens), items [item, amount] | Space elevator phases in order; phase 0 costs nothing. |
 
 ## Save model (built from one save)
 
