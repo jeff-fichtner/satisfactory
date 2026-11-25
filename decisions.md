@@ -1,0 +1,8 @@
+# Decisions
+
+Standing choices for this repo. Newest at the bottom.
+
+| Date | Decision | Chosen | Passed over |
+|---|---|---|---|
+| 2026-11-24 | How blueprints fit together | Start from the existing in-game blueprints (about 790 across six sessions) and standardize later | A standard grid of same-size blocks from the start; custom per-product builds |
+| 2026-11-24 | How the AI plays | One MCP server, grown in stages: **advisor** (reads saves), then **live view** (reads the running game), then **builder** (a mod that places buildings and blueprints on request). No player body: the AI builds, it doesn't walk around | Starting the Unreal mod setup in parallel with the advisor; a visible companion character |

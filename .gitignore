@@ -1,0 +1,19 @@
+# Save files — large, change constantly
+saves/*
+!saves/.gitkeep
+*.sav
+
+# Node tooling in tools/
+node_modules/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+
+# Spec Kit scaffolding: generated or machine-local, never committed
+.specify/extensions/*/.specify-dev/
+.specify/extensions/*/local-config.yml
+.claude/settings.local.json
+specs/**/*.html

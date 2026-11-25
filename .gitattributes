@@ -1,0 +1,5 @@
+# Blueprint files are binary — don't diff or normalize line endings
+*.sbp    binary
+*.sbpcfg binary
+*.png    binary
+*.jpg    binary
