@@ -416,8 +416,9 @@ in a plan.
 
 ### Edge Cases
 
-- A configured location (game install, save folder, blueprint folder, repo library) is
-  missing or does not exist: the server stops at startup with an error naming the setting.
+- A configured location (game install, save folder, blueprint folder, repo library, world
+  data folder) is missing or does not exist: the server stops at startup with an error
+  naming the setting.
 - A save the reader cannot parse (an older or newer game version, a corrupt file): that
   save is reported as unreadable with the reason; other saves still list.
 - A save is being written by the game at the moment it is read (an autosave in progress):
@@ -455,9 +456,9 @@ in a plan.
 **Configuration and safety (all stages)**
 
 - **FR-001**: The system MUST take the game install location, one or more save folders,
-  the game's blueprint folder and the repo's blueprint library location from configuration,
-  and MUST stop at startup with an error naming the setting when any is missing or does not
-  exist.
+  the game's blueprint folder, the repo's blueprint library location and the folder of
+  extracted world data from configuration, and MUST stop at startup with an error naming the
+  setting when any is missing or does not exist.
 - **FR-002**: The system MUST NOT write, move or delete anything in the game install, save
   folders, blueprint folders or mod-manager configuration.
 - **FR-003**: The system MUST report buildings and items not found in the game data or the
