@@ -110,9 +110,10 @@ and unlocks match; `game_info` answers for an item the save never reached.
 
 ### World-data spike (blocks phase costs here and all of User Story 3)
 
-- [ ] T036 [US2] Create `tools/world-data/WorldData.csproj` (.NET 10, CUE4Parse) and a diagnostic in `tools/world-data/Program.cs` that reads the shipped usmap section by section and reports the first property it cannot read (research.md R3)
-- [ ] T037 [US2] Fix the usmap reading (local patch to CUE4Parse, or a contributed fix) and confirm the extractor reads one resource node's resource and purity, one drop pod's loot and opening requirement, and one space elevator phase's cost; record the outcome in research.md R3
-- [ ] T038 [US2] **Gate**: if T037 fails, stop and bring the user the choice in research.md R3 before any further task in this phase or Phase 5
+- [X] T036 [US2] Create `tools/world-data/WorldData.csproj` (.NET 10, CUE4Parse) and a diagnostic in `tools/world-data/Program.cs` that reads the shipped usmap section by section and reports the first property it cannot read (research.md R3)
+- [X] T037 [US2] Fix the usmap reading (local patch to CUE4Parse, or a contributed fix) and confirm the extractor reads one resource node's resource and purity, one drop pod's loot and opening requirement, and one space elevator phase's cost; record the outcome in research.md R3
+- [X] T038 [US2] **Gate**: if T037 fails, stop and bring the user the choice in research.md R3 before any further task in this phase or Phase 5
+  - Passed 2026-11-25: T037 succeeded (research.md R3), so the choice was not needed.
 - [ ] T039 [US2] Implement the extractor's output in `tools/world-data/Program.cs`, taking the install from `SATISFACTORY_INSTALL` and the output folder from `SATISFACTORY_WORLD_DATA` and exiting with an error naming either variable when it is missing, blank or not an existing folder: one JSON world file per game build in that folder with `data-model.md` ResourceNode (resource, purity, kind, position), CrashSite (hardDrive, loot, openRequirement), Collectible (kind, position) and PhaseCost
 - [ ] T040 [US2] Write the extractor's tests in `tools/world-data.Tests/WorldDataTests.cs`: fixture-based unit tests of its output mapping (in the gate) and a real-data test that one known node, crash site and phase from the current build match what the game shows (in the real-data suite); extend `npm run check` in `mcp/package.json` to also run `dotnet build` and the extractor's unit tests, so the single gate covers both
 - [ ] T041 [P] [US2] Write failing tests for the world loader in `mcp/tests/unit/world/world.test.ts` against a small world fixture `mcp/tests/fixtures/world-sample.json`; a missing world file for the save's build is reported naming the build
@@ -147,7 +148,7 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T050 [P] [US3] Write failing tests for crash-site state in `mcp/tests/unit/save/crash-sites.test.ts`: opened and looted from the save's present objects and taken lists, nearest unopened first with distance in metres, a site with unknown loot or requirement still listed with those parts marked unknown (`data-model.md` CrashSiteState)
+- [ ] T050 [P] [US3] Write failing tests for crash-site state in `mcp/tests/unit/save/crash-sites.test.ts`: opened and looted from the save's present objects and taken lists, nearest unopened first with distance in metres, exact loot where the save holds each pool's roll (`mDismantleRefundsIndex`) and the possible bundles with odds where it does not, a site with an unknown requirement still listed with that part marked unknown (`data-model.md` CrashSiteState)
 - [ ] T051 [P] [US3] Write failing tests for sink advice in `mcp/tests/unit/save/sink.test.ts`: points and coupons from the save, held items and nearby unlooted loot ranked by points, shop items with prices marked bought (`data-model.md` SinkStanding)
 - [ ] T052 [P] [US3] Write failing tests for node and collectible state in `mcp/tests/unit/save/finds.test.ts`: a node is tapped when an extractor references it; collectibles collected when on a taken list; nearest by kind with `data-model.md` ResourceNode.purity filtering and Collectible.kind
 

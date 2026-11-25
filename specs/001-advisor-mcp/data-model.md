@@ -22,7 +22,7 @@ the recipe (the game data is malformed or misread), never skipped silently.
 | Entity | Fields | Notes |
 |---|---|---|
 | ResourceNode | id, resource item, purity (impure, normal, pure), kind (solid, well satellite, geyser), position | id matches the save's object name for that node. |
-| CrashSite | id, position, hardDrive (yes/no), loot [item, amount], openRequirement (power MW, or items [item, amount], or none) | Unknown parts are recorded as unknown. |
+| CrashSite | id, position, hardDrive (yes/no), loot: the pools of the pod and its linked debris, each a list of bundles [weight, items [item, amount]], openRequirement (power MW, or items [item, amount], or none) | Unknown parts are recorded as unknown. The game rolls one bundle per pool; the world file holds the pools, the save holds the roll. |
 | Collectible | id, kind (somersloop, mercer sphere, power slug blue/yellow/purple), position | |
 | PhaseCost | phase, items [item, amount] | Space elevator phases in order. |
 
@@ -35,7 +35,7 @@ the recipe (the game data is malformed or misread), never skipped silently.
 | ItemRate | item, producedPerMin, consumedPerMin, net, status (shortfall, surplus, balanced) | Generators contribute fuel burned and waste produced. |
 | Stock | item, containers, inventory, depot, total | |
 | Progression | currentPhase, phaseItems [item, required, delivered, remaining], complete, unlocked [schematic], locked [schematic, cost, unlocks, prerequisites] | Required amounts come from PhaseCost. |
-| CrashSiteState | crashSite, opened, looted, distance? | Joined from world data and the save's present/taken lists. |
+| CrashSiteState | crashSite, opened, looted, loot (exact items where the save holds each pool's roll as `mDismantleRefundsIndex`, otherwise the possible bundles with odds), distance? | Joined from world data and the save's present/taken lists. |
 | SinkStanding | points, coupons, pointLevel, shopBought [schematic] | |
 | NodeState / CollectibleState | node or collectible, tapped or collected, distance? | |
 | PowerGrid | id, generators [building, capacityMW], consumersMW, batteries (capacityMWh, chargeMWh), headroomMW | Grids split by unconnected wiring and open switches. |

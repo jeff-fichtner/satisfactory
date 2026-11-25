@@ -57,21 +57,34 @@ All findings below were checked hands-on against copies of the user's real files
   crash sites (position, hard drive, loot, opening requirement), collectibles (kind,
   position), and space elevator phase costs. The advisor reads that file; it never reads
   pak files itself. The same extractor reads mod paks for stage 4.
-- **Status: unproven; first task of Story 2/3 is a feasibility spike.** Findings so far:
-  - CUE4Parse 1.2.2.202611 (NuGet) and current `master` (2026-11-23) both fail to load the
-    shipped usmap: `ArgumentOutOfRangeException` in `UsmapProperties.ParsePropertyInfo`.
-  - The usmap header is standard (magic `0xC430`, version 1, versioning on, UE4 file
-    version 522, UE5 file version 1017, 89 custom versions), so the failure is in the body.
-    UE5 file version 1017 points to a newer engine than CUE4Parse's tested Satisfactory
-    setup; the usmap was regenerated with today's game update.
-- **Spike scope**: find the failing property type in the usmap body (a reader built from
-  the usmap format is a few hundred lines), then either patch CUE4Parse locally or contribute
-  the fix, and confirm a resource node's `mPurity` and `mResourceClass`, one drop pod's
-  loot, and one phase's cost can be read.
-- **If the spike fails**, the user chooses between: waiting for CUE4Parse support;
-  community map data under a recorded constitution exception; or shipping Stories 2 and 3
-  without purity, loot and phase costs (positions and taken/free state still come from the
-  save). Story 1 and Stories 4–7 do not depend on this.
+- **Status: proven (spike T036–T037, 2026-11-25).**
+  - Cause: the shipped usmap (version 1, uncompressed, UE5 file version 1017 = UE 5.6) writes
+    an optional property's type as one byte with no inner type; CUE4Parse expects the inner
+    type to follow, so its reader drifts and fails in the 10th struct
+    (`OptionalPropertyTestObject`). With that one difference every part reads: 58,029 names,
+    2,602 enums, 13,804 of 13,804 structs, then a standard `CEXT` extensions block.
+  - Fix, without patching CUE4Parse: `tools/world-data/Usmap.cs` writes an in-memory copy in
+    which each optional property carries CUE4Parse's "unknown" inner type, and CUE4Parse 1.2.2
+    (NuGet) loads that copy unchanged. The 44 optional properties are all in engine and editor
+    classes (`MaterialInterface`, `NiagaraSystem`, styles, test objects), none in the game's,
+    so no value the extractor reads depends on them. `world-data usmap` reports this walk.
+  - With `EGame.GAME_UE5_6` the paks mount (48,590 files, no key needed). The persistent
+    level reads in 5 s and its 4,520 streaming cells in about 45 s, none failing.
+  - Confirmed values: resource nodes carry `mResourceClass` and `mPurity` (459 nodes: 119
+    `RP_Inpure`, 141 `RP_Pure`, 199 with no value, which is normal: unversioned data omits the
+    class default, impure is written, normal never is). 127 iron nodes, as in the game.
+    Phases: `GamePhases/GP_Project_Assembly_Phase_0..7` with `mCosts` (phase 1: 50 Smart
+    Plating). Drop pods: `mUnlockCost` (item and amount, or power) and `mLinkedCrashSiteDebris`.
+    Counts across the map match the game: 118 drop pods, 106 somersloops (`BP_WAT1_C`), 298
+    Mercer spheres (`BP_WAT2_C`), 596/389/257 blue/yellow/purple power slugs
+    (`BP_Crystal_C`, `_mk2_C`, `_mk3_C`).
+  - Loot is rolled, not placed: a pod holds a hard drive, and the pod and its debris give
+    dismantle refunds drawn from weighted pools (`World/Benefit/DropPod/Settings/DPLT_*`). A
+    save records each rolled choice as `mDismantleRefundsIndex` on the pod or debris object, so
+    a site the save holds has exact loot; a site it does not hold yet has possible bundles with
+    their odds (data-model.md CrashSite.loot).
+- **The R3 fallback choice was not needed**: the spike succeeded, so waiting for CUE4Parse,
+  community data and shipping without world data are off the table.
 - **Alternatives considered**: a TypeScript pak reader (none mature for UE5 IoStore with
   usmap); FModel (same library); running the game with a dumper (needs the game running,
   not reproducible).
