@@ -32,13 +32,13 @@ order). Each story is independently testable.
 
 **Purpose**: The package, the toolchain and the gate.
 
-- [ ] T001 Create `mcp/package.json` (private, `type: module`, `engines.node` `26.13.1`, scripts `check`, `test`, `test:real`, `build`, `start`) and `mcp/.nvmrc` (`26.13.1`) per plan.md
-- [ ] T002 Install exact-pinned dependencies from research.md R1, R4, R5, R6 and dev dependencies from R7 into `mcp/package.json` and `mcp/package-lock.json`
-- [ ] T003 [P] Create strict TypeScript config in `mcp/tsconfig.json` (strict, `noUncheckedIndexedAccess`, NodeNext modules, `outDir` `dist`)
-- [ ] T004 [P] Create ESLint flat config in `mcp/eslint.config.js` (typescript-eslint type-checked rules) and Prettier config in `mcp/.prettierrc.json`
-- [ ] T005 [P] Create `mcp/vitest.config.ts` (unit tests in `tests/unit`) and `mcp/vitest.real.config.ts` (real-data suite in `tests/real`, run with `node --env-file=.env`)
-- [ ] T006 [P] Create `mcp/.env.example` listing the five variables from research.md R8 with a one-line description each, and add `mcp/.env`, `mcp/dist/` to `.gitignore`
-- [ ] T007 Wire `npm run check` in `mcp/package.json` to run format check, lint, typecheck and unit tests in that order, and confirm it passes on the empty package
+- [X] T001 Create `mcp/package.json` (private, `type: module`, `engines.node` `26.13.1`, scripts `check`, `test`, `test:real`, `build`, `start`) and `mcp/.nvmrc` (`26.13.1`) per plan.md
+- [X] T002 Install exact-pinned dependencies from research.md R1, R4, R5, R6 and dev dependencies from R7 into `mcp/package.json` and `mcp/package-lock.json`
+- [X] T003 [P] Create strict TypeScript config in `mcp/tsconfig.json` (strict, `noUncheckedIndexedAccess`, NodeNext modules, `outDir` `dist`)
+- [X] T004 [P] Create ESLint flat config in `mcp/eslint.config.js` (typescript-eslint type-checked rules) and Prettier config in `mcp/.prettierrc.json`
+- [X] T005 [P] Create `mcp/vitest.config.ts` (unit tests in `tests/unit`) and `mcp/vitest.real.config.ts` (real-data suite in `tests/real`, run with `node --env-file=.env`)
+- [X] T006 [P] Create `mcp/.env.example` listing the five variables from research.md R8 with a one-line description each, and add `mcp/.env`, `mcp/dist/` to `.gitignore`
+- [X] T007 Wire `npm run check` in `mcp/package.json` to run format check, lint, typecheck and unit tests in that order, and confirm it passes on the empty package
 
 ---
 
@@ -49,15 +49,15 @@ story uses.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T008 Write failing tests for configuration in `mcp/tests/unit/config.test.ts`: each variable missing, blank, or naming a nonexistent path throws an error naming that variable; `SATISFACTORY_SAVE_DIRS` splits on `;`
-- [ ] T009 Implement `required(name)` and the typed configuration in `mcp/src/config.ts` until T008 passes
-- [ ] T010 Write `mcp/scripts/make-fixtures.ts`: copies chosen saves and blueprints into `mcp/tests/fixtures/` as new files, detects account identifiers (player platform IDs) and writes a scrubbed copy with the parser when present (research.md R10); never touches the originals
-- [ ] T011 Choose fixtures with `mcp/scripts/make-fixtures.ts`: one early-game save (start of a session), one mid-game save, one save with an overloaded belt, one save with an overloaded power grid, five blueprints including `120 Iron Rod-Plate`; record each fixture's source and hand-checked expected values in `mcp/tests/fixtures/README.md`
-- [ ] T012 [P] Create a game-data fixture `mcp/tests/fixtures/docs-sample.json`: a small UTF-16 subset of the install's `Docs/en-US.json` (iron chain recipes, two generators, belts Mk1–Mk2, one milestone, one alternate, one shop schematic)
-- [ ] T013 [P] Write failing tests for the game's packed string formats (for example `((ItemClass="…",Amount=50),…)` and class paths) in `mcp/tests/unit/gamedata/ue-strings.test.ts`
-- [ ] T014 [P] Implement the packed-string parsers in `mcp/src/gamedata/ue-strings.ts` until T013 passes
-- [ ] T015 Write failing tests for the catalog in `mcp/tests/unit/gamedata/catalog.test.ts` against `docs-sample.json`: items with `data-model.md` Item.form and Item.sinkPoints, recipes with per-minute amounts, buildings with power and belt speed, schematics with `data-model.md` Schematic.type; a recipe naming an unknown item fails to load with the recipe's name (data-model.md Catalog validation)
-- [ ] T016 Implement the catalog loader (UTF-16 with BOM) in `mcp/src/gamedata/catalog.ts` until T015 passes, with `data-model.md` Item.form and Schematic.type as closed sets and `data-model.md` Catalog validation (unknown item or building in a recipe is a load error naming the recipe)
+- [X] T008 Write failing tests for configuration in `mcp/tests/unit/config.test.ts`: each variable missing, blank, or naming a nonexistent path throws an error naming that variable; `SATISFACTORY_SAVE_DIRS` splits on `;`
+- [X] T009 Implement `required(name)` and the typed configuration in `mcp/src/config.ts` until T008 passes
+- [X] T010 Write `mcp/scripts/make-fixtures.ts`: copies chosen saves and blueprints into `mcp/tests/fixtures/` as new files, detects account identifiers (player platform IDs) and writes a scrubbed copy with the parser when present (research.md R10); never touches the originals
+- [X] T011 Choose fixtures with `mcp/scripts/make-fixtures.ts`: one early-game save (start of a session), one mid-game save, five blueprints including `120 Iron Rod-Plate` (saves with an overloaded belt and an overloaded grid are chosen in T058/T059, once the detectors exist to find them); record each fixture's source and hand-checked expected values in `mcp/tests/fixtures/README.md`
+- [X] T012 [P] Create a game-data fixture `mcp/tests/fixtures/docs-sample.json`: a small UTF-16 subset of the install's `Docs/en-US.json` (iron chain recipes, two generators, belts Mk1–Mk2, one milestone, one alternate, one shop schematic)
+- [X] T013 [P] Write failing tests for the game's packed string formats (for example `((ItemClass="…",Amount=50),…)` and class paths) in `mcp/tests/unit/gamedata/ue-strings.test.ts`
+- [X] T014 [P] Implement the packed-string parsers in `mcp/src/gamedata/ue-strings.ts` until T013 passes
+- [X] T015 Write failing tests for the catalog in `mcp/tests/unit/gamedata/catalog.test.ts` against `docs-sample.json`: items with `data-model.md` Item.form and Item.sinkPoints, recipes with per-minute amounts, buildings with power and belt speed, schematics with `data-model.md` Schematic.type; a recipe naming an unknown item fails to load with the recipe's name (data-model.md Catalog validation)
+- [X] T016 Implement the catalog loader (UTF-16 with BOM) in `mcp/src/gamedata/catalog.ts` until T015 passes, with `data-model.md` Item.form and Schematic.type as closed sets and `data-model.md` Catalog validation (unknown item or building in a recipe is a load error naming the recipe)
 - [ ] T017 Write failing tests for raw save loading in `mcp/tests/unit/save/parse.test.ts`: objects indexed by class and instance name, lightweight buildable instances expanded with type and transform, per-level taken lists, header fields (session, save version, build, save time)
 - [ ] T018 Implement raw save loading over the parser in `mcp/src/save/parse.ts` until T017 passes
 - [ ] T019 Write failing tests for save listing and following in `mcp/tests/unit/save/saves.test.ts` using temporary folders of fixture copies: listing across several folders newest first; unreadable file reported with reason; `data-model.md` SaveRef.followMode `session` moves to a newer file, `pinned` stays; a file modified within the last few seconds that fails to parse is retried once, then reported as being written (research.md R9); parsed results cached by path and modification time
@@ -171,8 +171,8 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T058 [P] [US4] Write failing tests for power grids in `mcp/tests/unit/save/power.test.ts`: grids split by unconnected wiring and open switches, generators and capacity, consumption, batteries, headroom, totals (`data-model.md` PowerGrid)
-- [ ] T059 [P] [US4] Write failing tests for belt flow in `mcp/tests/unit/save/logistics.test.ts`: planned flow follows splitters (even split unless filtered or programmed), mergers and storage; overloaded belts flagged with tier, capacity, flow and position; loops reported as unknown (`data-model.md` LogisticsLine.kind `belt`, LogisticsLine.plannedFlowPerMin)
+- [ ] T058 [P] [US4] Add a real save with an overloaded power grid to `mcp/tests/fixtures/manifest.json` and rebuild fixtures; write failing tests for power grids in `mcp/tests/unit/save/power.test.ts`: grids split by unconnected wiring and open switches, generators and capacity, consumption, batteries, headroom, totals (`data-model.md` PowerGrid)
+- [ ] T059 [P] [US4] Add a real save with an overloaded belt to `mcp/tests/fixtures/manifest.json` and rebuild fixtures; write failing tests for belt flow in `mcp/tests/unit/save/logistics.test.ts`: planned flow follows splitters (even split unless filtered or programmed), mergers and storage; overloaded belts flagged with tier, capacity, flow and position; loops reported as unknown (`data-model.md` LogisticsLine.kind `belt`, LogisticsLine.plannedFlowPerMin)
 
 ### Implementation for User Story 4
 

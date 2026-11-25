@@ -2,6 +2,8 @@
 saves/*
 !saves/.gitkeep
 *.sav
+# Scrubbed test fixtures are the exception (see mcp/tests/fixtures/README.md)
+!mcp/tests/fixtures/*.sav
 
 # Node tooling in tools/
 node_modules/
@@ -17,3 +19,12 @@ desktop.ini
 .specify/extensions/*/local-config.yml
 .claude/settings.local.json
 specs/**/*.html
+
+# MCP server
+mcp/.env
+mcp/dist/
+mcp/coverage/
+
+# .NET build output
+tools/**/bin/
+tools/**/obj/
