@@ -47,6 +47,18 @@ describe('listing', () => {
     expect(unreadable).toEqual([]);
   });
 
+  it('lists a builder copy after the save it was built on, which has the same save time', () => {
+    // new-run.sav is session bot_test; a copy keeps its base's save time.
+    place('new-run.sav', dirA, 'bot_test_ai_1.sav');
+    place('new-run.sav', dirB, 'bot_test_251126-210940.sav');
+    const store = new SaveStore([dirA, dirB]);
+    expect(store.list('bot_test').saves.map((s) => s.fileName)).toEqual([
+      'bot_test_251126-210940.sav',
+      'bot_test_ai_1.sav',
+    ]);
+    expect(store.choose('bot_test').path).toBe(join(dirB, 'bot_test_251126-210940.sav'));
+  });
+
   it('reports an unreadable file with a reason and still lists the rest', () => {
     writeFileSync(join(dirA, 'broken.sav'), 'not a save');
     const { saves, unreadable } = new SaveStore([dirA, dirB]).list();

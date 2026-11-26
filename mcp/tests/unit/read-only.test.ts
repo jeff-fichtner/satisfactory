@@ -32,7 +32,7 @@ const calls: [string, Record<string, unknown>][] = [
   ['compare_saves', { from: 'early', to: 'early-later' }],
 ];
 
-describe('the server never changes game data', () => {
+describe('the server changes game data only by writing a builder copy', () => {
   let fixture: ReturnType<typeof fixtureEnv>;
   beforeAll(() => {
     fixture = fixtureEnv();
@@ -41,11 +41,11 @@ describe('the server never changes game data', () => {
     fixture.cleanup();
   });
 
-  it('source files use no file-writing calls', () => {
+  it('only the copy writer uses file-writing calls', () => {
     const writing =
-      /\b(writeFile|appendFile|rmSync|rm\(|unlink|rename|mkdir|copyFile|createWriteStream|truncate|utimes)\w*\(/;
-    const offenders = filesUnder(srcDir).filter((f) => writing.test(readFileSync(f, 'utf8')));
-    expect(offenders.map((f) => relative(srcDir, f))).toEqual([]);
+      /\b(writeFile|appendFile|rm|unlink|rename|link|symlink|mkdir|copyFile|createWriteStream|truncate|utimes)(Sync)?\(/;
+    const writers = filesUnder(srcDir).filter((f) => writing.test(readFileSync(f, 'utf8')));
+    expect(writers.map((f) => relative(srcDir, f).replaceAll('\\', '/'))).toEqual(['build/copy.ts']);
   });
 
   it('a pass over every tool leaves the save and blueprint folders unchanged', async () => {

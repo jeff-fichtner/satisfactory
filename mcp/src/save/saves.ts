@@ -1,6 +1,7 @@
 import { closeSync, openSync, readdirSync, readSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { SatisfactorySaveHeader, SaveReader } from '@etothepii/satisfactory-file-parser';
+import { isCopyFileName } from './copies.js';
 import { readSave, type RawSave } from './parse.js';
 
 /** A save file and the details its header gives, without parsing the body. */
@@ -139,7 +140,13 @@ export class SaveStore {
         }
       }
     }
-    saves.sort((a, b) => b.saveTime.getTime() - a.saveTime.getTime());
+    // A builder copy keeps the save time of the save it was built on; until the user loads it and
+    // the game saves again, the save it was built on is the newer state of the session.
+    saves.sort(
+      (a, b) =>
+        b.saveTime.getTime() - a.saveTime.getTime() ||
+        Number(isCopyFileName(a.fileName)) - Number(isCopyFileName(b.fileName)),
+    );
     return { saves, unreadable };
   }
 
