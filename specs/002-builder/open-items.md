@@ -8,7 +8,7 @@ what the work did meanwhile.
 
 | # | Added | What | Meanwhile |
 |---|---|---|---|
-| G1 | 2026-11-25 | Load `bot_test AI test 2` (session `bot_test`; save your own game first). Does it load? Do iron ingots reach the container? How do the foundations sit against the ground? | Work that holds whatever the answer (buildables data, property makers, writing checked copies) goes ahead. Belts and power wait on it. |
+| G1 | 2026-11-25 | Load `bot_test AI test 2` (session `bot_test`; save your own game first). Does it load? Do iron ingots reach the container? How do the foundations sit against the ground? (The smelter's wire is drawn to the wrong side of the smelter; that is known and fixed in the builder.) | Work that holds whatever the answer (buildables data, property makers, writing checked copies) goes ahead. Belts and power wait on it. |
 
 ## Decisions
 

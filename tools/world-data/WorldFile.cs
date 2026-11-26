@@ -33,6 +33,38 @@ public sealed record WorldPickup(string Id, Vec? Position);
 /// <summary>A space elevator phase and what it costs.</summary>
 public sealed record WorldPhase(int Phase, string Id, int? LastTier, IReadOnlyList<ItemCount> Items);
 
+/// <summary>
+/// A part of a building the save stores as a component: a belt port, pipe connection, power
+/// connection, inventory, power info or legs. Kind is one of "port", "pipe", "power", "inventory",
+/// "power info", "legs" or "connection" (any other kind of connection). Position (cm) and yaw
+/// (degrees) are relative to the building's origin and facing; they are absent for parts with no
+/// place (inventories, power info) and for ports the game places from a belt's shape. Direction is
+/// "in", "out", "any" or "snap" for ports, absent where native code sets it. MaxLinks is how many
+/// wires a power connection takes, where the game files set it.
+/// </summary>
+public sealed record BuildablePart(
+    string Name,
+    string Kind,
+    string ComponentClass,
+    bool Native,
+    Vec? Position,
+    double? Yaw,
+    string? Direction,
+    int? MaxLinks);
+
+/// <summary>
+/// A clearance box relative to the building's origin (cm). Kind is "solid" (other buildings may not
+/// overlap it) or "soft" (they may).
+/// </summary>
+public sealed record ClearanceBox(Vec Min, Vec Max, string Kind);
+
+/// <summary>One buildable class: the parts its save objects carry, and the space it takes.</summary>
+public sealed record Buildable(
+    string ClassName,
+    string ClassPath,
+    IReadOnlyList<BuildablePart> Components,
+    IReadOnlyList<ClearanceBox> Clearance);
+
 /// <summary>Everything the advisor needs from the game's asset files for one game build.</summary>
 public sealed record WorldFile(
     int Build,
@@ -43,4 +75,8 @@ public sealed record WorldFile(
     IReadOnlyList<WorldCollectible> Collectibles,
     IReadOnlyList<WorldPickup> Pickups,
     IReadOnlyList<WorldPhase> Phases,
-    IReadOnlyList<string> Problems);
+    IReadOnlyList<string> Problems)
+{
+    /// <summary>Every buildable class in the game files.</summary>
+    public IReadOnlyList<Buildable> Buildables { get; init; } = [];
+}

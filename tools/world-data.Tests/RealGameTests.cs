@@ -13,9 +13,14 @@ public sealed class RealWorld
         var provider = GameFiles.Open(install);
         var ini = Encoding.UTF8.GetString(provider.SaveAsset("FactoryGame/Config/DefaultGame.ini"));
         World = WorldMapper.Map(new MapReader(provider, ini).Read(), build.Changelist, build.GameVersion, DateTimeOffset.UtcNow);
+        Buildables = BuildablesMapper.Map(new BuildablesReader(provider).Read(), BuildableProblems).ToDictionary(b => b.ClassName);
     }
 
     public WorldFile World { get; }
+
+    public IReadOnlyDictionary<string, Buildable> Buildables { get; }
+
+    public List<string> BuildableProblems { get; } = [];
 }
 
 /// <summary>
@@ -26,6 +31,20 @@ public sealed class RealWorld
 [Trait("Category", "Real")]
 public sealed class RealGameTests(RealWorld real) : IClassFixture<RealWorld>
 {
+    private static readonly string[] EarlyMachines =
+    [
+        "Build_SmelterMk1_C", "Build_ConstructorMk1_C", "Build_AssemblerMk1_C", "Build_MinerMk1_C",
+        "Build_StorageContainerMk1_C", "Build_GeneratorBiomass_Automated_C",
+    ];
+
+    private static readonly string[] EarlyLogisticsAndStructures =
+    [
+        "Build_ConveyorBeltMk1_C", "Build_ConveyorLiftMk1_C", "Build_ConveyorAttachmentSplitter_C",
+        "Build_ConveyorAttachmentMerger_C", "Build_PowerPoleMk1_C", "Build_PowerLine_C",
+        "Build_Foundation_8x4_01_C", "Build_Foundation_8x2_01_C", "Build_Foundation_8x1_01_C",
+        "Build_Wall_8x4_01_C", "Build_Ramp_8x4_01_C",
+    ];
+
     private WorldFile World => real.World;
 
     [Fact]
@@ -67,5 +86,41 @@ public sealed class RealGameTests(RealWorld real) : IClassFixture<RealWorld>
         Assert.All(World.CrashSites, s => Assert.NotNull(s.Position));
         Assert.All(World.Collectibles, c => Assert.NotNull(c.Position));
         Assert.Contains("BP_DropPod2: linked debris", Assert.Single(World.Problems));
+    }
+
+    [Fact]
+    public void EveryEarlyBuildableIsReadAndEveryEarlyMachineHasASolidBoxAndPlacedPorts()
+    {
+        Assert.All(EarlyMachines.Concat(EarlyLogisticsAndStructures), c => Assert.True(real.Buildables.ContainsKey(c), c));
+        Assert.All(EarlyMachines, c =>
+        {
+            var buildable = real.Buildables[c];
+            Assert.Contains(buildable.Clearance, b => b.Kind == "solid");
+            Assert.All(buildable.Components.Where(p => p.Kind is "port" or "power"), p => Assert.NotNull(p.Position));
+        });
+    }
+
+    [Fact]
+    public void TheSmeltersPortsAndTheMinersOutputAreWhereBeltsMeetThem()
+    {
+        var smelter = real.Buildables["Build_SmelterMk1_C"].Components.ToDictionary(p => p.Name);
+        Assert.Equal(new Vec(0, -300, 100), smelter["Input0"].Position);
+        Assert.Equal(new Vec(0, 200, 100), smelter["Output2"].Position);
+        Assert.Equal(new Vec(220, -310, 480), smelter["PowerConnection"].Position);
+        var miner = real.Buildables["Build_MinerMk1_C"].Components.Single(p => p.Name == "Output0");
+        Assert.Equal(new Vec(0, 800, 100), miner.Position);
+    }
+
+    [Fact]
+    public void AnEightByFourFoundationIsEightMetresSquareAndFourHigh()
+    {
+        var box = Assert.Single(real.Buildables["Build_Foundation_8x4_01_C"].Clearance);
+        Assert.Equal((new Vec(-400, -400, -200), new Vec(400, 400, 200)), (box.Min, box.Max));
+    }
+
+    [Fact]
+    public void TheOnlyBuildableProblemsAreTheGamesOwnInvertedBoxes()
+    {
+        Assert.All(real.BuildableProblems, p => Assert.EndsWith(": a clearance box has its minimum above its maximum.", p));
     }
 }

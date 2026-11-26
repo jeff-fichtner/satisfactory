@@ -48,6 +48,18 @@ blueprint, and the installed game's files, unless marked otherwise.
   output 8 m ahead of the node; the foundation ±4 m square and ±2 m high about its origin.
 - **Alternatives considered**: measuring ports from existing belts in the user's saves (only
   covers built types; less exact).
+- **Checked 2026-11-26 against the user's saves**: a component's place is its own transform
+  composed with each component it hangs from (the smelter's power connection hangs from its
+  mesh, turned half round: it sits at (2.2, -3.1, 4.8) m, not at its template's (-2.2, 2.8,
+  4.8) m). Power connections of the smelter, constructor, miner, both biomass burners and the
+  pole match the wire ends in `v12-tier1` to within 1 cm. Belt ends in `v12-tier1`, `mid` and
+  `grass_1.11` meet machine, container and generator ports to within 0.03 cm, and every port
+  the files mark as input (or leave unmarked) meets a belt's `ConveyorAny1`, every output a
+  belt's `ConveyorAny0`. Splitters and mergers match in 99% of joints; the rest are off by
+  exactly 1 m where attachments snap onto each other.
+- Spike 2 placed its smelter wire end at the template's position, so in game that wire
+  points to the wrong side of the smelter; power runs through the connection, not the wire's
+  drawn ends.
 
 ## R4. The world grid
 

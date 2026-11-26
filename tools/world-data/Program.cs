@@ -24,6 +24,8 @@ static int Run(string[] args)
             return Extract(Config.Install(), Config.WorldData());
         case "fixture":
             return Fixture(Config.Install(), rest[0], rest.Skip(1).ToHashSet());
+        case "fixture-buildables":
+            return FixtureBuildables(Config.Install(), rest[0], rest.Skip(1).ToHashSet());
         case "usmap":
             return DiagnoseUsmap(Config.Install());
         case "find":
@@ -42,6 +44,9 @@ static int Run(string[] args)
                 """
                 usage: world-data <command>
                   extract                         write world-<build>.json into SATISFACTORY_WORLD_DATA
+                  fixture <file> <name>...        write what the reader takes for the named map objects, for the mapper's tests
+                  fixture-buildables <file> <class>...
+                                                  write what the reader takes for the named buildable classes, for the mapper's tests
                   usmap                           walk the shipped usmap and report what CUE4Parse cannot read
                   find <text>...                  list pak files whose path contains every text
                   classes <path prefix> [filter]  count object classes in the packages under a path
@@ -61,9 +66,12 @@ static int Extract(string install, string worldData)
     var ini = Encoding.UTF8.GetString(provider.SaveAsset("FactoryGame/Config/DefaultGame.ini"));
     var source = new MapReader(provider, ini).Read();
     var world = WorldMapper.Map(source, build.Changelist, build.GameVersion, DateTimeOffset.UtcNow);
+    var buildableProblems = new List<string>();
+    var buildables = BuildablesMapper.Map(new BuildablesReader(provider).Read(), buildableProblems);
+    world = world with { Buildables = buildables, Problems = [.. world.Problems, .. buildableProblems] };
     var path = WorldWriter.Write(worldData, world);
     Console.WriteLine($"Wrote {path} in {(DateTime.UtcNow - started).TotalSeconds:F0} s (game {build.GameVersion}, build {build.Changelist}):");
-    Console.WriteLine($"  {world.Nodes.Count} nodes, {world.CrashSites.Count} crash sites, {world.Collectibles.Count} collectibles, {world.Pickups.Count} pickups, {world.Phases.Count} phases.");
+    Console.WriteLine($"  {world.Nodes.Count} nodes, {world.CrashSites.Count} crash sites, {world.Collectibles.Count} collectibles, {world.Pickups.Count} pickups, {world.Phases.Count} phases, {world.Buildables.Count} buildables.");
     Console.WriteLine($"  {world.Problems.Count} problems{(world.Problems.Count > 0 ? ":" : ".")}");
     foreach (var problem in world.Problems.Take(20))
     {
@@ -118,6 +126,22 @@ static int Fixture(string install, string outFile, HashSet<string> names)
     var fixture = source with { Actors = chosen };
     File.WriteAllText(outFile, JsonConvert.SerializeObject(fixture, Formatting.Indented));
     Console.WriteLine($"Wrote {chosen.Count} objects, {fixture.Pools.Count} pools and {fixture.Phases.Count} phases to {outFile}.");
+    return 0;
+}
+
+/// <summary>Writes what the buildables reader takes for the named classes, as a test fixture for the mapper.</summary>
+static int FixtureBuildables(string install, string outFile, HashSet<string> classNames)
+{
+    var sources = new BuildablesReader(GameFiles.Open(install)).Read(classNames);
+    var missing = classNames.Except(sources.Select(s => s.ClassName)).ToList();
+    if (missing.Count > 0)
+    {
+        Console.Error.WriteLine($"Not buildable classes in the game files: {string.Join(", ", missing)}");
+        return 1;
+    }
+
+    File.WriteAllText(outFile, JsonConvert.SerializeObject(sources, Formatting.Indented));
+    Console.WriteLine($"Wrote {sources.Count} buildable classes to {outFile}.");
     return 0;
 }
 

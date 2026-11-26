@@ -12,7 +12,7 @@ public sealed partial class MapReader(IFileProvider provider, string defaultGame
 {
     private const string PhaseFolder = "FactoryGame/Content/FactoryGame/GamePhases/";
 
-    private readonly Dictionary<string, IReadOnlyList<JObject>> templateChains = [];
+    private readonly TemplateChains chains = new();
 
     public WorldSource Read()
     {
@@ -46,11 +46,11 @@ public sealed partial class MapReader(IFileProvider provider, string defaultGame
                 var attached = false;
                 if (export.TryGetValue(out FPackageIndex rootRef, "RootComponent") && rootRef.TryLoad(out var component) && component is UObject rootObject)
                 {
-                    root = Chain(rootObject);
+                    root = chains.Of(rootObject);
                     attached = WorldMapper.Find(root, "AttachParent") is not null;
                 }
 
-                actors.Add(new ActorSource(className, export.Name, Chain(export), root, attached));
+                actors.Add(new ActorSource(className, export.Name, chains.Of(export), root, attached));
             }
         }
 
@@ -67,7 +67,7 @@ public sealed partial class MapReader(IFileProvider provider, string defaultGame
             var export = package.GetExports().FirstOrDefault(e => e.Name == name);
             if (export is not null)
             {
-                pools[name] = Properties(export);
+                pools[name] = TemplateChains.Properties(export);
             }
         }
 
@@ -84,48 +84,11 @@ public sealed partial class MapReader(IFileProvider provider, string defaultGame
         {
             foreach (var export in provider.LoadPackage(path).GetExports().Where(e => e.Class?.Name.ToString() == "FGGamePhase"))
             {
-                phases.Add(new PhaseSource(export.Name, Properties(export)));
+                phases.Add(new PhaseSource(export.Name, TemplateChains.Properties(export)));
             }
         }
 
         return phases;
-    }
-
-    /// <summary>The object's own properties, then each template's up the chain, cached per template.</summary>
-    private IReadOnlyList<JObject> Chain(UObject start)
-    {
-        var chain = new List<JObject> { Properties(start) };
-        chain.AddRange(TemplateChain(start.Template));
-        return chain;
-    }
-
-    private IReadOnlyList<JObject> TemplateChain(ResolvedObject? template)
-    {
-        if (template is null)
-        {
-            return [];
-        }
-
-        var key = template.GetFullName();
-        if (templateChains.TryGetValue(key, out var cached))
-        {
-            return cached;
-        }
-
-        var chain = new List<JObject>();
-        if (template.TryLoad(out var loaded) && loaded is UObject templateObject)
-        {
-            chain.Add(Properties(templateObject));
-            chain.AddRange(TemplateChain(templateObject.Template));
-        }
-
-        templateChains[key] = chain;
-        return chain;
-    }
-
-    private static JObject Properties(UObject obj)
-    {
-        return JObject.FromObject(obj)["Properties"] as JObject ?? [];
     }
 
     /// <summary>The loot pool of each object class, from <c>FGDropPodSettings.mDropPodRefundsPool</c> in DefaultGame.ini.</summary>
