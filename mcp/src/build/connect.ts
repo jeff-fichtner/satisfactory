@@ -294,6 +294,9 @@ function planPower(
     wiresOn(save, sourcePath) >= sourcePart.maxLinks
   ) {
     refusals.push(`power: ${request.from} already has all ${String(sourcePart.maxLinks)} of its wires.`);
+  } else if (!planned.includes(source) && sourcePart.maxLinks === null && wiresOn(save, sourcePath) > 0) {
+    refusals.push(`power: ${request.from} already has its wire; string from a pole on its grid instead.`);
+    return none;
   }
   const poleBuildable = world.buildable(poleClass);
   const polePart = poleBuildable?.components.find((p) => p.kind === 'power');
@@ -360,10 +363,11 @@ function planPower(
   // String each pole to the nearest pole already strung that has a wire to spare, starting from
   // the source, so the wires stay short. A new pole has its machine and the wire in, and takes
   // as many more as its connection allows.
-  const sourceLinks =
-    sourcePart.maxLinks === null
-      ? Number.POSITIVE_INFINITY
-      : sourcePart.maxLinks - (planned.includes(source) ? 0 : wiresOn(save, sourcePath));
+  // A pole takes the wires its data allows. Other buildings' sockets take one wire from the
+  // builder: machines in the user's saves take up to two (one in, one on to the next), burners
+  // never more than one.
+  const existingOnSource = planned.includes(source) ? 0 : wiresOn(save, sourcePath);
+  const sourceLinks = (sourcePart.maxLinks ?? 1) - existingOnSource;
   const strung: { name: string; at: Vec3; linksLeft: number }[] = [
     { name: sourcePath, at: portAt(source, sourcePart).position, linksLeft: sourceLinks },
   ];

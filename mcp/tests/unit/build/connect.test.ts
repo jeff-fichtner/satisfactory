@@ -198,6 +198,13 @@ describe('power', () => {
     );
   });
 
+  it("strings one wire to a building's own socket, and refuses one that already has it", () => {
+    const burner = 'Build_GeneratorBiomass_Automated_C_2147377350';
+    expect(plan(machines, [], { from: burner, addGenerators: false }).refusals).toEqual([
+      `power: ${burner} already has its wire; string from a pole on its grid instead.`,
+    ]);
+  });
+
   it('strings wires no longer than 25 m', () => {
     expect(wireBetween({ x: 0, y: 0, z: 0 }, { x: 3000, y: 0, z: 0 })).toBe(
       'the wire would be 30.0 m long; the builder strings wires up to 25 m',
