@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { World, type WorldFile } from '../../../src/world/world.js';
 import { fixturesDir } from './env.js';
 
 /** The build the world sample was cut from (manifest.json `world.build`). */
@@ -19,4 +20,12 @@ export function writeWorld(folder: string, build: number = sampleBuild): string 
   const path = join(folder, `world-${String(build)}.json`);
   writeFileSync(path, JSON.stringify({ ...worldSampleJson(), build }));
   return path;
+}
+
+let world: World | undefined;
+
+/** The world sample as the server loads it, once per test file. */
+export function sampleWorld(): World {
+  world ??= new World(worldSampleJson() as unknown as WorldFile);
+  return world;
 }

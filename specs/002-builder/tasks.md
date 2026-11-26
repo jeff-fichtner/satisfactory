@@ -72,17 +72,17 @@ unchanged. Once, the user loads such a copy of the real save.
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] Write failing tests in `mcp/tests/unit/build/objects.test.ts`: a buildable becomes an entity and one component per `data-model.md` Buildable.components entry, named `<class>_<n>` with fresh numbers, with Placement.recipe, Placement.clockSpeed (default 1) and the built-with recipe set, and the parent subsystem reference the game uses
-- [ ] T016 [P] [US1] Write failing tests in `mcp/tests/unit/build/geometry.test.ts`: quarter-turn rotation of positions (`data-model.md` Placement.yaw: 0, 90, 180 or 270; anything else refused), ports in world space, solid boxes in world space, overlap between boxes, and soft boxes ignored
-- [ ] T017 [P] [US1] Write failing tests in `mcp/tests/unit/build/unlocks.test.ts`: a building is unlocked when a purchased schematic unlocks its build recipe; a recipe likewise; the build cost is the build recipe's ingredients; cost is taken from the player's inventory first, then the depot; a shortfall names each item, the amount short and any storage container holding more (`data-model.md` Copy.cost taken)
+- [X] T015 [P] [US1] Write failing tests in `mcp/tests/unit/build/objects.test.ts`: a buildable becomes an entity and one component per `data-model.md` Buildable.components entry, named `<class>_<n>` with fresh numbers, with Placement.recipe, Placement.clockSpeed (default 1) and the built-with recipe set, and the parent subsystem reference the game uses
+- [X] T016 [P] [US1] Write failing tests in `mcp/tests/unit/build/geometry.test.ts`: quarter-turn rotation of positions (`data-model.md` Placement.yaw: 0, 90, 180 or 270; anything else refused), ports in world space, solid boxes in world space, overlap between boxes, and soft boxes ignored
+- [X] T017 [P] [US1] Write failing tests in `mcp/tests/unit/build/unlocks.test.ts`: a building is unlocked when a purchased schematic unlocks its build recipe; a recipe likewise; the build cost is the build recipe's ingredients; cost is taken from the player's inventory first, then the depot; a shortfall names each item, the amount short and any storage container holding more (`data-model.md` Copy.cost taken)
 - [ ] T018 [P] [US1] Write failing tests in `mcp/tests/unit/build/layout.test.ts` for placements: every refusal in `data-model.md` Layout validation (unsupported or locked class, locked recipe or wrong building, overlap with the save or within the layout, cost above inventory and depot) names the objects and blocks building; positions given relative to the player, a node or a building resolve to world space
 - [ ] T019 [P] [US1] Write failing tests in `mcp/tests/unit/build/preview.test.ts`: the top and side pictures are PNGs showing every placement's box, and the same layout gives the same picture
 
 ### Implementation for User Story 1
 
-- [ ] T020 [US1] Implement `mcp/src/build/objects.ts` until T015 passes
-- [ ] T021 [P] [US1] Implement `mcp/src/build/geometry.ts` until T016 passes
-- [ ] T022 [P] [US1] Implement `mcp/src/build/unlocks.ts` until T017 passes
+- [X] T020 [US1] Implement `mcp/src/build/objects.ts` until T015 passes
+- [X] T021 [P] [US1] Implement `mcp/src/build/geometry.ts` until T016 passes
+- [X] T022 [P] [US1] Implement `mcp/src/build/unlocks.ts` until T017 passes
 - [ ] T023 [US1] Implement `mcp/src/build/layout.ts` (placements → Layout with counts, power, cost, refusals and shortfalls; `data-model.md` Layout.refusals, Layout.shortfalls; the base SaveRef from the newest save of the session or a named save) until T018 passes
 - [ ] T024 [P] [US1] Implement `mcp/src/build/preview.ts` until T019 passes
 - [ ] T025 [US1] Implement tools `buildable_types`, `plan_placements` and `build` in `mcp/src/tools/build.ts` (layouts held in memory by id together with the base save as read at planning time; `build` writes on that base, says when a newer save of the session exists, and reports the Copy with what to look at in game), registered in `mcp/src/app.ts`; extend `mcp/tests/unit/read-only.test.ts` so every tool but `build` leaves the save folders unchanged and `build` adds exactly one file
