@@ -202,8 +202,9 @@ turn; every object keeps its relative position.
 
 - [X] T053 [P] Write the builder section of `mcp/README.md`: what it does, the copy naming, the in-game check, re-extracting after a game update
 - [X] T054 [P] Update the layout table in `README.md` and the working rules in `CLAUDE.md` for building through save copies
-- [ ] T055 [P] Audit the new fixtures for account identifiers (`mcp/tests/fixtures/new-run.sav`, `game-objects.json`) and record the check in `mcp/tests/fixtures/README.md`
-- [ ] T056 Run quickstart steps 1–3 and record the results in `specs/002-builder/quickstart.md`
+- [X] T055 [P] Audit the new fixtures for account identifiers (`mcp/tests/fixtures/new-run.sav`, `game-objects.json`) and record the check in `mcp/tests/fixtures/README.md`
+  - `make-fixtures.ts` scrubs and re-reads `new-run.sav` and `v12-tier1.sav` clean (8 identifiers each); `make-game-objects.ts` refuses any object carrying an identifier and found none. Recorded in `mcp/tests/fixtures/README.md`.
+- [X] T056 Run quickstart steps 1–3 and record the results in `specs/002-builder/quickstart.md`
 
 ---
 

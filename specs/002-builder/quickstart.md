@@ -37,3 +37,17 @@ first power plant, first stamped blueprint):
 - Every copy's read-back check passes before it appears in the load menu.
 - The advisor's `production_rates` on a copy matches the layout's planned rates.
 - The user's own saves are byte-for-byte unchanged.
+
+## Results (2026-11-26)
+
+1. Gate: `npm run check` green: 228 server tests and 63 extractor tests.
+2. Extraction: `world-data extract` for build 520140 wrote 625 nodes, 118 crash sites, 1,646
+   collectibles, 703 pickups, 8 phases and 594 buildables in 59 s. Problems: the game's own
+   drop pod BP_DropPod2, and seven late-game or decorative buildables whose clearance boxes the
+   game files hold inside out (ceiling light, stackable conveyor pole, particle accelerator, end
+   stop, snow cannon), skipped.
+3. Real-data suite: `npm run test:real` green: the server's 6 (a copy of the newest real save
+   written and read back whole in a temporary folder; planning two smelters there names the
+   lock, since the new run has nothing unlocked; the real save folders unchanged) and the
+   extractor's 9 (the early buildables' ports and boxes against the installed game).
+4. In the game: four copies wait for the user's look (`specs/002-builder/open-items.md`, G1 to G4).

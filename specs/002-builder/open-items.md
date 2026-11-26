@@ -17,6 +17,7 @@ what the work did meanwhile.
 
 | # | Added | Question | Options | Pick | Meanwhile |
 |---|---|---|---|---|---|
+| D2 | 2026-11-26 | The advisor (001) and builder (002) branches exist only on this machine. Push them to GitHub? | (1) Push `002-builder` (which holds 001) to the private repo now, as a backup; merge to main after your review. (2) Keep them local until you've reviewed. | 1 | Nothing pushed. |
 | D1 | 2026-11-26 | What goes over the top storey, and how tall is a storey? | (1) A flat roof of 1 m foundations, and storeys in whole 4 m walls, just clearing the tallest machine (smelter: 12 m). (2) The game's sloped roof pieces once unlocked. (3) Fixed storey heights you choose. | 1, with a review after you've lived with it | Built as 1; a roof is only added when asked for. |
 
 ## Notes (no answer needed)
