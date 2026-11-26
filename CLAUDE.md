@@ -21,6 +21,9 @@ one is missing or wrong; it never guesses a default.
   non-destructively: write beside the original or back it up first, write atomically,
   never delete what the user made without being asked, and report what changed.
 - Saves and blueprints are binary; the parser is `@etothepii/satisfactory-file-parser`.
+- The builder writes copies named `<session>_ai_<n>.sav` (`<session> AI <n>` in the load menu)
+  beside the save they were built on, checked before they get their `.sav` name. It never
+  changes the user's own saves.
 - The Unreal/SML mod project lives outside this repo, on D:.
 - Published Artifacts live in `artifacts/`.
 

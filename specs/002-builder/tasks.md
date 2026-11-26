@@ -200,8 +200,8 @@ turn; every object keeps its relative position.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T053 [P] Write the builder section of `mcp/README.md`: what it does, the copy naming, the in-game check, re-extracting after a game update
-- [ ] T054 [P] Update the layout table in `README.md` and the working rules in `CLAUDE.md` for building through save copies
+- [X] T053 [P] Write the builder section of `mcp/README.md`: what it does, the copy naming, the in-game check, re-extracting after a game update
+- [X] T054 [P] Update the layout table in `README.md` and the working rules in `CLAUDE.md` for building through save copies
 - [ ] T055 [P] Audit the new fixtures for account identifiers (`mcp/tests/fixtures/new-run.sav`, `game-objects.json`) and record the check in `mcp/tests/fixtures/README.md`
 - [ ] T056 Run quickstart steps 1–3 and record the results in `specs/002-builder/quickstart.md`
 

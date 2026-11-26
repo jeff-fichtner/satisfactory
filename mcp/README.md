@@ -1,0 +1,96 @@
+# satisfactory MCP server
+
+An MCP server that lets Claude read your Satisfactory saves and the game's own data, and build
+in your game by writing copies of your saves with the build added. It runs locally over stdio,
+started by Claude Code.
+
+## Settings
+
+Every location comes from `mcp/.env` (copy `.env.example`); a missing or wrong one stops the
+server at start with the setting's name. Nothing falls back to a default.
+
+| Setting                        | What it is                                                             |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `SATISFACTORY_INSTALL`         | The game install folder (holds `CommunityResources` and `FactoryGame`) |
+| `SATISFACTORY_SAVE_DIRS`       | One or more save folders, separated by `;`                             |
+| `SATISFACTORY_BLUEPRINT_DIR`   | The game's blueprint folder (one folder per session)                   |
+| `SATISFACTORY_REPO_BLUEPRINTS` | This repo's `blueprints` folder                                        |
+| `SATISFACTORY_WORLD_DATA`      | Where the world-data files are written and read                        |
+
+Register it with Claude Code once (user scope); it runs from source, so each new session gets
+the current code:
+
+```
+claude mcp add satisfactory --scope user -- node --env-file=C:/dev/games/satisfactory/mcp/.env C:/dev/games/satisfactory/mcp/node_modules/tsx/dist/cli.mjs C:/dev/games/satisfactory/mcp/src/server.ts
+```
+
+## Reading
+
+`list_saves`, `choose_save`, `whats_built`, `production_rates`, `stock` and `compare_saves`
+read saves and never change anything.
+
+## Building
+
+The game has no way for another program to place buildings, so the builder writes a copy of a
+save with the build added, and you load the copy.
+
+- `buildable_types` lists what the builder can place, unlocked or locked in the save, with
+  footprints and build costs.
+- `plan_placements` plans buildings at chosen spots, extractors on resource nodes, rows of
+  machines fed by one belt past them (a splitter at each input, outputs joined through mergers),
+  floors on the world grid in storeys with walls and a roof, belts between ports, and power
+  strung from a pole or generator in the save. When the grid falls short it adds burners beside
+  the grid's own and says what they burn.
+- `plan_goal` works out the machines for an item at a rate from the game's recipes and lays them
+  out as a line of rows on one floor.
+- `plan_power_plant` sizes a bank of the best generator the builder can feed by belt for a load.
+- `build` writes a planned layout into a copy.
+
+Planning writes nothing; it returns the layout (every building, belts, power drawn and supplied,
+build cost, what you are short of, and anything refused, by name) with a top view and a side
+view. A layout with refusals or shortfalls cannot be built. Planning again gives a new layout id.
+
+### The copy
+
+- A copy is written beside the save it was built on, in the same folder and session, named
+  `<session>_ai_<n>.sav` on disk and `<session> AI <n>` in the load menu, with the next free
+  `n`. It keeps that save's time, so the load menu lists it beside it.
+- It is written as `<name>.writing` (which the game does not list), read back from disk and
+  checked object by object, and only then given its `.sav` name, by a hard link that fails
+  rather than replace a file. Your own saves are only read.
+- The build's cost is taken from your inventory, then the dimensional depot, in the copy.
+- After writing, the copy's production beyond its base save is compared with the plan.
+- A copy is built on the save as it was when the layout was planned; the answer says when a
+  newer save exists, since loading the copy loses what you did after it.
+
+### What the builder does not do yet
+
+Pipes and fluids (so no coal generators), lifts, stamping blueprints, lines whose machines take
+more than one ingredient, lines faster than one belt, and miners for `plan_goal` lines. It adds;
+it never removes or moves what is already built. It does not know the terrain: heights come from
+the ground under you, a node, a building or the height you give, and the answer says which.
+
+### Checking in the game
+
+Once for each new kind of build: save your own game, ask for the build, review the pictures,
+say build, load the copy it names, look, then load your own save again.
+
+## World data
+
+Resource nodes, crash sites, collectibles and every buildable's ports, power connections and
+clearance boxes come from the installed game, extracted by `tools/world-data` into one file per
+game build. After a game update, extract again:
+
+```
+dotnet run --project ../tools/world-data -c Release -- extract
+```
+
+The builder only builds into saves of a game build that has a world file, so a save from an older
+build needs loading and saving again in the current game first.
+
+## Checks
+
+`npm run check` runs formatting, lint, typecheck, the unit tests and the extractor's tests; the
+builder's tests write copies into temporary folders only. `npm run test:real` runs against this
+machine's saves and the installed game, writing copies into a temporary folder and checking that
+the save folders are unchanged.

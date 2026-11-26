@@ -9,7 +9,8 @@ Factory plans and a version-controlled blueprint library.
 | `blueprints/library/` | **Master copies** of your own blueprints. Each blueprint is a pair: `Name.sbp` (data) + `Name.sbpcfg` (description/icon). Subfolders are fine here for organizing (e.g. `logistics/`, `power/`); the sync script flattens them. |
 | `blueprints/wip/` | Blueprints still being iterated on. Also where `-Pull` drops new blueprints saved in-game. |
 | `blueprints/imported/` | Other people's blueprints. Add a line to `imported/CREDITS.md` for each. |
-| `tools/` | Scripts: blueprint sync, parsing/editing. |
+| `tools/` | Scripts: blueprint sync, and `world-data`, which extracts nodes, crash sites and every buildable's parts from the installed game. |
+| `mcp/` | The MCP server that reads saves and builds by writing copies of them (see `mcp/README.md`). |
 | `saves/` | Optional manual save backups (gitignored). |
 | `mods/` | Notes and links about mod work. The SML/Unreal project itself lives outside this repo. |
 | `decisions.md` | Standing choices: what was chosen, what was passed over. |
