@@ -106,14 +106,14 @@ every foundation on the grid, every machine flush with its floor. Once, the user
 
 ### Tests for User Story 2
 
-- [ ] T029 [P] [US2] Write failing tests in `mcp/tests/unit/build/floors.test.ts`: a slab of a given size and corner snaps to the world grid (centres on multiples of 8 m, tops on whole metres); a second floor's height clears the tallest solid box below; machines stand on the floor top to within 1 cm; walls go on the slab's outer edges with a gap wherever a belt crosses; walls and roofs only from pieces the save has unlocked (`data-model.md` Floor.walls, Floor.roof, Floor.top height)
-- [ ] T030 [P] [US2] Extend `mcp/tests/unit/build/objects.test.ts`: structural pieces become lightweight instances under their type entry, adding the entry when the save has none, with the colour swatch and built-with recipe the game uses
+- [X] T029 [P] [US2] Write failing tests in `mcp/tests/unit/build/floors.test.ts`: a slab of a given size and corner snaps to the world grid (centres on multiples of 8 m, tops on whole metres); a second floor's height clears the tallest solid box below; machines stand on the floor top to within 1 cm; walls go on the slab's outer edges with a gap wherever a belt crosses; walls and roofs only from pieces the save has unlocked (`data-model.md` Floor.walls, Floor.roof, Floor.top height)
+- [X] T030 [P] [US2] Extend `mcp/tests/unit/build/objects.test.ts`: structural pieces become lightweight instances under their type entry, adding the entry when the save has none, with the colour swatch and built-with recipe the game uses
 
 ### Implementation for User Story 2
 
-- [ ] T031 [US2] Implement lightweight instances in `mcp/src/build/objects.ts` until T030 passes
-- [ ] T032 [US2] Implement `mcp/src/build/floors.ts` and accept `floors` in `plan_placements` in `mcp/src/tools/build.ts` until T029 passes
-- [ ] T033 [US2] Extend `mcp/tests/unit/tools/build.test.ts`: plan and build a two-floor slab with machines into a copy of `new-run.sav`; check grid positions and flush placement (within 1 cm) on read-back
+- [X] T031 [US2] Implement lightweight instances in `mcp/src/build/objects.ts` until T030 passes
+- [X] T032 [US2] Implement `mcp/src/build/floors.ts` and accept `floors` in `plan_placements` in `mcp/src/tools/build.ts` until T029 passes
+- [X] T033 [US2] Extend `mcp/tests/unit/tools/build.test.ts`: plan and build a two-floor slab with machines into a copy of `new-run.sav`; check grid positions and flush placement (within 1 cm) on read-back
 - [ ] T034 [US2] Manual: the user loads a copy with a two-floor slab and machines and confirms it looks right
 
 **Checkpoint**: User Stories 1 and 2 work on their own.

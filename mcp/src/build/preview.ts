@@ -22,6 +22,8 @@ export interface PreviewInput {
   buildings: PreviewBuilding[];
   /** Boxes of buildings already in the save near the layout. */
   existing: Box[];
+  /** Boxes of the layout's foundations, walls and roof. */
+  structures: Box[];
 }
 
 const width = 900;
@@ -73,7 +75,7 @@ function view(
   v: (p: Vec3) => number,
   vUp: boolean,
 ): string {
-  const all = [...input.buildings.flatMap((b) => b.boxes), ...input.existing];
+  const all = [...input.buildings.flatMap((b) => b.boxes), ...input.structures, ...input.existing];
   const f = frame(
     all.length > 0 ? all : [{ min: { x: 0, y: 0, z: 0 }, max: { x: 1, y: 1, z: 1 } }],
     u,
@@ -99,6 +101,7 @@ function view(
   }
 
   for (const box of input.existing) parts.push(rect(f, box, '#d9d9d9', '#a6a6a6'));
+  for (const box of input.structures) parts.push(rect(f, box, '#efe6d8', '#b7a58a'));
   for (const b of input.buildings) {
     for (const box of b.boxes) parts.push(rect(f, box, '#cfe2f3', '#2b6cb0'));
     for (const port of b.ports) {
@@ -117,7 +120,7 @@ function view(
   }
   parts.push(`<text x="${String(margin)}" y="30" font-size="16" fill="#1a202c">${escape(title)}</text>`);
   parts.push(
-    `<text x="${String(width - margin)}" y="30" font-size="12" text-anchor="end" fill="#4a5568">grid 8 m · green in, orange out · grey already built</text>`,
+    `<text x="${String(width - margin)}" y="30" font-size="12" text-anchor="end" fill="#4a5568">grid 8 m · green in, orange out · sand floors and walls · grey already built</text>`,
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" font-family="sans-serif">${parts.join('')}</svg>`;
 }

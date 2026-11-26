@@ -1,4 +1,6 @@
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readSave } from '../../../src/save/parse.js';
 import { connect } from '../helpers/client.js';
 import { buildEnv } from '../helpers/env.js';
 import { writeWorld } from '../helpers/world.js';
@@ -120,6 +122,38 @@ describe('build tools', () => {
     const answer = await server.call('list_saves', { session: 'space elevator next day air' });
     const names = (answer.data as { saves: { saveName: string }[] }).saves.map((s) => s.saveName);
     expect(names.indexOf(tier1)).toBeLessThan(names.indexOf('space elevator next day air AI 1'));
+  });
+
+  it('build a slab on the grid with a smelter standing flush on it', async () => {
+    // One 8 m cell of 4 m foundation (5 concrete) with its top at 30 m, no walls; the player
+    // holds 34 concrete.
+    const planned = await server.call('plan_placements', {
+      save: tier1,
+      placements: [{ ref: 'on the slab', type: 'Smelter', at: { onFloor: 1, x: 4, y: 4 } }],
+      floor: { corner: near(80, 80), size: { x: 1, y: 1 }, top: 30, walls: false },
+    });
+    const data = planned.data as unknown as PlannedAnswer & { floors: { level: number; top: number }[] };
+    expect(data.buildable, planned.text).toBe(true);
+    expect(data.floors).toEqual([{ level: 1, top: 30 }]);
+
+    const built = await server.call('build', { layout: data.layout });
+    expect(built.isError, built.text).toBe(false);
+    const fileName = (built.data as { copy: { fileName: string } }).copy.fileName;
+    const copy = readSave(join(env.saveDir, fileName));
+    const original = readSave(join(env.saveDir, `${tier1}.sav`));
+    const foundations = (save: typeof copy) =>
+      save.lightweight.filter((l) => l.className === 'Build_Foundation_8x4_01_C');
+    expect(foundations(copy)).toHaveLength(foundations(original).length + 1);
+    const slab = foundations(copy).at(-1);
+    const t = slab?.transform.translation ?? { x: 1, y: 1, z: 0 };
+    expect([Math.abs(t.x % 800), Math.abs(t.y % 800)]).toEqual([0, 0]);
+    expect(slab?.transform.translation.z).toBe(2800);
+    const smelter = copy.objects.find((o) =>
+      o.instanceName.endsWith(data.buildings[0]?.name ?? '?'),
+    ) as unknown as {
+      transform: { translation: { z: number } };
+    };
+    expect(Math.abs(smelter.transform.translation.z - 3000)).toBeLessThan(1);
   });
 
   it('name an unknown layout', async () => {

@@ -2,7 +2,7 @@ import { dirname } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { writeCopy } from '../build/copy.js';
-import { boxAt, footprint, overlaps, solidBoxes, type Box } from '../build/geometry.js';
+import { boxAt, footprint, overlaps, placeBox, solidBoxes, type Box } from '../build/geometry.js';
 import { isSupported, planPlacements, type Layout } from '../build/layout.js';
 import { previewSvg, renderPng } from '../build/preview.js';
 import { unlocksOf } from '../build/unlocks.js';
@@ -58,10 +58,49 @@ const point = z
     'World position in metres ({x, y, z}), or an offset from a known point: {near: "player" | a resource node id | a building id, offset}. Heights near the player start from the ground under them.',
   );
 
+const floorPoint = z
+  .object({ onFloor: z.number().int(), x: z.number(), y: z.number() })
+  .describe(
+    "A spot on the request's floor: the storey (from 1) and metres east and south of its north-west edge.",
+  );
+
+const floor = z
+  .object({
+    corner: point.describe("Any point in the slab's north-west cell; the slab runs east and south from it."),
+    size: z
+      .object({ x: z.number().int(), y: z.number().int() })
+      .describe('Cells of 8 m east (x) and south (y).'),
+    levels: z
+      .number()
+      .int()
+      .optional()
+      .describe('Storeys; default 1. Each is tall enough for what stands on the one below.'),
+    thickness: z.number().optional().describe('Foundation thickness: 1, 2 or 4 m; default 4.'),
+    top: z
+      .number()
+      .optional()
+      .describe("The first floor's top in metres; default just above the corner point's ground."),
+    walls: z.boolean().optional().describe('Walls round each storey; default when walls are unlocked.'),
+    roof: z.boolean().optional().describe('A flat roof of 1 m foundations over the top storey; default no.'),
+    openings: z
+      .array(
+        z.object({
+          side: z.enum(['north', 'south', 'east', 'west']),
+          cell: z.number().int(),
+          level: z.number().int().optional(),
+        }),
+      )
+      .optional()
+      .describe(
+        'Wall segments to leave out: a side, the cell along it from north or west (from 0), and a storey (default all).',
+      ),
+  })
+  .describe('A slab of foundations on the world grid, in storeys, walled with what the save has unlocked.');
+
 const placement = z.object({
   ref: z.string().optional().describe('A name for this building within the request.'),
   type: z.string().describe('A building class name or display name, e.g. "Smelter".'),
-  at: point,
+  at: z.union([floorPoint, point]),
   yaw: z.number().optional().describe('Degrees: 0, 90, 180 or 270. 0 faces the game default.'),
   recipe: z.string().optional().describe('A recipe class name or display name.'),
   clockPercent: z.number().optional().describe('1 to 100; default 100.'),
@@ -69,7 +108,10 @@ const placement = z.object({
 
 /** Boxes of buildings already in the save within reach of the layout, for the preview. */
 function nearbyBoxes(save: RawSave, world: World, layout: Layout): Box[] {
-  const all = layout.buildings.flatMap((b) => b.boxes);
+  const all = [
+    ...layout.buildings.flatMap((b) => b.boxes),
+    ...layout.pieces.map((p) => ({ min: p.position, max: p.position })),
+  ];
   if (all.length === 0) return [];
   const reach = 2000;
   const area: Box = {
@@ -116,6 +158,8 @@ function describeLayout(id: string, layout: Layout): Record<string, unknown> {
       clockPercent: round(b.clockSpeed * 100),
       heightFrom: b.heightFrom,
     })),
+    floors: layout.floors.map((f) => ({ level: f.level, top: round(f.top / 100) })),
+    floorHeightFrom: layout.floorHeightFrom,
     counts: layout.counts,
     powerMW: round(layout.powerMW),
     cost: layout.cost,
@@ -179,14 +223,16 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
       title: 'Plan placements',
       description:
         "Plans buildings at chosen spots without writing anything: each building's place, recipe and clock speed, checked against what the save has unlocked, what is already built and what the player holds. Returns a layout id, every building, power drawn, build cost, shortfalls and refusals, and a top view and a side view. Build it with `build`; to change it, plan again.",
-      inputSchema: { save: saveArg, placements: z.array(placement).min(1).max(200) },
+      inputSchema: { save: saveArg, placements: z.array(placement).max(200), floor: floor.optional() },
       annotations: { readOnlyHint: true },
     },
-    async ({ save, placements }) => {
+    async ({ save, placements, floor: floorRequest }) => {
       try {
+        if (placements.length === 0 && floorRequest === undefined)
+          throw new Error('Give at least one placement or a floor.');
         const { ref, bytes, save: raw } = await ctx.saves.snapshot(resolveSave(ctx, save));
         const world = ctx.world.forBuild(ref.buildVersion);
-        const layout = planPlacements({ save: raw, catalog: ctx.catalog, world }, placements);
+        const layout = planPlacements({ save: raw, catalog: ctx.catalog, world }, placements, floorRequest);
         const id = ctx.layouts.add(layout, ref, bytes);
         const views = previewSvg({
           buildings: layout.buildings.map((b) => ({
@@ -199,6 +245,9 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
               .map((c) => ({ position: c.position ?? { x: 0, y: 0, z: 0 }, direction: c.direction })),
           })),
           existing: nearbyBoxes(raw, world, layout),
+          structures: layout.pieces.flatMap((p) =>
+            (world.buildable(p.className)?.clearance ?? []).map((b) => placeBox(p.position, p.yaw, b)),
+          ),
         });
         const blocked = [
           ...layout.refusals,
@@ -206,7 +255,7 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
         ];
         const summary =
           blocked.length === 0
-            ? `Layout ${id}: ${String(layout.buildings.length)} buildings, ${String(round(layout.powerMW))} MW, ready to build.`
+            ? `Layout ${id}: ${String(layout.buildings.length)} buildings and ${String(layout.pieces.length)} floor pieces, ${String(round(layout.powerMW))} MW, ready to build.`
             : `Layout ${id} cannot be built: ${blocked.join('; ')}.`;
         return okWithImages(summary, describeLayout(id, layout), ref, [
           renderPng(views.top),
@@ -261,7 +310,7 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
           .map((b) => `${b.ref} at (${String(metres(b.position).x)}, ${String(metres(b.position).y)}) m`)
           .join(', ');
         const summary = [
-          `Built "${copy.saveName}" (${copy.fileName}) on "${ref.saveName}" from ${ref.saveTime.toISOString()}: ${String(objects.length)} buildings.`,
+          `Built "${copy.saveName}" (${copy.fileName}) on "${ref.saveName}" from ${ref.saveTime.toISOString()}: ${String(objects.length)} buildings and ${String(layout.pieces.length)} floor pieces.`,
           `Load "${copy.saveName}" from the ${ref.session} load menu and look for ${lookAt}.`,
           newer === undefined
             ? ''
@@ -279,6 +328,7 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
                 ? null
                 : { saveName: newer.saveName, saveTime: newer.saveTime.toISOString() },
             objects,
+            pieces: copy.lightweight,
             costTaken: layout.taken,
             checks: { readBack: 'every added object read back as written' },
           },

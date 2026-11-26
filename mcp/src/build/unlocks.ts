@@ -13,8 +13,8 @@ import { purchasedSchematics } from '../save/unlocks.js';
 export interface Unlocks {
   recipes: ReadonlySet<string>;
   /** A building is unlocked when the recipe that builds it is. */
-  building(className: string): boolean;
-  recipe(className: string): boolean;
+  building: (className: string) => boolean;
+  recipe: (className: string) => boolean;
 }
 
 /** Every recipe the save's purchased schematics unlock. */
