@@ -52,8 +52,8 @@ the extractor in `tools/world-data/`.
 - [X] T008 Re-extract the world file for build 520140 and extend `mcp/scripts/make-world-sample.ts` to keep the buildables of the Tier 0–2 types; regenerate `mcp/tests/fixtures/world-sample.json`
 - [X] T009 [P] Write failing tests in `mcp/tests/unit/world/world.test.ts` for the buildables section: lookup by class, ports in order, a malformed record refused naming the class (`data-model.md` Buildable, Component, Box validation)
 - [X] T010 Extend `mcp/src/world/world.ts` to load and validate the buildables section until T009 passes
-- [ ] T011 [P] Write failing tests in `mcp/tests/unit/build/props.test.ts`: every property the builder makes (object reference, array of references, struct, spline points, inventory stack, float, int) has the same type tree as the game's own property in `mcp/tests/fixtures/game-objects.json`
-- [ ] T012 Implement the property makers in `mcp/src/build/props.ts` until T011 passes
+- [X] T011 [P] Write failing tests in `mcp/tests/unit/build/props.test.ts`: every property the builder makes (object reference, array of references, struct, spline points, inventory stack, float, int) has the same type tree as the game's own property in `mcp/tests/fixtures/game-objects.json`
+- [X] T012 Implement the property makers in `mcp/src/build/props.ts` until T011 passes
 - [ ] T013 [P] Write failing tests in `mcp/tests/unit/build/copy.test.ts`: a copy goes into the base save's folder as `<session>_ai_<n>.sav` with header name `<session> AI <n>` and the next free `n` (`data-model.md` Copy.fileName, Copy.saveName); nothing appears when the read-back finds an object missing or different; an existing file is never replaced; the base save and every other file in the folder are byte-for-byte unchanged; an interrupted write leaves no `.sav`
 - [ ] T014 Implement `mcp/src/build/copy.ts` (write `.writing`, parse it back, compare every added object, rename; report) until T013 passes
 
