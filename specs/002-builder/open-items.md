@@ -10,11 +10,13 @@ what the work did meanwhile.
 |---|---|---|---|
 | G1 | 2026-11-25 | Load `bot_test AI test 2` (session `bot_test`; save your own game first). Does it load? Do iron ingots reach the container? How do the foundations sit against the ground? (The smelter's wire is drawn to the wrong side of the smelter; that is known and fixed in the builder.) | Work that holds whatever the answer (buildables data, property makers, writing checked copies) goes ahead. Belts and power wait on it. |
 | G2 | 2026-11-26 | Load `bot_test AI 1` (session `bot_test`). It has a smelter, constructor, storage container, biomass burner and power pole in a row 20–54 m west of where you last stood, made from the game's own data rather than copied from your buildings. Do all five load and look whole (they may float or sink: the builder doesn't know the ground)? Only for looking: unlock and cost checks were skipped because the run has nothing unlocked. | The builder's tools are built on this way of making buildings; floors and belts go ahead on it. |
+| G3 | 2026-11-26 | Load `bot_test AI 2` (session `bot_test`). About 10 m south-east of where you last stood: a 16 × 16 m slab, two storeys, walls with a gap on the west side downstairs, a flat roof, a smelter downstairs and a constructor upstairs. Do the foundations, walls and roof show, line up, and look as you'd build them? Do the machines stand on the floors, not above or in them? Also only for looking (unlocks treated as bought). | Belts and power are next; they stand on these floors. |
 
 ## Decisions
 
 | # | Added | Question | Options | Pick | Meanwhile |
 |---|---|---|---|---|---|
+| D1 | 2026-11-26 | What goes over the top storey, and how tall is a storey? | (1) A flat roof of 1 m foundations, and storeys in whole 4 m walls, just clearing the tallest machine (smelter: 12 m). (2) The game's sloped roof pieces once unlocked. (3) Fixed storey heights you choose. | 1, with a review after you've lived with it | Built as 1; a roof is only added when asked for. |
 
 ## Notes (no answer needed)
 
