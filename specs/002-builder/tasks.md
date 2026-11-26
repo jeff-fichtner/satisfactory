@@ -44,7 +44,7 @@ the extractor in `tools/world-data/`.
 
 **Purpose**: buildables data from the game files, property makers, and writing copies.
 
-- [ ] T005 [P] Write failing extractor tests in `tools/world-data.Tests/BuildablesTests.cs` against a fixture cut from the game's building assets (smelter, constructor, miner, storage container, biomass burner, power pole, belt, 8×4 foundation): each record's `data-model.md` Buildable.components with Component.position, Component.yaw and Component.direction (in, out, any), Buildable.clearance with Box.kind (solid, soft), Buildable.size for structural pieces, Buildable.kind and Buildable.buildRecipe; a port without a position is reported as a problem naming the class
+- [ ] T005 [P] Write failing extractor tests in `tools/world-data.Tests/BuildablesTests.cs` against a fixture cut from the game's building assets (smelter, constructor, miner, storage container, biomass burner, power pole, belt, 8×4 foundation): each record's `data-model.md` Buildable.components with Component.position, Component.yaw and Component.direction (in, out, any), Buildable.clearance with Box.kind (solid, soft), Buildable.size for structural pieces, Buildable.kind and Buildable.buildRecipe, and Buildable.maxLength for belts, lifts and wires where the game files define it; a port without a position is reported as a problem naming the class
 - [ ] T006 Implement `tools/world-data/BuildablesReader.cs` and add the buildables section to `tools/world-data/WorldFile.cs` and the `extract` and `fixture` commands in `tools/world-data/Program.cs` until T005 passes
 - [ ] T007 Add real-data checks to `tools/world-data.Tests/RealGameTests.cs`: the smelter's input port 3 m ahead at 1 m height and output 2 m behind, the miner's output 8 m ahead, the 8×4 foundation ±4 m square and 4 m high, and every Tier 0–2 buildable present with at least one solid box
 - [ ] T008 Re-extract the world file for build 520140 and extend `mcp/scripts/make-world-sample.ts` to keep the buildables of the Tier 0–2 types; regenerate `mcp/tests/fixtures/world-sample.json`
@@ -83,7 +83,7 @@ unchanged. Once, the user loads such a copy of the real save.
 - [ ] T022 [P] [US1] Implement `mcp/src/build/unlocks.ts` until T017 passes
 - [ ] T023 [US1] Implement `mcp/src/build/layout.ts` (placements → Layout with counts, power, cost, refusals and shortfalls; `data-model.md` Layout.refusals, Layout.shortfalls; the base SaveRef from the newest save of the session or a named save) until T018 passes
 - [ ] T024 [P] [US1] Implement `mcp/src/build/preview.ts` until T019 passes
-- [ ] T025 [US1] Implement tools `buildable_types`, `plan_placements` and `build` in `mcp/src/tools/build.ts` (layouts held in memory by id; `build` re-checks the base save before writing and reports the Copy with what to look at in game), registered in `mcp/src/app.ts`; extend `mcp/tests/unit/read-only.test.ts` so every tool but `build` leaves the save folders unchanged and `build` adds exactly one file
+- [ ] T025 [US1] Implement tools `buildable_types`, `plan_placements` and `build` in `mcp/src/tools/build.ts` (layouts held in memory by id together with the base save as read at planning time; `build` writes on that base, says when a newer save of the session exists, and reports the Copy with what to look at in game), registered in `mcp/src/app.ts`; extend `mcp/tests/unit/read-only.test.ts` so every tool but `build` leaves the save folders unchanged and `build` adds exactly one file
 - [ ] T026 [US1] Write `mcp/tests/unit/tools/build.test.ts`: plan and build two smelters and a constructor in a copy of `new-run.sav` through the tools, read the copy with `whats_built`, and find them with recipes and positions
 - [ ] T027 [US1] Write the real-data test `mcp/tests/real/build.real.test.ts`: build two smelters into a copy of the newest real save in a temporary folder; read back; the save folder's file list, sizes and times are unchanged
 - [ ] T028 [US1] Manual: the user loads a copy with standalone machines built from a description and confirms it loads with the machines where the preview showed them
@@ -102,14 +102,14 @@ every foundation on the grid, every machine flush with its floor. Once, the user
 
 ### Tests for User Story 2
 
-- [ ] T029 [P] [US2] Write failing tests in `mcp/tests/unit/build/floors.test.ts`: a slab of a given size and corner snaps to the world grid (centres on multiples of 8 m, tops on whole metres); a second floor's height clears the tallest solid box below; machines stand on the floor top; walls go on the slab's outer edges with a gap wherever a belt crosses; walls and roofs only from pieces the save has unlocked (`data-model.md` Floor.walls, Floor.roof, Floor.top height)
+- [ ] T029 [P] [US2] Write failing tests in `mcp/tests/unit/build/floors.test.ts`: a slab of a given size and corner snaps to the world grid (centres on multiples of 8 m, tops on whole metres); a second floor's height clears the tallest solid box below; machines stand on the floor top to within 1 cm; walls go on the slab's outer edges with a gap wherever a belt crosses; walls and roofs only from pieces the save has unlocked (`data-model.md` Floor.walls, Floor.roof, Floor.top height)
 - [ ] T030 [P] [US2] Extend `mcp/tests/unit/build/objects.test.ts`: structural pieces become lightweight instances under their type entry, adding the entry when the save has none, with the colour swatch and built-with recipe the game uses
 
 ### Implementation for User Story 2
 
 - [ ] T031 [US2] Implement lightweight instances in `mcp/src/build/objects.ts` until T030 passes
 - [ ] T032 [US2] Implement `mcp/src/build/floors.ts` and accept `floors` in `plan_placements` in `mcp/src/tools/build.ts` until T029 passes
-- [ ] T033 [US2] Extend `mcp/tests/unit/tools/build.test.ts`: plan and build a two-floor slab with machines into a copy of `new-run.sav`; check grid positions and flush placement on read-back
+- [ ] T033 [US2] Extend `mcp/tests/unit/tools/build.test.ts`: plan and build a two-floor slab with machines into a copy of `new-run.sav`; check grid positions and flush placement (within 1 cm) on read-back
 - [ ] T034 [US2] Manual: the user loads a copy with a two-floor slab and machines and confirms it looks right
 
 **Checkpoint**: User Stories 1 and 2 work on their own.
@@ -128,7 +128,7 @@ advisor's rates on the copy match the plan. Once, the user loads it and sees ite
 ### Tests for User Story 3
 
 - [ ] T035 [P] [US3] Write failing tests in `mcp/tests/unit/build/belts.test.ts`: a straight belt between two ports has its spline relative to its start with the tangents the game writes; both joints name each other; a height change adds a lift; a row of machines gets one feed belt with a splitter before each input and outputs joined through mergers; a flow above the belt tier is split or refused (`data-model.md` Link.belt tier)
-- [ ] T036 [P] [US3] Write failing tests in `mcp/tests/unit/build/power.test.ts`: wires join power connections through poles within wire length, each connection lists its wires, power drawn against supplied is reported, a shortfall adds burners beside the existing ones with their fuel per minute, and a power plant for a stated load holds enough of the best unlocked generator fed from one belt divided across them
+- [ ] T036 [P] [US3] Write failing tests in `mcp/tests/unit/build/power.test.ts`: wires join power connections through poles within the game's wire length limit (from the buildables data), each connection lists its wires, power drawn against supplied is reported, a shortfall adds burners beside the existing ones with their fuel per minute, and a power plant for a stated load holds enough of the best unlocked generator fed from one belt divided across them
 - [ ] T037 [P] [US3] Extend `mcp/tests/unit/build/layout.test.ts`: an extractor stands on its node's position, bound to the node; a node with an extractor, or one the world data lacks, is refused by name (`data-model.md` Placement.node)
 
 ### Implementation for User Story 3
@@ -177,11 +177,11 @@ turn; every object keeps its relative position.
 
 ### Tests for User Story 5
 
-- [ ] T050 [P] [US5] Write failing tests in `mcp/tests/unit/build/stamp.test.ts`: every object of a fixture blueprint is renamed with references between them rewritten, rotated about the blueprint's centre in quarter turns and moved onto the grid (`data-model.md` Stamp.objects); properties stored in an older format are rebuilt with the property makers; a type the builder cannot make is refused by name
+- [ ] T050 [P] [US5] Write failing tests in `mcp/tests/unit/build/stamp.test.ts`: every object of a fixture blueprint is renamed with references between them rewritten, rotated about the blueprint's centre in quarter turns and moved onto the grid, every object's position relative to the others kept within 1 cm (`data-model.md` Stamp.objects); properties stored in an older format are rebuilt with the property makers; a type the builder cannot make is refused by name
 
 ### Implementation for User Story 5
 
-- [ ] T051 [US5] Implement `mcp/src/build/stamp.ts` and `plan_stamp` in `mcp/src/tools/build.ts` until T050 passes
+- [ ] T051 [US5] Implement `mcp/src/build/stamp.ts` and `plan_stamp` in `mcp/src/tools/build.ts` until T050 passes, finding the blueprint by key in the game's blueprint session folders (`SATISFACTORY_BLUEPRINT_DIR`) and the repo's library (`SATISFACTORY_REPO_BLUEPRINTS`), and asking which when the key exists in more than one place with different contents
 - [ ] T052 [US5] Manual: the user loads a copy with a stamped blueprint and confirms it looks as it does in the game
 
 **Checkpoint**: all stories work on their own.

@@ -17,7 +17,7 @@ No tool here writes anything except `build`, and `build` only writes a new copy.
 | `plan_goal` | 4 | `save?`, `item`, `ratePerMin`, `location`, `floors?`, `recipes?` (item → recipe overrides) | a Layout as above, with the production math (machines, clock speeds, raw inputs per minute) |
 | `plan_power_plant` | 3 | `save?`, `loadMW`, `location` | a Layout of a bank of the best unlocked generator, fed by one supply belt divided across all of them |
 | `plan_stamp` | 5 | `save?`, `blueprint` (key), `location`, `yaw?` | a Layout of every object in the blueprint at that spot |
-| `build` | 1–5 | `layout` (id) | the Copy: file and save name, base save and its time, objects added, cost taken, checks; refuses when the layout's base save has changed in a way that breaks it (a node taken, materials spent), naming what changed |
+| `build` | 1–5 | `layout` (id) | the Copy: file and save name, base save and its time, objects added, cost taken, checks. The copy is built on the base save as it was read when the layout was planned (kept with the layout, since autosaves overwrite their files), and the answer says when a newer save of the session exists |
 
 A Layout with any refusal or shortfall cannot be built; `build` returns the same refusals.
 Changing a request means planning again, which gives a new layout id.

@@ -224,8 +224,9 @@ looks as it does in the game.
 - A blueprint contains buildings from mods: nothing is written and the answer names them.
 - The request needs a building or recipe the save has not unlocked, or more materials than
   the player holds: nothing is written; the answer names what is locked and what is short.
-- A layout was shown, then the player spent materials before it was written: the cost is
-  checked again against the save the copy is built on.
+- The save a layout was made from is overwritten by a later autosave before the user says to
+  build: the copy is still built on that save as it was when the layout was made, and the
+  answer says a newer save exists.
 
 ## Requirements *(mandatory)*
 

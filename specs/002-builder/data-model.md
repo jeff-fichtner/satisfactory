@@ -7,7 +7,7 @@ yaw in quarter turns (0, 90, 180, 270 degrees). Class names are the game's own.
 
 | Entity | Fields | Notes |
 |---|---|---|
-| Buildable | className, classPath, kind (machine, extractor, generator, storage, logistics, power, structural), buildRecipe, components [Component], clearance [Box], size (structural pieces: width, depth, height) | One per buildable class in the game files. |
+| Buildable | className, classPath, kind (machine, extractor, generator, storage, logistics, power, structural), buildRecipe, components [Component], clearance [Box], size (structural pieces: width, depth, height), maxLength (belts, lifts, wires, where the game defines one) | One per buildable class in the game files. |
 | Component | name, class (port, power, inventory, legs, power info, other), position (relative), yaw (relative), direction (in, out, any; ports only) | Names are those the save uses for the component objects. |
 | Box | min, max (relative), kind (solid, soft) | Solid boxes count for overlap; soft ones do not. |
 
