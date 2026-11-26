@@ -156,6 +156,49 @@ describe('build tools', () => {
     expect(Math.abs(smelter.transform.translation.z - 3000)).toBeLessThan(1);
   });
 
+  it('build a powered smelter feeding a container by belt, whose production in the copy matches the plan', async () => {
+    // The pole Build_PowerPoleMk1_C_2147376392 has a wire to spare, on a grid with a 30 MW burner.
+    // The smelter's output is 2 m south of it, facing south; the container's input 4 m north of
+    // the container, so with the container 11 m south a 5 m belt runs straight between them, and
+    // their clearance boxes (3 m past the output, 1.5 m past the input) just clear.
+    const pole = 'Build_PowerPoleMk1_C_2147376392';
+    const planned = await server.call('plan_placements', {
+      save: tier1,
+      placements: [
+        {
+          ref: 'smelter',
+          type: 'Smelter',
+          at: { near: pole, offset: { x: 15, y: 15 } },
+          recipe: 'Iron Ingot',
+        },
+        { ref: 'box', type: 'Storage Container', at: { near: pole, offset: { x: 15, y: 26 } } },
+      ],
+      links: [{ from: 'smelter', to: 'box' }],
+      power: { from: pole },
+    });
+    const data = planned.data as unknown as PlannedAnswer & {
+      belts: { length: number; straight: boolean }[];
+      poles: number;
+      wires: number;
+      power: { suppliedMW: number; addedMW: number; shortMW: number };
+    };
+    expect(data.buildable, planned.text).toBe(true);
+    expect(data.belts).toEqual([expect.objectContaining({ length: 5, straight: true })]);
+    expect([data.poles, data.wires]).toEqual([1, 2]);
+    expect(data.power).toMatchObject({ suppliedMW: 30, addedMW: 4, shortMW: 0 });
+
+    const built = await server.call('build', { layout: data.layout });
+    expect(built.isError, built.text).toBe(false);
+    const result = built.data as { copy: { saveName: string }; checks: { rates: unknown } };
+    expect(result.checks.rates).toBe('match the plan');
+
+    const ingots = async (save: string): Promise<number> => {
+      const answer = await server.call('production_rates', { save, item: 'Iron Ingot' });
+      return (answer.data as { rates: { producedPerMin: number }[] }).rates[0]?.producedPerMin ?? 0;
+    };
+    expect((await ingots(result.copy.saveName)) - (await ingots(tier1))).toBeCloseTo(30, 6);
+  });
+
   it('name an unknown layout', async () => {
     const answer = await server.call('build', { layout: 'layout-99' });
     expect(answer.isError).toBe(true);

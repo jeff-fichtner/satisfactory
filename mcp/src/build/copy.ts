@@ -18,10 +18,15 @@ export interface LightweightAdded {
   transforms: Transform[];
 }
 
-/** What a build adds to a save: entities with their components, and lightweight instances. */
+/**
+ * What a build adds to a save: entities with their components, and lightweight instances; and
+ * objects already in the save that it joins to (a port's joint or a power connection's wires),
+ * as they must read back after the edit.
+ */
 export interface Additions {
   objects: (SaveEntity | SaveComponent)[];
   lightweight: LightweightAdded[];
+  modified?: (SaveEntity | SaveComponent)[];
 }
 
 export interface CopyRequest {
@@ -156,6 +161,15 @@ function check(
 ): void {
   const objects = new Map(reread.levels[persistentLevel]?.objects.map((o) => [o.instanceName, o]) ?? []);
   for (const object of added.objects) {
+    const back = objects.get(object.instanceName);
+    if (back === undefined)
+      throw new CopyCheckError(`${object.instanceName} is missing from the written copy.`);
+    const difference = firstDifference(comparable(object), comparable(back), '');
+    if (difference !== undefined) {
+      throw new CopyCheckError(`${object.instanceName} differs in the written copy at ${difference}.`);
+    }
+  }
+  for (const object of added.modified ?? []) {
     const back = objects.get(object.instanceName);
     if (back === undefined)
       throw new CopyCheckError(`${object.instanceName} is missing from the written copy.`);

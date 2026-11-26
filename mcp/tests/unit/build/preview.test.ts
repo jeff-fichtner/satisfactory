@@ -28,6 +28,7 @@ const input: PreviewInput = {
   ],
   existing: [box(-1500, 0)],
   structures: [{ min: { x: -400, y: -400, z: -400 }, max: { x: 1200, y: 400, z: 0 } }],
+  belts: [{ from: { x: 0, y: 200, z: 100 }, to: { x: 700, y: 200, z: 100 }, straight: false }],
 };
 
 describe('preview', () => {
@@ -37,6 +38,7 @@ describe('preview', () => {
       expect(svg.match(/fill="#cfe2f3"/g)).toHaveLength(2);
       expect(svg.match(/fill="#d9d9d9"/g)).toHaveLength(1);
       expect(svg.match(/fill="#efe6d8"/g)).toHaveLength(1);
+      expect(svg.match(/stroke-dasharray/g)).toHaveLength(1);
       expect(svg.match(/<circle /g)).toHaveLength(2);
       expect(svg).toContain('>Smelter 1<');
       expect(svg).toContain('>Smelter &lt;2&gt;<');

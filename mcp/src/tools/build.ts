@@ -1,13 +1,14 @@
 import { dirname } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { rateDifferences } from '../build/checks.js';
 import { writeCopy } from '../build/copy.js';
 import { boxAt, footprint, overlaps, placeBox, solidBoxes, type Box } from '../build/geometry.js';
 import { isSupported, planPlacements, type Layout } from '../build/layout.js';
 import { previewSvg, renderPng } from '../build/preview.js';
 import { unlocksOf } from '../build/unlocks.js';
 import { isCopyFileName } from '../save/copies.js';
-import { classOf, type RawSave } from '../save/parse.js';
+import { classOf, parseSaveBytes, readSave, type RawSave } from '../save/parse.js';
 import type { SaveRef } from '../save/saves.js';
 import type { World } from '../world/world.js';
 import type { ToolContext } from './context.js';
@@ -97,10 +98,28 @@ const floor = z
   })
   .describe('A slab of foundations on the world grid, in storeys, walled with what the save has unlocked.');
 
+const link = z
+  .object({
+    from: z.string().describe("A building's ref in this request, or the object name of one in the save."),
+    to: z.string(),
+    fromPort: z.string().optional().describe('Default: its first free output.'),
+    toPort: z.string().optional().describe('Default: its first free input.'),
+    mark: z.number().int().optional().describe('Belt mark 1 to 6; default 1.'),
+  })
+  .describe('A belt from one building output to another input.');
+
+const power = z
+  .object({ from: z.string().describe('The object name of a pole or generator in the save.') })
+  .describe('Power for the machines: a pole beside each, strung to this building.');
+
 const placement = z.object({
   ref: z.string().optional().describe('A name for this building within the request.'),
   type: z.string().describe('A building class name or display name, e.g. "Smelter".'),
-  at: z.union([floorPoint, point]),
+  node: z.string().optional().describe('For an extractor: the resource node it stands on.'),
+  at: z
+    .union([floorPoint, point])
+    .optional()
+    .describe('Where it stands; not needed for an extractor on a node.'),
   yaw: z.number().optional().describe('Degrees: 0, 90, 180 or 270. 0 faces the game default.'),
   recipe: z.string().optional().describe('A recipe class name or display name.'),
   clockPercent: z.number().optional().describe('1 to 100; default 100.'),
@@ -158,6 +177,25 @@ function describeLayout(id: string, layout: Layout): Record<string, unknown> {
       clockPercent: round(b.clockSpeed * 100),
       heightFrom: b.heightFrom,
     })),
+    belts: layout.belts.map((b) => ({
+      ref: b.ref,
+      from: b.from.slice(b.from.lastIndexOf('.', b.from.lastIndexOf('.') - 1) + 1),
+      to: b.to.slice(b.to.lastIndexOf('.', b.to.lastIndexOf('.') - 1) + 1),
+      length: round(b.shape.length / 100),
+      straight: b.shape.straight,
+    })),
+    poles: layout.poles.length,
+    wires: layout.wires.length,
+    power:
+      layout.power === null
+        ? null
+        : {
+            ...layout.power,
+            suppliedMW: round(layout.power.suppliedMW),
+            drawnMW: round(layout.power.drawnMW),
+            addedMW: round(layout.power.addedMW),
+            shortMW: round(layout.power.shortMW),
+          },
     floors: layout.floors.map((f) => ({ level: f.level, top: round(f.top / 100) })),
     floorHeightFrom: layout.floorHeightFrom,
     counts: layout.counts,
@@ -223,16 +261,25 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
       title: 'Plan placements',
       description:
         "Plans buildings at chosen spots without writing anything: each building's place, recipe and clock speed, checked against what the save has unlocked, what is already built and what the player holds. Returns a layout id, every building, power drawn, build cost, shortfalls and refusals, and a top view and a side view. Build it with `build`; to change it, plan again.",
-      inputSchema: { save: saveArg, placements: z.array(placement).max(200), floor: floor.optional() },
+      inputSchema: {
+        save: saveArg,
+        placements: z.array(placement).max(200),
+        floor: floor.optional(),
+        links: z.array(link).max(400).optional(),
+        power: power.optional(),
+      },
       annotations: { readOnlyHint: true },
     },
-    async ({ save, placements, floor: floorRequest }) => {
+    async ({ save, placements, floor: floorRequest, links, power: powerRequest }) => {
       try {
         if (placements.length === 0 && floorRequest === undefined)
           throw new Error('Give at least one placement or a floor.');
         const { ref, bytes, save: raw } = await ctx.saves.snapshot(resolveSave(ctx, save));
         const world = ctx.world.forBuild(ref.buildVersion);
-        const layout = planPlacements({ save: raw, catalog: ctx.catalog, world }, placements, floorRequest);
+        const layout = planPlacements({ save: raw, catalog: ctx.catalog, world }, placements, floorRequest, {
+          links,
+          power: powerRequest,
+        });
         const id = ctx.layouts.add(layout, ref, bytes);
         const views = previewSvg({
           buildings: layout.buildings.map((b) => ({
@@ -245,6 +292,15 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
               .map((c) => ({ position: c.position ?? { x: 0, y: 0, z: 0 }, direction: c.direction })),
           })),
           existing: nearbyBoxes(raw, world, layout),
+          belts: layout.belts.map((b) => ({
+            from: b.shape.position,
+            to: {
+              x: b.shape.position.x + (b.shape.points.at(-1)?.location.x ?? 0),
+              y: b.shape.position.y + (b.shape.points.at(-1)?.location.y ?? 0),
+              z: b.shape.position.z + (b.shape.points.at(-1)?.location.z ?? 0),
+            },
+            straight: b.shape.straight,
+          })),
           structures: layout.pieces.flatMap((p) =>
             (world.buildable(p.className)?.clearance ?? []).map((b) => placeBox(p.position, p.yaw, b)),
           ),
@@ -298,6 +354,15 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
           saveNamesInFolder: saves.filter((s) => dirname(s.path) === folder).map((s) => s.saveName),
           apply: (copySave) => layout.apply(copySave),
         });
+        const world = ctx.world.forBuild(ref.buildVersion);
+        const differences = rateDifferences(
+          parseSaveBytes(ref.path, bytes.slice(0)),
+          readSave(copy.path),
+          layout,
+          ctx.catalog,
+          world.nodeLookup,
+        );
+        const ratesMatch = differences.produced.length === 0 && differences.consumed.length === 0;
         const newer = ctx.saves
           .list(ref.session)
           .saves.find((s) => !isCopyFileName(s.fileName) && s.saveTime.getTime() > ref.saveTime.getTime());
@@ -312,6 +377,20 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
         const summary = [
           `Built "${copy.saveName}" (${copy.fileName}) on "${ref.saveName}" from ${ref.saveTime.toISOString()}: ${String(objects.length)} buildings and ${String(layout.pieces.length)} floor pieces.`,
           `Load "${copy.saveName}" from the ${ref.session} load menu and look for ${lookAt}.`,
+          ratesMatch
+            ? ''
+            : `The copy's production differs from the plan: ${[
+                ...differences.produced,
+                ...differences.consumed,
+              ]
+                .map(
+                  (d) =>
+                    `${ctx.catalog.displayName(d.item)} ${String(round(d.foundPerMin))}/min, planned ${String(round(d.plannedPerMin))}`,
+                )
+                .join('; ')}.`,
+          layout.power !== null && layout.power.shortMW > 0
+            ? `The grid falls ${String(round(layout.power.shortMW))} MW short of what it will draw.`
+            : '',
           newer === undefined
             ? ''
             : `A newer save exists ("${newer.saveName}", ${newer.saveTime.toISOString()}); loading the copy loses what was done since "${ref.saveName}".`,
@@ -330,7 +409,11 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
             objects,
             pieces: copy.lightweight,
             costTaken: layout.taken,
-            checks: { readBack: 'every added object read back as written' },
+            checks: {
+              readBack: 'every added object read back as written',
+              rates: ratesMatch ? 'match the plan' : differences,
+              power: layout.power,
+            },
           },
           ref,
         );

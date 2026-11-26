@@ -3,6 +3,18 @@ import type { BuildingType, Catalog, Recipe } from '../gamedata/catalog.js';
 import type { ItemAmount } from '../gamedata/ue-strings.js';
 import { classOf, type RawSave } from '../save/parse.js';
 import type { Buildable, World } from '../world/world.js';
+import {
+  outputPerMinute,
+  planConnections,
+  type Connections,
+  type Endpoint,
+  type LinkRequest,
+  type PlannedBelt,
+  type PlannedPole,
+  type PlannedWire,
+  type PowerReport,
+  type PowerRequest,
+} from './connect.js';
 import type { Additions } from './copy.js';
 import {
   addLightweight,
@@ -26,10 +38,31 @@ import {
   solidBoxes,
   type Box,
   type QuarterTurn,
+  yawRotation,
 } from './geometry.js';
 import { makeBuilding, nameAllocator } from './objects.js';
-import type { Vec3 } from './props.js';
-import { costOf, planTaking, takeFromCopy, unlocksOf, type Shortfall, type Taken } from './unlocks.js';
+import {
+  floatProperty,
+  levelRef,
+  objectArrayProperty,
+  objectProperty,
+  splineDataProperty,
+  wireInstancesProperty,
+  type ObjectRef,
+  type Property,
+  type Vec3,
+} from './props.js';
+import {
+  costOf,
+  planTaking,
+  takeFromCopy,
+  unlocksOf,
+  type Shortfall,
+  type Taken,
+  type Unlocks,
+} from './unlocks.js';
+
+export type { LinkRequest, PowerRequest } from './connect.js';
 
 /**
  * Turns a build request into a layout: every building at its place in world space with its
@@ -83,7 +116,10 @@ export interface PlacementRequest {
   ref?: string | undefined;
   /** A building class name or display name. */
   type: string;
-  at: Point | FloorPoint;
+  /** Where it stands; an extractor on a node stands on the node instead. */
+  at?: Point | FloorPoint | undefined;
+  /** The resource node an extractor sits on (its object name, with or without the level prefix). */
+  node?: string | undefined;
   /** Degrees; quarter turns only. */
   yaw?: number | undefined;
   /** A recipe class name or display name. */
@@ -111,6 +147,8 @@ export interface PlannedBuilding {
   powerMW: number;
   buildable: Buildable;
   builtWith: string | null;
+  /** The node an extractor sits on, with its purity. */
+  node?: { id: string; purity: 'impure' | 'normal' | 'pure' };
 }
 
 export interface PlannedFloor {
@@ -134,6 +172,13 @@ export interface Layout {
   taken: Taken[];
   shortfalls: Shortfall[];
   refusals: string[];
+  belts: PlannedBelt[];
+  poles: PlannedPole[];
+  wires: PlannedWire[];
+  /** The power grid the layout is strung to, when it asks for power. */
+  power: PowerReport | null;
+  /** The resource of each node an extractor of the layout sits on. */
+  nodeResources: Map<string, string>;
   /** Adds the layout to a parsed copy of the save it was planned on, taking its cost. */
   apply(save: SatisfactorySave): Additions;
 }
@@ -142,6 +187,14 @@ export interface PlanContext {
   save: RawSave;
   catalog: Catalog;
   world: World;
+  /** What counts as unlocked; by default, what the save's bought schematics unlock. */
+  unlocks?: Unlocks;
+}
+
+/** Belts between buildings and power for them. */
+export interface ConnectionsRequest {
+  links?: LinkRequest[] | undefined;
+  power?: PowerRequest | undefined;
 }
 
 /** Building categories (the game's native classes) the builder places as standalone buildings. */
@@ -150,7 +203,11 @@ const standaloneCategories = new Set([
   'BuildableGeneratorFuel',
   'BuildableStorage',
   'BuildablePowerPole',
+  'BuildableResourceExtractor',
 ]);
+
+/** How far above its node an extractor stands (the user's miners stand 1.9 to 2 m above theirs). */
+const extractorHeight = 200;
 
 /** Foundations by thickness (cm), and the wall the builder puts round floors. */
 const foundationByThickness = new Map([
@@ -294,9 +351,14 @@ interface Checked {
   clockSpeed: number;
 }
 
-export function planPlacements(ctx: PlanContext, requests: PlacementRequest[], floor?: FloorRequest): Layout {
+export function planPlacements(
+  ctx: PlanContext,
+  requests: PlacementRequest[],
+  floor?: FloorRequest,
+  connections: ConnectionsRequest = {},
+): Layout {
   const { save, catalog, world } = ctx;
-  const unlocks = unlocksOf(save, catalog);
+  const unlocks = ctx.unlocks ?? unlocksOf(save, catalog);
   const refusals: string[] = [];
   const allocate = nameAllocator((name) => save.byInstance(name) !== undefined);
   const typeCounts = new Map<string, number>();
@@ -344,15 +406,27 @@ export function planPlacements(ctx: PlanContext, requests: PlacementRequest[], f
         `its clock speed is ${String(clockPercent)}%; the builder sets 1% to 100% (above 100% takes power shards).`,
       );
     }
-    if ('onFloor' in request.at && floor === undefined)
+    const extractor = building.category === 'BuildableResourceExtractor';
+    if (extractor && request.node === undefined)
+      reasons.push('an extractor stands on a resource node; name the node.');
+    if (!extractor && request.node !== undefined)
+      reasons.push(`a ${building.displayName} does not stand on a node.`);
+    if (!extractor && request.at === undefined) reasons.push('it needs a place (at).');
+    if (request.at !== undefined && 'onFloor' in request.at && floor === undefined) {
       reasons.push('it stands on a floor, but the request has no floor.');
+    }
     refusals.push(...reasons.map((reason) => `${ref}: ${reason}`));
     if (reasons.length > 0 || !isQuarterTurn(yaw)) continue;
     checked.push({ request, ref, building, buildable, yaw, recipe, clockSpeed: clockPercent / 100 });
   }
 
   const buildings: PlannedBuilding[] = [];
-  const place = (c: Checked, position: Vec3, heightFrom: string): void => {
+  const place = (
+    c: Checked,
+    position: Vec3,
+    heightFrom: string,
+    node?: { id: string; purity: Purity },
+  ): void => {
     const planned: PlannedBuilding = {
       ref: c.ref,
       className: c.building.className,
@@ -375,13 +449,25 @@ export function planPlacements(ctx: PlanContext, requests: PlacementRequest[], f
         path: c.recipe.path,
       };
     }
+    if (node !== undefined) planned.node = node;
     buildings.push(planned);
   };
 
-  // Buildings placed by position.
+  // Extractors on their nodes, and buildings placed by position.
+  const taken = takenNodes(save);
   for (const c of checked) {
-    if ('onFloor' in c.request.at) continue;
-    const resolved = resolvePoint(c.request.at, save, world);
+    if (c.request.node !== undefined) {
+      const placed = onNode(c, c.request.node, ctx, taken);
+      if (typeof placed === 'string') refusals.push(`${c.ref}: ${placed}`);
+      else {
+        taken.set(placed.node.id, c.ref);
+        place(c, placed.position, `resource node ${c.request.node}`, placed.node);
+      }
+      continue;
+    }
+    const at = c.request.at;
+    if (at === undefined || 'onFloor' in at) continue;
+    const resolved = resolvePoint(at, save, world);
     if (typeof resolved === 'string') refusals.push(`${c.ref}: ${resolved}`);
     else place(c, resolved.position, resolved.heightFrom);
   }
@@ -391,19 +477,39 @@ export function planPlacements(ctx: PlanContext, requests: PlacementRequest[], f
   const pieces: Piece[] = [];
   let floorHeightFrom: string | null = null;
   if (floor !== undefined) {
-    const planned = planFloor(
-      floor,
-      checked.filter((c) => 'onFloor' in c.request.at),
-      ctx,
-      unlocks.building,
-    );
+    const standing = checked.filter((c) => c.request.at !== undefined && 'onFloor' in c.request.at);
+    const planned = planFloor(floor, standing, ctx, unlocks.building);
     refusals.push(...planned.refusals);
     floors.push(...planned.floors);
     pieces.push(...planned.pieces);
     floorHeightFrom = planned.heightFrom;
-    for (const { checked: c, position } of planned.placed)
+    for (const { checked: c, position } of planned.placed) {
       place(c, position, `floor ${String((c.request.at as FloorPoint).onFloor)}`);
+    }
   }
+
+  // Belts between the buildings, and power for them.
+  const endpoints: Endpoint[] = buildings.map((b) => {
+    const endpoint: Endpoint = {
+      ref: b.ref,
+      name: b.name,
+      className: b.className,
+      position: b.position,
+      rotation: yawRotation(b.yaw),
+      parts: b.buildable.components,
+      drawsMW: b.powerMW,
+    };
+    const rate = outputPerMinute(catalog, b.className, b.clockSpeed, b.recipe?.className, b.node?.purity);
+    if (rate !== undefined) endpoint.outputPerMinute = rate;
+    return endpoint;
+  });
+  const connected: Connections = planConnections(
+    { save, catalog, world, allocate, unlocked: unlocks.building },
+    endpoints,
+    connections.links ?? [],
+    connections.power,
+  );
+  refusals.push(...connected.refusals);
 
   // Nothing may overlap what is already built, nor each other.
   const existing = existingBoxes(save, world);
@@ -425,24 +531,30 @@ export function planPlacements(ctx: PlanContext, requests: PlacementRequest[], f
     const hit = existing.find((e) => boxes.some((b) => overlaps(b, e.box)));
     return hit === undefined ? [] : [{ piece, hit }];
   });
-  if (blocked.length > 0) {
-    const first = blocked[0];
-    if (first !== undefined) {
-      refusals.push(
-        `the floor: ${String(blocked.length)} of its pieces overlap what is already in the save, first a ${catalog.displayName(first.piece.className)} at ${at(first.piece.position)} into ${catalog.displayName(first.hit.className)}${first.hit.piece ? '' : ` ${shortName(first.hit.name)}`}.`,
-      );
-    }
+  const first = blocked[0];
+  if (first !== undefined) {
+    refusals.push(
+      `the floor: ${String(blocked.length)} of its pieces overlap what is already in the save, first a ${catalog.displayName(first.piece.className)} at ${at(first.piece.position)} into ${catalog.displayName(first.hit.className)}${first.hit.piece ? '' : ` ${shortName(first.hit.name)}`}.`,
+    );
   }
 
-  const cost = costOf([...buildings.map((b) => b.className), ...pieces.map((p) => p.className)], catalog);
-  const { taken, shortfalls } = planTaking(save, cost);
-  const classes = [...new Set([...buildings.map((b) => b.className), ...pieces.map((p) => p.className)])];
-  const counts = classes.map((className) => ({
+  // Each wire costs its type's build cost for every 25 m or part of it.
+  const wireUnits = connected.wires.flatMap((w) =>
+    Array.from({ length: Math.max(1, Math.ceil(w.shape.length / 2500)) }, () => 'Build_PowerLine_C'),
+  );
+  const builtClasses = [
+    ...buildings.map((b) => b.className),
+    ...pieces.map((p) => p.className),
+    ...connected.belts.map((b) => b.className),
+    ...connected.poles.map((p) => p.className),
+  ];
+  const cost = costOf([...builtClasses, ...wireUnits], catalog);
+  const taking = planTaking(save, cost);
+  const counted = [...builtClasses, ...connected.wires.map(() => 'Build_PowerLine_C')];
+  const counts = [...new Set(counted)].map((className) => ({
     className,
     displayName: catalog.displayName(className),
-    count:
-      buildings.filter((b) => b.className === className).length +
-      pieces.filter((p) => p.className === className).length,
+    count: counted.filter((c) => c === className).length,
   }));
 
   return {
@@ -453,47 +565,208 @@ export function planPlacements(ctx: PlanContext, requests: PlacementRequest[], f
     counts,
     powerMW: buildings.reduce((sum, b) => sum + b.powerMW, 0),
     cost,
-    taken,
-    shortfalls,
+    taken: taking.taken,
+    shortfalls: taking.shortfalls,
     refusals,
-    apply: (copy) => {
-      const level = copy.levels[persistentLevel];
-      if (level === undefined) throw new Error('The save has no persistent level.');
-      const objects: Additions['objects'] = [];
-      for (const b of buildings) {
-        const spec: Parameters<typeof makeBuilding>[0] = {
-          buildable: b.buildable,
-          name: b.name,
-          position: b.position,
-          yaw: b.yaw,
-          builtWith: b.builtWith,
-          clockSpeed: b.clockSpeed,
-          saveVersion: copy.header.saveVersion,
-        };
-        if (b.recipe !== undefined) spec.recipe = b.recipe.path;
-        const { entity, components } = makeBuilding(spec);
-        objects.push(entity, ...components);
-      }
-      level.objects.push(...objects);
-
-      const lightweight: Additions['lightweight'] = [];
-      for (const className of [...new Set(pieces.map((p) => p.className))]) {
-        const buildable = world.buildable(className);
-        const recipe = catalog.buildings.get(className)?.buildRecipe;
-        const recipePath =
-          recipe === null || recipe === undefined ? undefined : catalog.recipes.get(recipe)?.path;
-        if (buildable === undefined || recipePath === undefined)
-          throw new Error(`No parts or recipe data for ${className}.`);
-        const ofType = pieces.filter((p) => p.className === className);
-        const swatch = swatchInSave(copy, buildable.classPath);
-        const instances = ofType.map((p) => lightweightInstance(p, recipePath, swatch));
-        addLightweight(copy, buildable.classPath, instances);
-        lightweight.push({ typePath: buildable.classPath, transforms: instances.map((i) => i.transform) });
-      }
-      takeFromCopy(copy, taken);
-      return { objects, lightweight };
-    },
+    belts: connected.belts,
+    poles: connected.poles,
+    wires: connected.wires,
+    power: connected.power,
+    nodeResources: new Map(
+      buildings.flatMap((b) => {
+        const resource = b.node === undefined ? undefined : world.node(b.node.id)?.resource;
+        return b.node === undefined || resource === undefined ? [] : [[b.node.id, resource] as const];
+      }),
+    ),
+    apply: (copy) => applyLayout(copy, { catalog, world, buildings, pieces, connected, taken: taking.taken }),
   };
+}
+
+type Purity = 'impure' | 'normal' | 'pure';
+
+/** The nodes extractors in the save already sit on, with what sits there. */
+function takenNodes(save: RawSave): Map<string, string> {
+  const taken = new Map<string, string>();
+  for (const object of save.objects) {
+    const node = (object.properties as Record<string, { value?: { pathName?: string } } | undefined>)
+      .mExtractableResource?.value?.pathName;
+    if (node !== undefined && node !== '') taken.set(node, shortName(object.instanceName));
+  }
+  return taken;
+}
+
+/** Where an extractor stands on its node, or why it cannot. */
+function onNode(
+  c: Checked,
+  nodeName: string,
+  ctx: PlanContext,
+  taken: Map<string, string>,
+): { position: Vec3; node: { id: string; purity: Purity } } | string {
+  const id = nodeName.startsWith(levelPrefix) ? nodeName : `${levelPrefix}${nodeName}`;
+  const node = ctx.world.node(id);
+  if (node === undefined) return `"${nodeName}" is not a resource node in the world data.`;
+  if (node.position === null) return `the world data has no position for node ${nodeName}.`;
+  if (node.purity === null || node.purity === 'unknown')
+    return `the world data has no purity for node ${nodeName}.`;
+  const occupant = taken.get(id);
+  if (occupant !== undefined) return `node ${nodeName} already has ${occupant} on it.`;
+  const form = ctx.catalog.items.get(node.resource)?.form;
+  if (node.kind !== 'node' || form !== 'solid') {
+    return `node ${nodeName} holds ${ctx.catalog.displayName(node.resource)}, which a ${c.building.displayName} cannot mine.`;
+  }
+  return {
+    position: { x: node.position.x, y: node.position.y, z: node.position.z + extractorHeight },
+    node: { id, purity: node.purity },
+  };
+}
+
+const ownerOf = (path: string): string => path.slice(0, path.lastIndexOf('.'));
+const partOf = (path: string): string => path.slice(path.lastIndexOf('.') + 1);
+
+/** The properties a build sets on one part: its joint and its wires. */
+function partProperties(path: string, connected: Connections, existingWires: ObjectRef[] = []): Property[] {
+  const properties: Property[] = [];
+  const joint = connected.joints.get(path);
+  if (joint !== undefined) properties.push(objectProperty('mConnectedComponent', levelRef(joint)));
+  const wires = connected.wiresOf.get(path);
+  if (wires !== undefined)
+    properties.push(objectArrayProperty('mWires', [...existingWires, ...wires.map(levelRef)]));
+  return properties;
+}
+
+/** Adds everything a layout plans to a parsed copy of its base save, and takes the cost. */
+function applyLayout(
+  copy: SatisfactorySave,
+  layout: {
+    catalog: Catalog;
+    world: World;
+    buildings: PlannedBuilding[];
+    pieces: Piece[];
+    connected: Connections;
+    taken: Taken[];
+  },
+): Additions {
+  const { catalog, world, buildings, pieces, connected, taken } = layout;
+  const level = copy.levels[persistentLevel];
+  if (level === undefined) throw new Error('The save has no persistent level.');
+  const objects: Additions['objects'] = [];
+  const builtWith = (className: string): string | null => {
+    const recipe = catalog.buildings.get(className)?.buildRecipe;
+    return recipe === null || recipe === undefined ? null : (catalog.recipes.get(recipe)?.path ?? null);
+  };
+  const buildableOf = (className: string): Buildable => {
+    const buildable = world.buildable(className);
+    if (buildable === undefined) throw new Error(`No parts data for ${className}.`);
+    return buildable;
+  };
+  const componentProperties = (name: string, buildable: Buildable): Record<string, Property[]> =>
+    Object.fromEntries(
+      buildable.components
+        .map((part) => [part.name, partProperties(`${name}.${part.name}`, connected)] as const)
+        .filter(([, properties]) => properties.length > 0),
+    );
+  const add = (spec: Parameters<typeof makeBuilding>[0]): void => {
+    const { entity, components } = makeBuilding(spec);
+    objects.push(entity, ...components);
+  };
+
+  for (const b of buildings) {
+    const spec: Parameters<typeof makeBuilding>[0] = {
+      buildable: b.buildable,
+      name: b.name,
+      position: b.position,
+      yaw: b.yaw,
+      builtWith: b.builtWith,
+      clockSpeed: b.clockSpeed,
+      saveVersion: copy.header.saveVersion,
+      componentProperties: componentProperties(b.name, b.buildable),
+    };
+    if (b.recipe !== undefined) spec.recipe = b.recipe.path;
+    if (b.node !== undefined) spec.node = b.node.id;
+    add(spec);
+  }
+  for (const belt of connected.belts) {
+    const buildable = buildableOf(belt.className);
+    add({
+      buildable,
+      name: belt.name,
+      position: belt.shape.position,
+      yaw: 0,
+      builtWith: builtWith(belt.className),
+      saveVersion: copy.header.saveVersion,
+      properties: [splineDataProperty('mSplineData', belt.shape.points)],
+      componentProperties: componentProperties(belt.name, buildable),
+      specialProperties: { type: 'ConveyorSpecialProperties' },
+    });
+  }
+  for (const pole of connected.poles) {
+    const buildable = buildableOf(pole.className);
+    add({
+      buildable,
+      name: pole.name,
+      position: pole.position,
+      yaw: 0,
+      builtWith: builtWith(pole.className),
+      saveVersion: copy.header.saveVersion,
+      componentProperties: componentProperties(pole.name, buildable),
+    });
+  }
+  for (const wire of connected.wires) {
+    add({
+      buildable: buildableOf('Build_PowerLine_C'),
+      name: wire.name,
+      position: wire.shape.position,
+      yaw: 0,
+      builtWith: builtWith('Build_PowerLine_C'),
+      saveVersion: copy.header.saveVersion,
+      properties: [
+        wireInstancesProperty('mWireInstances', [wire.shape.instance]),
+        floatProperty('mCachedLength', wire.shape.length),
+      ],
+      specialProperties: {
+        type: 'PowerLineSpecialProperties',
+        source: levelRef(wire.source),
+        target: levelRef(wire.target),
+      },
+    });
+  }
+  level.objects.push(...objects);
+
+  // Joints and wires on objects already in the save.
+  const added = new Set(objects.map((o) => o.instanceName));
+  const byName = new Map(
+    Object.values(copy.levels).flatMap((l) => l.objects.map((o) => [o.instanceName, o] as const)),
+  );
+  const modified: NonNullable<Additions['modified']> = [];
+  for (const path of new Set([...connected.joints.keys(), ...connected.wiresOf.keys()])) {
+    if (added.has(path)) continue;
+    const component = byName.get(path);
+    if (component === undefined)
+      throw new Error(`${partOf(path)} of ${shortName(ownerOf(path))} is missing from the save.`);
+    const existingWires = (
+      (component.properties.mWires as { values?: ObjectRef[] } | undefined)?.values ?? []
+    ).map((r) => ({
+      levelName: r.levelName,
+      pathName: r.pathName,
+    }));
+    for (const property of partProperties(path, connected, existingWires))
+      component.properties[property.name] = property;
+    modified.push(component);
+  }
+
+  const lightweight: Additions['lightweight'] = [];
+  for (const className of [...new Set(pieces.map((p) => p.className))]) {
+    const buildable = buildableOf(className);
+    const recipePath = builtWith(className);
+    if (recipePath === null) throw new Error(`No build recipe for ${className}.`);
+    const instances = pieces
+      .filter((p) => p.className === className)
+      .map((p) => lightweightInstance(p, recipePath, swatchInSave(copy, buildable.classPath)));
+    addLightweight(copy, buildable.classPath, instances);
+    lightweight.push({ typePath: buildable.classPath, transforms: instances.map((i) => i.transform) });
+  }
+  takeFromCopy(copy, taken);
+  return { objects, lightweight, modified };
 }
 
 /**
