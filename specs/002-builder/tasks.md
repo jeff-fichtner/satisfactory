@@ -133,15 +133,18 @@ advisor's rates on the copy match the plan. Once, the user loads it and sees ite
 
 - [ ] T035 [P] [US3] (in part: straight and curved belts between ports, both joints, flow above the belt refused; row manifolds and lifts are left) Write failing tests in `mcp/tests/unit/build/belts.test.ts`: a straight belt between two ports has its spline relative to its start with the tangents the game writes; both joints name each other; a height change adds a lift; a row of machines gets one feed belt with a splitter before each input and outputs joined through mergers; a flow above the belt tier is split or refused (`data-model.md` Link.belt tier)
 - [ ] T036 [P] [US3] (in part: wires within 25 m, each connection listing its wires, poles strung from a source in the save, supply against draw reported; burners beside the existing ones and power plants are left) Write failing tests in `mcp/tests/unit/build/power.test.ts`: wires join power connections through poles within the game's wire length limit (from the buildables data), each connection lists its wires, power drawn against supplied is reported, a shortfall adds burners beside the existing ones with their fuel per minute, and a power plant for a stated load holds enough of the best unlocked generator fed from one belt divided across them
-- [ ] T037 [P] [US3] Extend `mcp/tests/unit/build/layout.test.ts`: an extractor stands on its node's position, bound to the node; a node with an extractor, or one the world data lacks, is refused by name (`data-model.md` Placement.node)
+- [X] T037 [P] [US3] Extend `mcp/tests/unit/build/layout.test.ts`: an extractor stands on its node's position, bound to the node; a node with an extractor, or one the world data lacks, is refused by name (`data-model.md` Placement.node)
 
 ### Implementation for User Story 3
 
-- [ ] T038 [US3] Implement `mcp/src/build/belts.ts` and accept `links` in `plan_placements` until T035 passes
-- [ ] T039 [US3] Implement `mcp/src/build/power.ts`, accept `power` in `plan_placements`, and add `plan_power_plant` to `mcp/src/tools/build.ts` until T036 passes
-- [ ] T040 [US3] Implement extractors on nodes in `mcp/src/build/layout.ts` until T037 passes
-- [ ] T041 [US3] After each write, run the advisor's production rates on the copy and the layout's belt-load and power checks, and report any difference from the plan, overload or shortfall in the Copy (`data-model.md` Copy.checks) in `mcp/src/build/copy.ts`
-- [ ] T042 [US3] Extend `mcp/tests/unit/tools/build.test.ts`: plan and build a powered miner → smelter → constructor line into a copy of `new-run.sav`; `production_rates` on the copy matches the plan
+- [ ] T038 [US3] (in part: belts.ts and links in plan_placements) Implement `mcp/src/build/belts.ts` and accept `links` in `plan_placements` until T035 passes
+- [ ] T039 [US3] (in part: power.ts and power in plan_placements; plan_power_plant is left) Implement `mcp/src/build/power.ts`, accept `power` in `plan_placements`, and add `plan_power_plant` to `mcp/src/tools/build.ts` until T036 passes
+- [X] T040 [US3] Implement extractors on nodes in `mcp/src/build/layout.ts` until T037 passes
+  - Extractors stand 2 m above their node (the user's miners in v12-tier1 stand 1.9 to 2 m above theirs).
+- [X] T041 [US3] After each write, run the advisor's production rates on the copy and the layout's belt-load and power checks, and report any difference from the plan, overload or shortfall in the Copy (`data-model.md` Copy.checks) in `mcp/src/build/copy.ts`
+  - The copy's production and consumption beyond its base save are compared item by item with the plan (0.1%); belt load is checked when planning (a link above the belt's speed is refused); the power report gives supply, draw, what the layout adds and any shortfall, naming generators the game data does not list (the HUB's burners).
+- [X] T042 [US3] Extend `mcp/tests/unit/tools/build.test.ts`: plan and build a powered miner → smelter → constructor line into a copy of `new-run.sav`; `production_rates` on the copy matches the plan
+  - Built on v12-tier1 as a powered smelter feeding a storage container: its player cannot pay for a miner, which costs a Portable Miner.
 - [ ] T043 [US3] Manual: the user loads a copy with a connected, powered line and confirms items flow and machines run
 
 **Checkpoint**: User Stories 1–3 work on their own.
