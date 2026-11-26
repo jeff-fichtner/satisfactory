@@ -199,6 +199,34 @@ describe('build tools', () => {
     expect((await ingots(result.copy.saveName)) - (await ingots(tier1))).toBeCloseTo(30, 6);
   });
 
+  it('work out a goal with the production math, and lay it out where splitters are unlocked', async () => {
+    const answer = await server.call('plan_goal', {
+      save: tier1,
+      item: 'Iron Plate',
+      ratePerMin: 30,
+      location: near(60, 60),
+    });
+    expect(answer.isError, answer.text).toBe(false);
+    const data = answer.data as {
+      math: {
+        stages: { item: string; machines: number; clockPercent: number }[];
+        raw: { item: string; perMinute: number }[];
+      };
+      buildable: boolean;
+      refusals: string[];
+    };
+    expect(data.math.stages.map((s) => [s.item, s.machines, s.clockPercent])).toEqual([
+      ['Iron Plate', 2, 75],
+      ['Iron Ingot', 2, 75],
+    ]);
+    expect(data.math.raw).toEqual([{ item: 'Iron Ore', perMinute: 45 }]);
+    // This save has not unlocked splitters, so the line is laid out but refused.
+    expect(data.buildable).toBe(false);
+    expect(data.refusals).toContain(
+      'Iron Ingot line 1 splitter: Conveyor Splitter is not unlocked in this save.',
+    );
+  });
+
   it('name an unknown layout', async () => {
     const answer = await server.call('build', { layout: 'layout-99' });
     expect(answer.isError).toBe(true);

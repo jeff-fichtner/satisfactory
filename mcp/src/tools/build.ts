@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { rateDifferences } from '../build/checks.js';
 import { writeCopy } from '../build/copy.js';
 import { boxAt, footprint, overlaps, placeBox, solidBoxes, type Box } from '../build/geometry.js';
+import { layOutGoal, planProduction } from '../build/goal.js';
 import { isSupported, planPlacements, type Layout } from '../build/layout.js';
 import { previewSvg, renderPng } from '../build/preview.js';
 import { unlocksOf } from '../build/unlocks.js';
@@ -223,6 +224,54 @@ function describeLayout(id: string, layout: Layout): Record<string, unknown> {
   };
 }
 
+/** The answer for a planned layout: its summary, its data with any extra, and top and side views. */
+function layoutAnswer(
+  ctx: ToolContext,
+  id: string,
+  layout: Layout,
+  raw: RawSave,
+  world: World,
+  ref: SaveRef,
+  extra: Record<string, unknown>,
+): ReturnType<typeof okWithImages> {
+  const views = previewSvg({
+    buildings: layout.buildings.map((b) => ({
+      ref: b.ref,
+      boxes: b.boxes,
+      position: b.position,
+      yaw: b.yaw,
+      ports: b.buildable.components
+        .filter((c) => c.kind === 'port' && c.position !== null)
+        .map((c) => ({ position: c.position ?? { x: 0, y: 0, z: 0 }, direction: c.direction })),
+    })),
+    existing: nearbyBoxes(raw, world, layout),
+    belts: layout.belts.map((b) => ({
+      from: b.shape.position,
+      to: {
+        x: b.shape.position.x + (b.shape.points.at(-1)?.location.x ?? 0),
+        y: b.shape.position.y + (b.shape.points.at(-1)?.location.y ?? 0),
+        z: b.shape.position.z + (b.shape.points.at(-1)?.location.z ?? 0),
+      },
+      straight: b.shape.straight,
+    })),
+    structures: layout.pieces.flatMap((p) =>
+      (world.buildable(p.className)?.clearance ?? []).map((b) => placeBox(p.position, p.yaw, b)),
+    ),
+  });
+  const blocked = [
+    ...layout.refusals,
+    ...layout.shortfalls.map((s) => `short ${String(s.short)} ${ctx.catalog.displayName(s.item)}`),
+  ];
+  const summary =
+    blocked.length === 0
+      ? `Layout ${id}: ${String(layout.buildings.length)} buildings and ${String(layout.pieces.length)} floor pieces, ${String(round(layout.powerMW))} MW, ready to build.`
+      : `Layout ${id} cannot be built: ${blocked.join('; ')}.`;
+  return okWithImages(summary, { ...extra, ...describeLayout(id, layout) }, ref, [
+    renderPng(views.top),
+    renderPng(views.side),
+  ]);
+}
+
 export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
   server.registerTool(
     'buildable_types',
@@ -300,42 +349,90 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
           power: powerRequest,
         });
         const id = ctx.layouts.add(layout, ref, bytes);
-        const views = previewSvg({
-          buildings: layout.buildings.map((b) => ({
-            ref: b.ref,
-            boxes: b.boxes,
-            position: b.position,
-            yaw: b.yaw,
-            ports: b.buildable.components
-              .filter((c) => c.kind === 'port' && c.position !== null)
-              .map((c) => ({ position: c.position ?? { x: 0, y: 0, z: 0 }, direction: c.direction })),
+        return layoutAnswer(ctx, id, layout, raw, world, ref, {});
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'plan_goal',
+    {
+      title: 'Plan goal',
+      description:
+        "Works out the machines for an item at a rate with the game's own recipes (one recipe per item: its standard recipe unless named, only unlocked ones; equal clock speeds in each line), and lays them out as rows side by side, each feeding the next, into a storage container, on one floor by default. Nothing is written; returns the production math, the raw inputs and where they feed in, and a layout id with pictures, as plan_placements does.",
+      inputSchema: {
+        save: saveArg,
+        item: z.string().describe('The item to make: class or display name.'),
+        ratePerMin: z.number().describe('Items a minute.'),
+        location: point.describe(
+          "Where the line starts: its floor's north-west corner, or its first machine without a floor.",
+        ),
+        floor: z.boolean().optional().describe('Stand the line on one floor; default yes.'),
+        recipes: z.record(z.string(), z.string()).optional().describe('Item → recipe to use for it.'),
+        mark: z.number().int().optional().describe('Belt mark for the line; default 1.'),
+        power: power.optional(),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ save, item, ratePerMin, location, floor: onFloor, recipes, mark, power: powerRequest }) => {
+      try {
+        const { ref, bytes, save: raw } = await ctx.saves.snapshot(resolveSave(ctx, save));
+        const world = ctx.world.forBuild(ref.buildVersion);
+        const unlocks = unlocksOf(raw, ctx.catalog);
+        const plan = planProduction(ctx.catalog, unlocks, { item, ratePerMin, recipes });
+        const math = {
+          stages: plan.stages.map((s) => ({
+            item: ctx.catalog.displayName(s.item),
+            recipe: s.recipe.displayName,
+            machine: ctx.catalog.displayName(s.machine),
+            machines: s.machines,
+            clockPercent: round(s.clockSpeed * 100, 4),
+            perMinute: round(s.perMinute, 4),
+            inputs: s.inputs.map((i) => ({
+              item: ctx.catalog.displayName(i.item),
+              perMinute: round(i.amount, 4),
+            })),
           })),
-          existing: nearbyBoxes(raw, world, layout),
-          belts: layout.belts.map((b) => ({
-            from: b.shape.position,
-            to: {
-              x: b.shape.position.x + (b.shape.points.at(-1)?.location.x ?? 0),
-              y: b.shape.position.y + (b.shape.points.at(-1)?.location.y ?? 0),
-              z: b.shape.position.z + (b.shape.points.at(-1)?.location.z ?? 0),
-            },
-            straight: b.shape.straight,
+          raw: plan.raw.map((r) => ({
+            item: ctx.catalog.displayName(r.item),
+            perMinute: round(r.amount, 4),
           })),
-          structures: layout.pieces.flatMap((p) =>
-            (world.buildable(p.className)?.clearance ?? []).map((b) => placeBox(p.position, p.yaw, b)),
-          ),
+        };
+        if (plan.refusals.length > 0) throw new Error(`The plan cannot be made: ${plan.refusals.join('; ')}`);
+        const line = layOutGoal(plan, ctx.catalog, world, location, {
+          floor: onFloor ?? true,
+          mark: mark ?? 1,
         });
-        const blocked = [
-          ...layout.refusals,
-          ...layout.shortfalls.map((s) => `short ${String(s.short)} ${ctx.catalog.displayName(s.item)}`),
-        ];
-        const summary =
-          blocked.length === 0
-            ? `Layout ${id}: ${String(layout.buildings.length)} buildings and ${String(layout.pieces.length)} floor pieces, ${String(round(layout.powerMW))} MW, ready to build.`
-            : `Layout ${id} cannot be built: ${blocked.join('; ')}.`;
-        return okWithImages(summary, describeLayout(id, layout), ref, [
-          renderPng(views.top),
-          renderPng(views.side),
-        ]);
+        if (line.refusals.length > 0) {
+          return ok(
+            `Machines worked out, but ${line.refusals.join('; ')}`,
+            { math, refusals: line.refusals },
+            ref,
+          );
+        }
+        const layout = planPlacements(
+          { save: raw, catalog: ctx.catalog, world, unlocks },
+          line.placements,
+          line.floor,
+          {
+            rows: line.rows,
+            links: line.links,
+            power: powerRequest,
+          },
+        );
+        const id = ctx.layouts.add(layout, ref, bytes);
+        return layoutAnswer(ctx, id, layout, raw, world, ref, {
+          math,
+          feed:
+            line.feedAt === null
+              ? null
+              : {
+                  at: line.feedAt,
+                  note: 'metres east and south of the location; the raw input feeds the first splitter there',
+                },
+        });
       } catch (error) {
         return fail(error);
       }

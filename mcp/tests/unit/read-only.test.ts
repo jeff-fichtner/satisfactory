@@ -44,6 +44,15 @@ const calls: [string, Record<string, unknown>][] = [
   ['compare_saves', { from: 'early', to: 'early-later' }],
   ['buildable_types', { save: tier1 }],
   ['plan_placements', { save: tier1, placements: [smelterNearPlayer] }],
+  [
+    'plan_goal',
+    {
+      save: tier1,
+      item: 'Iron Plate',
+      ratePerMin: 30,
+      location: { near: 'player', offset: { x: 60, y: 60 } },
+    },
+  ],
 ];
 
 describe('the server changes game data only by writing a builder copy', () => {
