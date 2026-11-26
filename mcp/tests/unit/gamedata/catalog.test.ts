@@ -68,6 +68,21 @@ describe('recipes', () => {
     expect(names.sort()).toEqual(['Recipe_Alternate_Screw_C', 'Recipe_Screw_C']);
   });
 
+  it('reads the asset path saves use to refer to a recipe', () => {
+    expect(catalog.recipes.get('Recipe_IngotIron_C')?.path).toBe(
+      '/Game/FactoryGame/Recipes/Smelter/Recipe_IngotIron.Recipe_IngotIron_C',
+    );
+  });
+
+  it('fails to load when a recipe has no asset path, naming the recipe', () => {
+    const groups = sampleGroups();
+    const recipeGroup = groups.find((g) => g.NativeClass.includes("FGRecipe'"));
+    const plate = recipeGroup?.Classes.find((c) => c.ClassName === 'Recipe_IronPlate_C');
+    if (plate === undefined) throw new Error('sample lacks Recipe_IronPlate_C');
+    delete plate.FullName;
+    expect(() => parseDocs(groups)).toThrow(/Recipe_IronPlate_C has no asset path/);
+  });
+
   it('fails to load when a recipe names an unknown item, naming the recipe', () => {
     const groups = sampleGroups();
     const recipeGroup = groups.find((g) => g.NativeClass.includes("FGRecipe'"));
@@ -104,7 +119,8 @@ describe('buildings', () => {
     });
   });
 
-  it('takes build cost from the recipe that builds it', () => {
+  it('takes build cost from the recipe that builds it, and names that recipe', () => {
+    expect(catalog.buildings.get('Build_SmelterMk1_C')?.buildRecipe).toBe('Recipe_SmelterBasicMk1_C');
     expect(catalog.buildings.get('Build_ConstructorMk1_C')?.buildCost).toEqual([
       { item: 'Desc_IronPlateReinforced_C', amount: 2 },
       { item: 'Desc_Cable_C', amount: 8 },

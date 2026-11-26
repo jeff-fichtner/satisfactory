@@ -2,8 +2,9 @@
  * Writes tests/fixtures/docs-sample.json: a small subset of the install's game data
  * (CommunityResources/Docs/en-US.json) in the same format (UTF-16 LE with BOM, same
  * native-class grouping). It keeps a handful of recipes, buildings and schematics, every
- * class the fixture saves and blueprints reference, and every item and building those
- * reference in turn, so the sample is internally consistent.
+ * class the fixture saves and blueprints reference, the builder's early buildables (the
+ * manifest's `world.buildables`) with the schematics that unlock them, and every item and
+ * building those reference in turn, so the sample is internally consistent.
  *
  * Run: npx tsx --env-file=.env scripts/make-docs-sample.ts
  */
@@ -40,6 +41,12 @@ const buildings = [
 ];
 const schematics = ['Schematic_Sanctum2_C', 'Research_Quartz_1_2_C'];
 
+const fixturesDir = join(import.meta.dirname, '..', 'tests', 'fixtures');
+const manifest = JSON.parse(readFileSync(join(fixturesDir, 'manifest.json'), 'utf8')) as {
+  world: { buildables: string[] };
+};
+buildings.push(...manifest.world.buildables.filter((b) => !buildings.includes(b)));
+
 const docsPath = join(required('SATISFACTORY_INSTALL'), 'CommunityResources', 'Docs', 'en-US.json');
 const docs = JSON.parse(
   readFileSync(docsPath)
@@ -68,7 +75,6 @@ const keep = new Set<string>([...recipes, ...buildings, ...schematics]);
 
 // Everything the fixture saves and blueprints reference (buildings, recipes, items, fuels),
 // so tests over the fixtures see the same game data the real install would give them.
-const fixturesDir = join(import.meta.dirname, '..', 'tests', 'fixtures');
 function collectClassNames(node: unknown, out: Set<string>): void {
   if (typeof node === 'string') {
     const m = /\.([A-Za-z0-9_-]+_C)$/.exec(node);
@@ -114,8 +120,18 @@ function buildRecipeOf(building: string): string | undefined {
   return match === undefined ? undefined : String(match.ClassName);
 }
 
+/** The schematics whose unlocks include a recipe. */
+function unlockersOf(recipe: string): string[] {
+  return (
+    schematicGroup?.Classes.filter((s) => classNamesIn(JSON.stringify(s.mUnlocks)).includes(recipe)).map(
+      (s) => String(s.ClassName),
+    ) ?? []
+  );
+}
+
 // Pull in every item referenced by kept recipes and schematic costs, every building a kept
-// recipe is produced in, and the build recipe of every kept building.
+// recipe is produced in, and the build recipe of every kept building with the schematics that
+// unlock it.
 const pending = [...keep];
 const enqueue = (name: string): void => {
   if (!keep.has(name)) {
@@ -129,7 +145,10 @@ for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
   const { cls } = entry;
   if (name.startsWith('Build_')) {
     const recipe = buildRecipeOf(name);
-    if (recipe !== undefined) enqueue(recipe);
+    if (recipe !== undefined) {
+      enqueue(recipe);
+      for (const schematic of unlockersOf(recipe)) enqueue(schematic);
+    }
   }
   for (const field of ['mIngredients', 'mProduct', 'mCost', 'mProducedIn']) {
     const value = cls[field];

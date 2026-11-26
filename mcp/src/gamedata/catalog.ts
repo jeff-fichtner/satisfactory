@@ -28,6 +28,8 @@ export interface Item {
 
 export interface Recipe {
   className: string;
+  /** The asset path saves use to refer to it (`/Game/…/Recipe_IngotIron.Recipe_IngotIron_C`). */
+  path: string;
   displayName: string;
   ingredients: ItemAmount[];
   products: ItemAmount[];
@@ -62,6 +64,8 @@ export interface BuildingType {
   supplementalToPowerRatio: number;
   beltItemsPerMinute: number | null;
   extractor: { itemsPerCycle: number; cycleSeconds: number } | null;
+  /** The recipe the build gun builds it with; null for buildings no recipe builds. */
+  buildRecipe: string | null;
   buildCost: ItemAmount[];
 }
 
@@ -124,6 +128,16 @@ function nativeName(group: NativeGroup): string {
 function str(cls: Record<string, unknown>, field: string): string {
   const value = cls[field];
   return typeof value === 'string' ? value : '';
+}
+
+/** The asset path in a class's `FullName` (`BlueprintGeneratedClass /Game/…`). */
+function assetPath(cls: Record<string, unknown>, className: string): string {
+  const fullName = str(cls, 'FullName');
+  const path = fullName.slice(fullName.lastIndexOf(' ') + 1);
+  if (!path.startsWith('/') || !path.endsWith(`.${className}`)) {
+    throw new Error(`${className} has no asset path in the game data (FullName "${fullName}")`);
+  }
+  return path;
 }
 
 function num(cls: Record<string, unknown>, field: string, fallbackWhenAbsent: number): number {
@@ -203,6 +217,7 @@ export function parseDocs(groups: NativeGroup[]): Catalog {
           'mExtractCycleTime' in cls
             ? { itemsPerCycle: num(cls, 'mItemsPerCycle', 1), cycleSeconds: num(cls, 'mExtractCycleTime', 1) }
             : null,
+        buildRecipe: null,
         buildCost: [],
       });
     }
@@ -253,6 +268,7 @@ export function parseDocs(groups: NativeGroup[]): Catalog {
       const factor = num(cls, 'mVariablePowerConsumptionFactor', 1);
       recipes.set(className, {
         className,
+        path: assetPath(cls, className),
         displayName: str(cls, 'mDisplayName'),
         ingredients: toCubicMetres(rawIngredients, items),
         products: toCubicMetres(rawProducts, items),
@@ -267,15 +283,17 @@ export function parseDocs(groups: NativeGroup[]): Catalog {
 
   // A building's cost is the ingredients of the recipe that produces its descriptor
   // (Build_X_C is built from the recipe whose product is Desc_X_C).
-  const builtBy = new Map<string, ItemAmount[]>();
+  const builtBy = new Map<string, Recipe>();
   for (const recipe of recipes.values()) {
     const product = recipe.products[0];
     if (recipe.products.length === 1 && product !== undefined && buildingDescriptors.has(product.item)) {
-      builtBy.set(product.item, recipe.ingredients);
+      builtBy.set(product.item, recipe);
     }
   }
   for (const building of buildings.values()) {
-    building.buildCost = builtBy.get(building.className.replace(/^Build_/, 'Desc_')) ?? [];
+    const recipe = builtBy.get(building.className.replace(/^Build_/, 'Desc_'));
+    building.buildRecipe = recipe?.className ?? null;
+    building.buildCost = recipe?.ingredients ?? [];
   }
 
   const producing = new Map<string, Recipe[]>();
