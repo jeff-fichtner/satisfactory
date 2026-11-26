@@ -161,14 +161,17 @@ checks.
 
 ### Tests for User Story 4
 
-- [ ] T044 [P] [US4] Write failing tests in `mcp/tests/unit/build/goal.test.ts`: production math from the game's recipes (machines, equal clock speeds, raw inputs per minute) for iron plates, reinforced plates and screws, hand-worked in the test; only unlocked recipes; per-item recipe overrides (`data-model.md` BuildRequest.goal)
+- [X] T044 [P] [US4] Write failing tests in `mcp/tests/unit/build/goal.test.ts`: production math from the game's recipes (machines, equal clock speeds, raw inputs per minute) for iron plates, reinforced plates and screws, hand-worked in the test; only unlocked recipes; per-item recipe overrides (`data-model.md` BuildRequest.goal)
 
 ### Implementation for User Story 4
 
-- [ ] T045 [US4] Implement `mcp/src/build/goal.ts` until T044 passes
-- [ ] T046 [US4] Add `plan_goal` to `mcp/src/tools/build.ts`: math → rows of machines on floors with manifolds, miners on the nearest free nodes of the input resources, and power, as one Layout
-- [ ] T047 [US4] Extend `mcp/tests/unit/tools/build.test.ts`: `plan_goal` for 60 iron plates a minute, changed once (another floor) giving a new layout id, then built; the copy's rates match
-- [ ] T048 [US4] Add a timing test to `mcp/tests/unit/tools/build.test.ts`: a 50-machine layout with floors, belts and power is planned in under 10 s and built, read back and checked in under 1 minute
+- [X] T045 [US4] Implement `mcp/src/build/goal.ts` until T044 passes
+- [ ] T046 [US4] (in part) Add `plan_goal` to `mcp/src/tools/build.ts`: math → rows of machines on floors with manifolds, miners on the nearest free nodes of the input resources, and power, as one Layout
+  - Done 2026-11-26 as one line: a row per stage side by side west to east, each feeding the next by a curved belt, into a storage container, on one floor, with power when asked. Left: stages of more than one ingredient (assemblers), lines faster than one belt (split across belts), and miners on the nearest free nodes; the answer says where the raw input feeds in.
+- [X] T047 [US4] Extend `mcp/tests/unit/tools/build.test.ts`: `plan_goal` for 60 iron plates a minute, changed once (another floor) giving a new layout id, then built; the copy's rates match
+  - The Tier 1 fixture has no splitters unlocked and a Mk.1 belt carries 60, so the tools test checks 30 plates a minute for its math and its refusal; planning with everything unlocked, building into a copy and matching its rates is in `goal-layout.test.ts`.
+- [X] T048 [US4] Add a timing test to `mcp/tests/unit/tools/build.test.ts`: a 50-machine layout with floors, belts and power is planned in under 10 s and built, read back and checked in under 1 minute
+  - In `goal-layout.test.ts`: 50 smelters in five rows with their belts, splitters and mergers.
 - [ ] T049 [US4] Manual: in a new Claude Code session, the user describes a goal, adjusts it once, builds it and loads a working copy without placing anything by hand
 
 **Checkpoint**: User Stories 1–4 work on their own.
