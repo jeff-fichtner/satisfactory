@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { planPlacements, type RowRequest } from '../../../src/build/layout.js';
+import { expandRow } from '../../../src/build/rows.js';
+import type { Unlocks } from '../../../src/build/unlocks.js';
+import { fixtureSave, sampleCatalog } from '../helpers/data.js';
+import { sampleWorld } from '../helpers/world.js';
+
+// v12-tier1.sav has not unlocked splitters or mergers, so these plans treat everything as
+// unlocked. A smelter is 5 m wide, takes 30 iron ore a minute and makes 30 ingots; its input
+// is 3 m north of its centre and its output 2 m south; its clearance runs 5 m north and south.
+// A splitter's ports are 1 m from its centre; a Mk.1 belt carries 60 a minute.
+const everything: Unlocks = { recipes: new Set(), building: () => true, recipe: () => true };
+const row: RowRequest = {
+  ref: 'ingots',
+  type: 'Smelter',
+  count: 2,
+  recipe: 'Iron Ingot',
+  at: { near: 'player', offset: { x: 40, y: 40 } },
+};
+
+function plan(rows: RowRequest[], unlocks: Unlocks | 'as the save has them' = everything) {
+  const ctx = { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld() };
+  return planPlacements(unlocks === 'as the save has them' ? ctx : { ...ctx, unlocks }, [], undefined, {
+    rows,
+  });
+}
+
+describe('a row of machines', () => {
+  it('stands the machines side by side, a splitter ahead of each input and a merger behind each output', () => {
+    const { placements, refusals } = expandRow(row, sampleCatalog(), sampleWorld());
+    expect(refusals).toEqual([]);
+    expect(placements.map((p) => [p.ref, p.at])).toEqual([
+      ['ingots 1', { near: 'player', offset: { x: 40, y: 40, z: 0 } }],
+      ['ingots 1 splitter', { near: 'player', offset: { x: 40, y: 33, z: 1 } }],
+      ['ingots 1 merger', { near: 'player', offset: { x: 40, y: 47, z: 1 } }],
+      ['ingots 2', { near: 'player', offset: { x: 46, y: 40, z: 0 } }],
+      ['ingots 2 splitter', { near: 'player', offset: { x: 46, y: 33, z: 1 } }],
+      ['ingots 2 merger', { near: 'player', offset: { x: 46, y: 47, z: 1 } }],
+    ]);
+  });
+
+  it('joins them with straight belts: splitter to input, output to merger, splitter to splitter, merger to merger', () => {
+    const layout = plan([row]);
+    expect(layout.refusals).toEqual([]);
+    expect(layout.belts.map((b) => [b.ref, b.shape.straight, Math.round(b.shape.length)])).toEqual([
+      ['belt ingots 1 splitter → ingots 1', true, 300],
+      ['belt ingots 1 → ingots 1 merger', true, 400],
+      ['belt ingots 2 splitter → ingots 2', true, 300],
+      ['belt ingots 2 → ingots 2 merger', true, 400],
+      ['belt ingots 1 splitter → ingots 2 splitter', true, 400],
+      ['belt ingots 1 merger → ingots 2 merger', true, 400],
+    ]);
+    expect(layout.counts.map((c) => [c.className, c.count])).toEqual([
+      ['Build_SmelterMk1_C', 2],
+      ['Build_ConveyorAttachmentSplitter_C', 2],
+      ['Build_ConveyorAttachmentMerger_C', 2],
+      ['Build_ConveyorBeltMk1_C', 6],
+    ]);
+  });
+
+  it('is refused where splitters and mergers are not unlocked', () => {
+    const layout = plan([row], 'as the save has them');
+    expect(layout.refusals).toContain('ingots 1 splitter: Conveyor Splitter is not unlocked in this save.');
+  });
+
+  it('refuses a feed or output faster than its belts carry', () => {
+    const { refusals } = expandRow({ ...row, count: 3 }, sampleCatalog(), sampleWorld());
+    expect(refusals).toEqual([
+      'ingots: its feed is 90 items a minute, more than a Conveyor Belt Mk.1 carries (60); use a faster belt or fewer machines.',
+      'ingots: its output is 90 items a minute, more than a Conveyor Belt Mk.1 carries (60); use a faster belt or fewer machines.',
+    ]);
+  });
+
+  it('refuses a recipe with more than one ingredient, since one belt feeds the row', () => {
+    const { refusals } = expandRow(
+      { ...row, type: 'Assembler', recipe: 'Reinforced Iron Plate' },
+      sampleCatalog(),
+      sampleWorld(),
+    );
+    expect(refusals).toEqual([
+      'ingots: a row is fed by one belt and joins one output, but Reinforced Iron Plate takes 2 ingredients and makes 1 products.',
+    ]);
+  });
+});

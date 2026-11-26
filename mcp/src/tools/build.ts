@@ -112,6 +112,22 @@ const power = z
   .object({ from: z.string().describe('The object name of a pole or generator in the save.') })
   .describe('Power for the machines: a pole beside each, strung to this building.');
 
+const row = z
+  .object({
+    ref: z.string().describe('A name for the row; its buildings are named after it.'),
+    type: z.string().describe('A machine class name or display name.'),
+    count: z.number().int(),
+    recipe: z.string().describe('A recipe with one ingredient and one product.'),
+    clockPercent: z.number().optional(),
+    at: z.union([floorPoint, point]).describe('Where the westmost machine stands; the row runs east.'),
+    feed: z.string().optional().describe('What feeds the row: a building ref or object name.'),
+    output: z.string().optional().describe("Where the row's output goes: a building ref or object name."),
+    mark: z.number().int().optional().describe('Belt mark for the row; default 1.'),
+  })
+  .describe(
+    'A row of machines facing north, fed by one belt running past them with a splitter at each input, outputs joined on one belt through mergers.',
+  );
+
 const placement = z.object({
   ref: z.string().optional().describe('A name for this building within the request.'),
   type: z.string().describe('A building class name or display name, e.g. "Smelter".'),
@@ -266,18 +282,21 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
         placements: z.array(placement).max(200),
         floor: floor.optional(),
         links: z.array(link).max(400).optional(),
+        rows: z.array(row).max(20).optional(),
         power: power.optional(),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ save, placements, floor: floorRequest, links, power: powerRequest }) => {
+    async ({ save, placements, floor: floorRequest, links, rows, power: powerRequest }) => {
       try {
-        if (placements.length === 0 && floorRequest === undefined)
-          throw new Error('Give at least one placement or a floor.');
+        if (placements.length === 0 && floorRequest === undefined && (rows ?? []).length === 0) {
+          throw new Error('Give at least one placement, row or floor.');
+        }
         const { ref, bytes, save: raw } = await ctx.saves.snapshot(resolveSave(ctx, save));
         const world = ctx.world.forBuild(ref.buildVersion);
         const layout = planPlacements({ save: raw, catalog: ctx.catalog, world }, placements, floorRequest, {
           links,
+          rows,
           power: powerRequest,
         });
         const id = ctx.layouts.add(layout, ref, bytes);

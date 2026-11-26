@@ -41,6 +41,7 @@ import {
   yawRotation,
 } from './geometry.js';
 import { makeBuilding, nameAllocator } from './objects.js';
+import { expandRow, type RowRequest } from './rows.js';
 import {
   floatProperty,
   levelRef,
@@ -63,6 +64,7 @@ import {
 } from './unlocks.js';
 
 export type { LinkRequest, PowerRequest } from './connect.js';
+export type { RowRequest } from './rows.js';
 
 /**
  * Turns a build request into a layout: every building at its place in world space with its
@@ -89,6 +91,8 @@ export interface FloorPoint {
   onFloor: number;
   x: number;
   y: number;
+  /** Metres above the floor; default on it. */
+  z?: number | undefined;
 }
 
 /** A slab of foundations on the world grid, in storeys, walled and roofed with what is unlocked. */
@@ -195,6 +199,7 @@ export interface PlanContext {
 export interface ConnectionsRequest {
   links?: LinkRequest[] | undefined;
   power?: PowerRequest | undefined;
+  rows?: RowRequest[] | undefined;
 }
 
 /** Building categories (the game's native classes) the builder places as standalone buildings. */
@@ -204,6 +209,8 @@ const standaloneCategories = new Set([
   'BuildableStorage',
   'BuildablePowerPole',
   'BuildableResourceExtractor',
+  'BuildableAttachmentSplitter',
+  'BuildableAttachmentMerger',
 ]);
 
 /** How far above its node an extractor stands (the user's miners stand 1.9 to 2 m above theirs). */
@@ -360,6 +367,14 @@ export function planPlacements(
   const { save, catalog, world } = ctx;
   const unlocks = ctx.unlocks ?? unlocksOf(save, catalog);
   const refusals: string[] = [];
+  // Rows become machines, splitters and mergers, and the belts between them.
+  const links = [...(connections.links ?? [])];
+  for (const row of connections.rows ?? []) {
+    const expanded = expandRow(row, catalog, world);
+    requests = [...requests, ...expanded.placements];
+    links.push(...expanded.links);
+    refusals.push(...expanded.refusals);
+  }
   const allocate = nameAllocator((name) => save.byInstance(name) !== undefined);
   const typeCounts = new Map<string, number>();
 
@@ -506,7 +521,7 @@ export function planPlacements(
   const connected: Connections = planConnections(
     { save, catalog, world, allocate, unlocked: unlocks.building },
     endpoints,
-    connections.links ?? [],
+    links,
     connections.power,
   );
   refusals.push(...connected.refusals);
@@ -846,7 +861,8 @@ function planFloor(
         );
         continue;
       }
-      placed.push({ checked: c, position: onFloor(slab, top, point.x, point.y) });
+      const spot = onFloor(slab, top, point.x, point.y);
+      placed.push({ checked: c, position: { ...spot, z: spot.z + metres(point.z ?? 0) } });
       tallest = Math.max(tallest, ...solidBoxes(c.buildable).map((b) => b.max.z));
     }
     gap = storeyGap(tallest);
