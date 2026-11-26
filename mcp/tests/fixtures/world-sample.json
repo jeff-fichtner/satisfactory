@@ -1,7 +1,7 @@
 {
   "build": 520140,
   "gameVersion": "1.2.5.1",
-  "extractedAt": "2026-11-25T08:27:42.9075164+00:00",
+  "extractedAt": "2026-11-26T20:27:36.3033895+00:00",
   "nodes": [
     {
       "id": "Persistent_Level:PersistentLevel.BP_FrackingCore2",
@@ -28,6 +28,18 @@
       "core": "Persistent_Level:PersistentLevel.BP_FrackingCore2"
     },
     {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode113",
+      "kind": "node",
+      "resource": "Desc_Stone_C",
+      "purity": "pure",
+      "position": {
+        "x": -165001.9375,
+        "y": -133278.09375,
+        "z": 1610.91015625
+      },
+      "core": null
+    },
+    {
       "id": "Persistent_Level:PersistentLevel.BP_ResourceNode126_6409",
       "kind": "node",
       "resource": "Desc_OreIron_C",
@@ -36,6 +48,18 @@
         "x": -96100.7109375,
         "y": 163752.859375,
         "z": -3734.49267578125
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode159",
+      "kind": "node",
+      "resource": "Desc_OreCopper_C",
+      "purity": "normal",
+      "position": {
+        "x": -166357.25,
+        "y": -129627.5625,
+        "z": 1600.2266845703125
       },
       "core": null
     },
@@ -1669,5 +1693,1157 @@
   ],
   "problems": [
     "BP_DropPod2: linked debris Persistent_Level:PersistentLevel.BP_CrashSiteDebris12 is not in the map."
+  ],
+  "buildables": [
+    {
+      "className": "Build_SmelterMk1_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/SmelterMk1/Build_SmelterMk1.Build_SmelterMk1_C",
+      "components": [
+        {
+          "name": "FGFactoryLegs",
+          "kind": "legs",
+          "componentClass": "FGFactoryLegsComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": -30,
+            "z": 4.18
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Input0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": -300,
+            "z": 100
+          },
+          "yaw": -90,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "InputInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "InventoryPotential",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Output2",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 200,
+            "z": 100
+          },
+          "yaw": 90,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "OutputInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerConnection",
+          "kind": "power",
+          "componentClass": "FGPowerConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 220,
+            "y": -310,
+            "z": 480
+          },
+          "yaw": -180,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInfo",
+          "kind": "power info",
+          "componentClass": "FGPowerInfoComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -250,
+            "y": -500,
+            "z": 0
+          },
+          "max": {
+            "x": 250,
+            "y": 500,
+            "z": 450
+          },
+          "kind": "solid"
+        },
+        {
+          "min": {
+            "x": -250,
+            "y": -210,
+            "z": 450
+          },
+          "max": {
+            "x": 250,
+            "y": 500,
+            "z": 850
+          },
+          "kind": "solid"
+        },
+        {
+          "min": {
+            "x": -120,
+            "y": -460,
+            "z": 450
+          },
+          "max": {
+            "x": -80,
+            "y": -420,
+            "z": 630
+          },
+          "kind": "soft"
+        },
+        {
+          "min": {
+            "x": 200,
+            "y": -340,
+            "z": 450
+          },
+          "max": {
+            "x": 260,
+            "y": -280,
+            "z": 540
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_ConstructorMk1_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C",
+      "components": [
+        {
+          "name": "FGFactoryLegs",
+          "kind": "legs",
+          "componentClass": "FGFactoryLegsComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Input0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": -300,
+            "z": 100
+          },
+          "yaw": -90,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "InputInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "InventoryPotential",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Output0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 300,
+            "z": 100
+          },
+          "yaw": 90,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "OutputInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInfo",
+          "kind": "power info",
+          "componentClass": "FGPowerInfoComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInput",
+          "kind": "power",
+          "componentClass": "FGPowerConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 210,
+            "y": -470,
+            "z": 687.17
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -400,
+            "y": -500,
+            "z": 0
+          },
+          "max": {
+            "x": 400,
+            "y": 500,
+            "z": 600
+          },
+          "kind": "solid"
+        },
+        {
+          "min": {
+            "x": -185,
+            "y": -485,
+            "z": 600
+          },
+          "max": {
+            "x": -145,
+            "y": -445,
+            "z": 850
+          },
+          "kind": "soft"
+        },
+        {
+          "min": {
+            "x": 185,
+            "y": -490,
+            "z": 600
+          },
+          "max": {
+            "x": 235,
+            "y": -440,
+            "z": 730
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_AssemblerMk1_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/AssemblerMk1/Build_AssemblerMk1.Build_AssemblerMk1_C",
+      "components": [
+        {
+          "name": "FGFactoryLegs",
+          "kind": "legs",
+          "componentClass": "FGFactoryLegsComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": -50,
+            "z": -20
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Input0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 200,
+            "y": -600,
+            "z": 100
+          },
+          "yaw": -90,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "Input1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": -200,
+            "y": -600,
+            "z": 100
+          },
+          "yaw": -90,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "InputInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "InventoryPotential",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Output0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 500,
+            "z": 100
+          },
+          "yaw": 90,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "OutputInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInfo",
+          "kind": "power info",
+          "componentClass": "FGPowerInfoComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInput",
+          "kind": "power",
+          "componentClass": "FGPowerConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 483.54,
+            "y": 73.59,
+            "z": 674.98
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -450,
+            "y": -850,
+            "z": 0
+          },
+          "max": {
+            "x": 450,
+            "y": 750,
+            "z": 300
+          },
+          "kind": "solid"
+        },
+        {
+          "min": {
+            "x": -450,
+            "y": -200,
+            "z": 300
+          },
+          "max": {
+            "x": 450,
+            "y": 350,
+            "z": 800
+          },
+          "kind": "solid"
+        },
+        {
+          "min": {
+            "x": 155,
+            "y": -80,
+            "z": 800
+          },
+          "max": {
+            "x": 195,
+            "y": -40,
+            "z": 1075
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_MinerMk1_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/MinerMK1/Build_MinerMk1.Build_MinerMk1_C",
+      "components": [
+        {
+          "name": "FGFactoryLegs",
+          "kind": "legs",
+          "componentClass": "FGFactoryLegsComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -9.4
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "InventoryPotential",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Output0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 800,
+            "z": 100
+          },
+          "yaw": 90,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "OutputInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInfo",
+          "kind": "power info",
+          "componentClass": "FGPowerInfoComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInput",
+          "kind": "power",
+          "componentClass": "FGPowerConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 126.16,
+            "y": 15.79,
+            "z": 1799.81
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -300,
+            "y": -500,
+            "z": 0
+          },
+          "max": {
+            "x": 300,
+            "y": 900,
+            "z": 400
+          },
+          "kind": "solid"
+        },
+        {
+          "min": {
+            "x": -300,
+            "y": -500,
+            "z": 400
+          },
+          "max": {
+            "x": 300,
+            "y": 500,
+            "z": 1630
+          },
+          "kind": "solid"
+        },
+        {
+          "min": {
+            "x": 75,
+            "y": -10,
+            "z": 1630
+          },
+          "max": {
+            "x": 175,
+            "y": 50,
+            "z": 1835
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_StorageContainerMk1_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C",
+      "components": [
+        {
+          "name": "FGFactoryLegs",
+          "kind": "legs",
+          "componentClass": "FGFactoryLegsComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Input0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": -400,
+            "z": 100
+          },
+          "yaw": -90,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "InventoryPotential",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Output1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 400,
+            "z": 100
+          },
+          "yaw": 90,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInfo",
+          "kind": "power info",
+          "componentClass": "FGPowerInfoComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "StorageInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -250,
+            "y": -550,
+            "z": 0
+          },
+          "max": {
+            "x": 250,
+            "y": 550,
+            "z": 400
+          },
+          "kind": "solid"
+        }
+      ]
+    },
+    {
+      "className": "Build_GeneratorBiomass_Automated_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Build_GeneratorBiomass_Automated.Build_GeneratorBiomass_Automated_C",
+      "components": [
+        {
+          "name": "FGFactoryLegs",
+          "kind": "legs",
+          "componentClass": "FGFactoryLegsComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "FuelInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "Input0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 300,
+            "z": 100
+          },
+          "yaw": 90,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "InventoryPotential",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerConnection",
+          "kind": "power",
+          "componentClass": "FGPowerConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 156.93,
+            "y": 315.78,
+            "z": 640
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "PowerInfo",
+          "kind": "power info",
+          "componentClass": "FGPowerInfoComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -400,
+            "y": -400,
+            "z": 0
+          },
+          "max": {
+            "x": 400,
+            "y": 400,
+            "z": 700
+          },
+          "kind": "solid"
+        }
+      ]
+    },
+    {
+      "className": "Build_PowerPoleMk1_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/PowerPoleMk1/Build_PowerPoleMk1.Build_PowerPoleMk1_C",
+      "components": [
+        {
+          "name": "PowerConnection",
+          "kind": "power",
+          "componentClass": "FGPowerConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 700
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": 4
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -40,
+            "y": -40,
+            "z": 0
+          },
+          "max": {
+            "x": 40,
+            "y": 40,
+            "z": 760
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_PowerLine_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/PowerLine/Build_PowerLine.Build_PowerLine_C",
+      "components": [],
+      "clearance": []
+    },
+    {
+      "className": "Build_ConveyorBeltMk1_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk1/Build_ConveyorBeltMk1.Build_ConveyorBeltMk1_C",
+      "components": [
+        {
+          "name": "ConveyorAny0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "ConveyorAny1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": []
+    },
+    {
+      "className": "Build_ConveyorLiftMk1_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk1/Build_ConveyorLiftMk1.Build_ConveyorLiftMk1_C",
+      "components": [
+        {
+          "name": "ConveyorAny0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        },
+        {
+          "name": "ConveyorAny1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": []
+    },
+    {
+      "className": "Build_ConveyorAttachmentSplitter_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/CA_Splitter/Build_ConveyorAttachmentSplitter.Build_ConveyorAttachmentSplitter_C",
+      "components": [
+        {
+          "name": "Input1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": -100,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 180,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "Output1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 100,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 0,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "Output2",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 100,
+            "z": 0
+          },
+          "yaw": 90,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "Output3",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": -100,
+            "z": 0
+          },
+          "yaw": -90,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "StorageInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -200,
+            "y": -200,
+            "z": -80
+          },
+          "max": {
+            "x": 200,
+            "y": 200,
+            "z": 180
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_ConveyorAttachmentMerger_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/CA_Merger/Build_ConveyorAttachmentMerger.Build_ConveyorAttachmentMerger_C",
+      "components": [
+        {
+          "name": "Input1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": -100,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 180,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "Input2",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": 100,
+            "z": 0
+          },
+          "yaw": 90,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "Input3",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 0,
+            "y": -100,
+            "z": 0
+          },
+          "yaw": -90,
+          "direction": "in",
+          "maxLinks": null
+        },
+        {
+          "name": "Output1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 100,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 0,
+          "direction": "out",
+          "maxLinks": null
+        },
+        {
+          "name": "StorageInventory",
+          "kind": "inventory",
+          "componentClass": "FGInventoryComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": -200,
+            "y": -200,
+            "z": -80
+          },
+          "max": {
+            "x": 200,
+            "y": 200,
+            "z": 180
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_Foundation_8x4_01_C",
+      "classPath": "/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x4_01.Build_Foundation_8x4_01_C",
+      "components": [],
+      "clearance": [
+        {
+          "min": {
+            "x": -400,
+            "y": -400,
+            "z": -200
+          },
+          "max": {
+            "x": 400,
+            "y": 400,
+            "z": 200
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_Foundation_8x2_01_C",
+      "classPath": "/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x2_01.Build_Foundation_8x2_01_C",
+      "components": [],
+      "clearance": [
+        {
+          "min": {
+            "x": -400,
+            "y": -400,
+            "z": -100
+          },
+          "max": {
+            "x": 400,
+            "y": 400,
+            "z": 100
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_Foundation_8x1_01_C",
+      "classPath": "/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x1_01.Build_Foundation_8x1_01_C",
+      "components": [],
+      "clearance": [
+        {
+          "min": {
+            "x": -400,
+            "y": -400,
+            "z": -50
+          },
+          "max": {
+            "x": 400,
+            "y": 400,
+            "z": 50
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_Wall_8x4_01_C",
+      "classPath": "/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_8x4_01.Build_Wall_8x4_01_C",
+      "components": [],
+      "clearance": [
+        {
+          "min": {
+            "x": -25,
+            "y": -400,
+            "z": 0
+          },
+          "max": {
+            "x": 25,
+            "y": 400,
+            "z": 400
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_Ramp_8x4_01_C",
+      "classPath": "/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x4_01.Build_Ramp_8x4_01_C",
+      "components": [],
+      "clearance": [
+        {
+          "min": {
+            "x": -400,
+            "y": -400,
+            "z": -200
+          },
+          "max": {
+            "x": 400,
+            "y": 400,
+            "z": 200
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
+      "className": "Build_Roof_Orange_03_C",
+      "classPath": "/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Orange_03.Build_Roof_Orange_03_C",
+      "components": [],
+      "clearance": [
+        {
+          "min": {
+            "x": -400,
+            "y": -400,
+            "z": -100
+          },
+          "max": {
+            "x": 400,
+            "y": 400,
+            "z": 100
+          },
+          "kind": "soft"
+        }
+      ]
+    }
   ]
 }

@@ -5,7 +5,8 @@ import type { NodeLookup } from '../save/rates.js';
 
 /**
  * The world the extractor (tools/world-data) reads from the game's own files: resource nodes,
- * crash sites, collectibles, pickups and space elevator phase costs. One file per game build,
+ * crash sites, collectibles, pickups, space elevator phase costs, and every buildable's parts and
+ * clearance boxes. One file per game build,
  * `world-<build>.json`, where build is the changelist a save header records. Every id is the
  * save's object name for that object. Anything the extractor could not read is "unknown".
  */
@@ -59,6 +60,36 @@ const phaseCost = z.object({
   items: z.array(itemAmount),
 });
 
+/**
+ * A part of a buildable that its save objects carry as a component. Position (cm) and yaw
+ * (degrees) are relative to the building's origin and facing; inventories and power info have
+ * none, nor do belt and lift ends, which the game places from the belt's shape.
+ */
+const buildablePart = z.object({
+  name: z.string(),
+  kind: z.enum(['port', 'pipe', 'power', 'inventory', 'power info', 'legs', 'connection']),
+  componentClass: z.string(),
+  /** A default subobject of the class's native parent, rather than a construction-script component. */
+  native: z.boolean(),
+  position: position.nullable(),
+  yaw: z.number().nullable(),
+  /** Ports only; null where native code sets it. */
+  direction: z.enum(['in', 'out', 'any', 'snap']).nullable(),
+  /** How many wires a power connection takes, where the game files set it. */
+  maxLinks: z.number().int().nullable(),
+});
+
+/** Space a buildable takes, relative to its origin (cm). Other buildings may overlap a soft box, not a solid one. */
+const clearanceBox = z.object({ min: position, max: position, kind: z.enum(['solid', 'soft']) });
+
+const buildable = z.object({
+  className: z.string(),
+  /** The type path its save objects carry. */
+  classPath: z.string(),
+  components: z.array(buildablePart),
+  clearance: z.array(clearanceBox),
+});
+
 const worldFile = z.object({
   build: z.number().int(),
   gameVersion: z.string(),
@@ -69,6 +100,7 @@ const worldFile = z.object({
   pickups: z.array(pickup),
   phases: z.array(phaseCost),
   problems: z.array(z.string()),
+  buildables: z.array(buildable),
 });
 
 export type WorldNode = z.infer<typeof worldNode>;
@@ -76,6 +108,9 @@ export type CrashSite = z.infer<typeof crashSite>;
 export type Collectible = z.infer<typeof collectible>;
 export type Pickup = z.infer<typeof pickup>;
 export type PhaseCost = z.infer<typeof phaseCost>;
+export type BuildablePart = z.infer<typeof buildablePart>;
+export type ClearanceBox = z.infer<typeof clearanceBox>;
+export type Buildable = z.infer<typeof buildable>;
 export type WorldFile = z.infer<typeof worldFile>;
 
 /** No world file exists for a save's game build. */
@@ -99,8 +134,10 @@ export class World {
   readonly pickups: Pickup[];
   readonly phases: PhaseCost[];
   readonly problems: string[];
+  readonly buildables: Buildable[];
   private readonly nodesById: Map<string, WorldNode>;
   private readonly crashSitesById: Map<string, CrashSite>;
+  private readonly buildablesByClass: Map<string, Buildable>;
 
   constructor(file: WorldFile) {
     this.build = file.build;
@@ -112,8 +149,10 @@ export class World {
     this.pickups = file.pickups;
     this.phases = file.phases;
     this.problems = file.problems;
+    this.buildables = file.buildables;
     this.nodesById = new Map(file.nodes.map((n) => [n.id, n]));
     this.crashSitesById = new Map(file.crashSites.map((s) => [s.id, s]));
+    this.buildablesByClass = new Map(file.buildables.map((b) => [b.className, b]));
   }
 
   node(id: string): WorldNode | undefined {
@@ -122,6 +161,11 @@ export class World {
 
   crashSite(id: string): CrashSite | undefined {
     return this.crashSitesById.get(id);
+  }
+
+  /** A buildable class's parts and clearance, by class name (`Build_SmelterMk1_C`). */
+  buildable(className: string): Buildable | undefined {
+    return this.buildablesByClass.get(className);
   }
 
   phase(phase: number): PhaseCost | undefined {
@@ -201,6 +245,28 @@ export class WorldStore {
     if (parsed.data.build !== build) {
       throw new WorldDataError(`${name} holds build ${String(parsed.data.build)}; re-extract it.`);
     }
+    for (const b of parsed.data.buildables) {
+      const problem = buildableProblem(b);
+      if (problem !== undefined)
+        throw new WorldDataError(`${name}: ${b.className} ${problem}; re-extract it.`);
+    }
     return parsed.data;
   }
+}
+
+/**
+ * What makes a buildable record unusable: a construction-script port or connection with no place
+ * (only native belt and lift ends are placed by the game), or a clearance box whose minimum is
+ * above its maximum.
+ */
+function buildableProblem(b: Buildable): string | undefined {
+  const placeless = b.components.find(
+    (c) => !c.native && c.position === null && c.kind !== 'inventory' && c.kind !== 'power info',
+  );
+  if (placeless !== undefined) return `has a ${placeless.kind} ${placeless.name} without a position`;
+  const inverted = b.clearance.some(
+    (box) => box.min.x > box.max.x || box.min.y > box.max.y || box.min.z > box.max.z,
+  );
+  if (inverted) return 'has a clearance box with its minimum above its maximum';
+  return undefined;
 }

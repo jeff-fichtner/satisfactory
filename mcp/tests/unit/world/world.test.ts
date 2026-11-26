@@ -25,11 +25,13 @@ describe('WorldStore', () => {
     const world = new WorldStore(folder).forBuild(sampleBuild);
     expect(world.build).toBe(sampleBuild);
     expect(world.gameVersion).toBe('1.2.5.1');
-    expect(world.nodes).toHaveLength(19);
+    // Every node the fixture saves' extractors sit on, and the manifest's `world.keep`.
+    expect(world.nodes).toHaveLength(21);
     expect(world.crashSites).toHaveLength(4);
     expect(world.collectibles).toHaveLength(5);
     expect(world.pickups).toHaveLength(2);
     expect(world.phases.map((p) => p.phase)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(world.buildables).toHaveLength(18);
     expect(world.problems).toEqual([expect.stringContaining('BP_DropPod2: linked debris')]);
   });
 
@@ -130,5 +132,79 @@ describe('WorldStore', () => {
     const later = new Date(Date.now() + 5000);
     utimesSync(path, later, later);
     expect(store.forBuild(sampleBuild).gameVersion).toBe('1.2.5.2');
+  });
+
+  it('looks up a buildable by class with its parts in order', () => {
+    writeWorld(folder);
+    const smelter = new WorldStore(folder).forBuild(sampleBuild).buildable('Build_SmelterMk1_C');
+    expect(smelter?.classPath).toBe(
+      '/Game/FactoryGame/Buildable/Factory/SmelterMk1/Build_SmelterMk1.Build_SmelterMk1_C',
+    );
+    expect(smelter?.components.map((c) => c.name)).toEqual([
+      'FGFactoryLegs',
+      'Input0',
+      'InputInventory',
+      'InventoryPotential',
+      'Output2',
+      'OutputInventory',
+      'PowerConnection',
+      'PowerInfo',
+    ]);
+    expect(smelter?.components.find((c) => c.name === 'Input0')).toMatchObject({
+      kind: 'port',
+      direction: 'in',
+      position: { x: 0, y: -300, z: 100 },
+    });
+    expect(smelter?.clearance[0]).toEqual({
+      min: { x: -250, y: -500, z: 0 },
+      max: { x: 250, y: 500, z: 450 },
+      kind: 'solid',
+    });
+    expect(new WorldStore(folder).forBuild(sampleBuild).buildable('Build_Nothing_C')).toBeUndefined();
+  });
+
+  it('refuses a world file without buildables, saying to extract it again', () => {
+    const json = worldSampleJson();
+    delete json.buildables;
+    writeFileSync(join(folder, `world-${String(sampleBuild)}.json`), JSON.stringify(json));
+    expect(() => new WorldStore(folder).forBuild(sampleBuild)).toThrow(/world-520140.json.*buildables/s);
+  });
+
+  it('refuses a buildable whose port has no position, naming the class', () => {
+    const json = worldSampleJson();
+    const smelter = (
+      json.buildables as { className: string; components: { name: string; position: unknown }[] }[]
+    ).find((b) => b.className === 'Build_SmelterMk1_C');
+    const input = smelter?.components.find((c) => c.name === 'Input0');
+    if (input === undefined) throw new Error('sample lacks the smelter input');
+    input.position = null;
+    writeFileSync(join(folder, `world-${String(sampleBuild)}.json`), JSON.stringify(json));
+    expect(() => new WorldStore(folder).forBuild(sampleBuild)).toThrow(WorldDataError);
+    expect(() => new WorldStore(folder).forBuild(sampleBuild)).toThrow(
+      /Build_SmelterMk1_C has a port Input0 without a position/,
+    );
+  });
+
+  it('keeps belt ends without a position, since the belt places them', () => {
+    writeWorld(folder);
+    const belt = new WorldStore(folder).forBuild(sampleBuild).buildable('Build_ConveyorBeltMk1_C');
+    expect(belt?.components.map((c) => [c.name, c.position])).toEqual([
+      ['ConveyorAny0', null],
+      ['ConveyorAny1', null],
+    ]);
+  });
+
+  it('refuses a clearance box with its minimum above its maximum, naming the class', () => {
+    const json = worldSampleJson();
+    const miner = (json.buildables as { className: string; clearance: { min: { z: number } }[] }[]).find(
+      (b) => b.className === 'Build_MinerMk1_C',
+    );
+    const box = miner?.clearance[0];
+    if (box === undefined) throw new Error('sample lacks the miner box');
+    box.min.z = 99999;
+    writeFileSync(join(folder, `world-${String(sampleBuild)}.json`), JSON.stringify(json));
+    expect(() => new WorldStore(folder).forBuild(sampleBuild)).toThrow(
+      /Build_MinerMk1_C has a clearance box with its minimum above its maximum/,
+    );
   });
 });

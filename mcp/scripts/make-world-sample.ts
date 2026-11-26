@@ -2,7 +2,7 @@
  * Writes tests/fixtures/world-sample.json: a small subset of one extracted world file, in the
  * same format. It keeps every node the fixture saves' extractors sit on, the objects named in
  * the manifest's `world.keep`, the first collectible of each kind, two pickups, every phase,
- * and the problems that name a kept object.
+ * the buildables named in `world.buildables`, and the problems that name a kept object.
  *
  * Run: npx tsx --env-file=.env scripts/make-world-sample.ts
  */
@@ -19,6 +19,7 @@ interface Identified {
 
 interface WorldFile {
   build: number;
+  buildables: { className: string }[];
   nodes: Identified[];
   crashSites: Identified[];
   collectibles: (Identified & { kind: string })[];
@@ -28,7 +29,7 @@ interface WorldFile {
 }
 
 interface Manifest {
-  world: { build: number; to: string; keep: string[] };
+  world: { build: number; to: string; keep: string[]; buildables: string[] };
 }
 
 const levelPrefix = 'Persistent_Level:PersistentLevel.';
@@ -61,10 +62,21 @@ const collectibles = [...new Set(world.collectibles.map((c) => c.kind))].map((ki
 });
 const pickups = [...world.pickups].sort(byId).slice(0, 2);
 const shortNames = [...nodes, ...crashSites].map((o) => o.id.slice(levelPrefix.length));
-const problems = world.problems.filter((p) => shortNames.some((name) => p.startsWith(`${name}:`)));
 
-const sample = { ...world, nodes, crashSites, collectibles, pickups, problems };
+const buildables = manifest.world.buildables.map((className) => {
+  const buildable = world.buildables.find((b) => b.className === className);
+  if (buildable === undefined) throw new Error(`${className} is not a buildable in ${source}`);
+  return buildable;
+});
+const keptClasses = new Set(manifest.world.buildables);
+const problems = world.problems.filter(
+  (p) =>
+    shortNames.some((name) => p.startsWith(`${name}:`)) ||
+    [...keptClasses].some((className) => p.startsWith(`${className}:`)),
+);
+
+const sample = { ...world, nodes, crashSites, collectibles, pickups, problems, buildables };
 writeFileSync(join(fixturesDir, manifest.world.to), `${JSON.stringify(sample, null, 2)}\n`);
 console.log(
-  `${manifest.world.to}: build ${String(world.build)}, ${String(nodes.length)} nodes, ${String(crashSites.length)} crash sites, ${String(collectibles.length)} collectibles, ${String(pickups.length)} pickups, ${String(world.phases.length)} phases, ${String(problems.length)} problems`,
+  `${manifest.world.to}: build ${String(world.build)}, ${String(nodes.length)} nodes, ${String(crashSites.length)} crash sites, ${String(collectibles.length)} collectibles, ${String(pickups.length)} pickups, ${String(world.phases.length)} phases, ${String(buildables.length)} buildables, ${String(problems.length)} problems`,
 );

@@ -24,8 +24,9 @@ describe('real saves', () => {
     expect(saves.length).toBeGreaterThan(0);
   });
 
-  it('the newest save is from the grass_1.11 session', () => {
-    expect(saves[0]?.session).toBe('grass_1.11');
+  it('lists saves newest first', () => {
+    const times = saves.map((s) => s.saveTime.getTime());
+    expect(times).toEqual([...times].sort((x, y) => y - x));
   });
 
   it(
