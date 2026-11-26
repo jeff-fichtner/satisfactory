@@ -32,6 +32,5 @@
 ## Notes
 
 - FR-014 (unlocks and build cost) answered 2026-11-25: unlocked only, cost taken from what the player holds.
-- The constitution's technology section describes the builder as a mod outside this repo; it
-  needs an amendment (confirmed by the user) before `/speckit-plan`.
+- The constitution was amended to v1.1.0 (building through save copies), confirmed by the user 2026-11-25.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

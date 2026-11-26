@@ -349,6 +349,3 @@ looks as it does in the game.
   user's current run matches the installed game version.
 - Placing blueprints this way does not require the game's blueprint unlock (Tier 4), since
   the game is not involved in placing them.
-- The constitution's technology section still describes the in-game builder as a mod living
-  outside this repo; with building done through save copies (decided 2026-11-25), that line
-  needs amending before this feature's plan.
