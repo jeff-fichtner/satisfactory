@@ -41,6 +41,11 @@ smelter, constructor, biomass burner and storage container, each with every comp
 and the lightweight type entry and first instance of the 8×4, 8×2 and 8×1 foundations, the 8×4
 wall and a roof. Tests compare what the builder writes against these.
 
+## Account identifiers
+
+Checked 2026-11-26 when they were made: `new-run.sav` and `v12-tier1.sav` were each scrubbed of 8
+identifiers and re-read clean; `game-objects.json` holds no object carrying one.
+
 ## Expected values
 
 Each test that pins a value from a fixture states where the value comes from (a hand count
