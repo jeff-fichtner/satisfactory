@@ -1,8 +1,8 @@
-import { closeSync, openSync, readdirSync, readSync, statSync } from 'node:fs';
+import { closeSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { SatisfactorySaveHeader, SaveReader } from '@etothepii/satisfactory-file-parser';
 import { isCopyFileName } from './copies.js';
-import { readSave, type RawSave } from './parse.js';
+import { parseSaveBytes, readSave, type RawSave } from './parse.js';
 
 /** A save file and the details its header gives, without parsing the body. */
 export interface SaveInfo {
@@ -198,6 +198,18 @@ export class SaveStore {
     return toRef(newest, 'session');
   }
 
+  /**
+   * The save's bytes as they are now and their parse, from one read of the file: what a build is
+   * planned on and later written from, since the game overwrites autosaves in place.
+   */
+  async snapshot(ref: SaveRef): Promise<{ ref: SaveRef; bytes: ArrayBuffer; save: RawSave }> {
+    const attempt = (): { bytes: ArrayBuffer; save: RawSave } => {
+      const bytes = new Uint8Array(readFileSync(ref.path)).buffer;
+      return { bytes, save: parseSaveBytes(ref.path, bytes.slice(0)) };
+    };
+    return { ref, ...(await this.withRetry(ref, attempt)) };
+  }
+
   /** Parses the save a ref points to, reusing the last parse while the file is unchanged. */
   async load(ref: SaveRef): Promise<{ ref: SaveRef; save: RawSave }> {
     const stat = statSync(ref.path);
@@ -205,17 +217,27 @@ export class SaveStore {
     if (this.parsed?.path === ref.path && this.parsed.stamp === stamp) {
       return { ref, save: this.parsed.save };
     }
+    const save = await this.withRetry(ref, () => this.read(ref.path));
+    const after = statSync(ref.path);
+    this.parsed = { path: ref.path, stamp: `${after.mtimeMs}:${after.size}`, save };
+    return { ref, save };
+  }
+
+  /**
+   * Runs a read of a save, trying once more after a pause when it fails right after the file was
+   * modified (the game may be writing it), and naming that case when it fails again.
+   */
+  private async withRetry<T>(ref: SaveRef, read: () => T): Promise<T> {
     const recentlyWritten = (): boolean => Date.now() - statSync(ref.path).mtimeMs < this.recentMs;
-    let save: RawSave;
     try {
-      save = this.read(ref.path);
+      return read();
     } catch (first) {
       if (!recentlyWritten()) {
         throw new UnreadableSaveError(`Cannot read save ${ref.saveName}: ${errorText(first)}`);
       }
       await sleep(this.retryDelayMs);
       try {
-        save = this.read(ref.path);
+        return read();
       } catch (second) {
         if (recentlyWritten()) {
           throw new SaveBeingWrittenError(
@@ -225,9 +247,6 @@ export class SaveStore {
         throw new UnreadableSaveError(`Cannot read save ${ref.saveName}: ${errorText(second)}`);
       }
     }
-    const after = statSync(ref.path);
-    this.parsed = { path: ref.path, stamp: `${after.mtimeMs}:${after.size}`, save };
-    return { ref, save };
   }
 }
 

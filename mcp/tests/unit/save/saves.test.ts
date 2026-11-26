@@ -1,4 +1,12 @@
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -161,5 +169,24 @@ describe('loading', () => {
     await expect(store.load(store.choose('early.sav'))).rejects.toThrow(UnreadableSaveError);
     await expect(store.load(store.choose('early.sav'))).rejects.toThrow(/bad property/);
     expect(read).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('snapshot', () => {
+  it("gives the save's bytes and their parse from one read", async () => {
+    const store = new SaveStore([dirA, dirB]);
+    const ref = store.find('grass_1.11_120326-224904');
+    const { bytes, save } = await store.snapshot(ref);
+    expect(Buffer.from(bytes)).toEqual(readFileSync(ref.path));
+    expect(save.header.saveName).toBe('grass_1.11_120326-224904');
+  });
+
+  it('names a save that will not parse', async () => {
+    const path = join(dirA, 'broken.sav');
+    writeFileSync(path, 'not a save');
+    const old = new Date(Date.now() - 3_600_000);
+    utimesSync(path, old, old);
+    const ref = { ...new SaveStore([dirA]).find('grass_1.11_120326-224904'), path, saveName: 'broken' };
+    await expect(new SaveStore([dirA]).snapshot(ref)).rejects.toThrow(/Cannot read save broken/);
   });
 });
