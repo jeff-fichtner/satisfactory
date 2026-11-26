@@ -81,7 +81,7 @@ export function registerFactoryTools(server: McpServer, ctx: ToolContext): void 
     {
       title: 'Production rates',
       description:
-        'Nominal per-minute production and consumption of every item in a save (recipes at their clock speeds, somersloops on outputs, generators at full power), shortfalls first. Lists extractors whose rate needs world data.',
+        "Nominal per-minute production and consumption of every item in a save (recipes at their clock speeds, somersloops on outputs, generators at full power, extractors at their node's purity), shortfalls first. Extractors are counted when world data exists for the save's game build; otherwise they are listed as not counted.",
       inputSchema: {
         save: saveArg,
         item: z.string().optional().describe('Only this item (class or display name).'),
@@ -91,7 +91,17 @@ export function registerFactoryTools(server: McpServer, ctx: ToolContext): void 
     async ({ save, item }) => {
       try {
         const loaded = await loadSave(ctx, save);
-        const result = computeRates(buildModel(loaded.save, ctx.catalog), ctx.catalog);
+        const build = loaded.ref.buildVersion;
+        const world = ctx.world.has(build) ? ctx.world.forBuild(build) : undefined;
+        const withoutWorld = `none for this save's game build ${String(build)} (builds on hand: ${
+          ctx.world.builds().join(', ') || 'none'
+        })`;
+        const result = computeRates(
+          buildModel(loaded.save, ctx.catalog),
+          ctx.catalog,
+          world?.nodeLookup,
+          withoutWorld,
+        );
         const wanted = item?.toLowerCase();
         const rates = result.rates
           .filter(
@@ -111,8 +121,16 @@ export function registerFactoryTools(server: McpServer, ctx: ToolContext): void 
           `${rates.length} items; ${shortfalls.length} short (${shortfalls
             .slice(0, 5)
             .map((r) => `${r.displayName} ${r.net}/min`)
-            .join(', ')}). ${result.extractorsWithoutRate.length} extractors not counted (need world data).`,
-          { rates, extractorsWithoutRate: result.extractorsWithoutRate, notCounted: result.notCounted },
+            .join(', ')}). ${result.extractorsWithoutRate.length} extractors not counted. World data: ${
+            world === undefined ? withoutWorld : `game build ${String(build)}`
+          }.`,
+          {
+            rates,
+            extractorsWithoutRate: result.extractorsWithoutRate,
+            notCounted: result.notCounted,
+            worldData:
+              world === undefined ? { missing: withoutWorld } : { build, gameVersion: world.gameVersion },
+          },
           loaded.ref,
         );
       } catch (error) {

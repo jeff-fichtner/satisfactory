@@ -1,0 +1,1673 @@
+{
+  "build": 520140,
+  "gameVersion": "1.2.5.1",
+  "extractedAt": "2026-11-25T08:27:42.9075164+00:00",
+  "nodes": [
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_FrackingCore2",
+      "kind": "well core",
+      "resource": "Desc_NitrogenGas_C",
+      "purity": null,
+      "position": {
+        "x": 215923.578125,
+        "y": 135917.875,
+        "z": -438.2727966308594
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_FrackingSatellite10",
+      "kind": "well satellite",
+      "resource": "Desc_NitrogenGas_C",
+      "purity": "pure",
+      "position": {
+        "x": 212492.40625,
+        "y": 138086.90625,
+        "z": -126.02577209472656
+      },
+      "core": "Persistent_Level:PersistentLevel.BP_FrackingCore2"
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode126_6409",
+      "kind": "node",
+      "resource": "Desc_OreIron_C",
+      "purity": "pure",
+      "position": {
+        "x": -96100.7109375,
+        "y": 163752.859375,
+        "z": -3734.49267578125
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode172",
+      "kind": "node",
+      "resource": "Desc_SAM_C",
+      "purity": "normal",
+      "position": {
+        "x": -24065.671875,
+        "y": 269858.09375,
+        "z": -13353.7685546875
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode496",
+      "kind": "node",
+      "resource": "Desc_OreIron_C",
+      "purity": "normal",
+      "position": {
+        "x": -49077.015625,
+        "y": 231707.75,
+        "z": -3845.751708984375
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode497_1",
+      "kind": "node",
+      "resource": "Desc_OreIron_C",
+      "purity": "normal",
+      "position": {
+        "x": -51644.59765625,
+        "y": 229391.390625,
+        "z": -3845.751708984375
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode503",
+      "kind": "node",
+      "resource": "Desc_Coal_C",
+      "purity": "normal",
+      "position": {
+        "x": -75977.25,
+        "y": 130576.3359375,
+        "z": -3632.121337890625
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode504",
+      "kind": "node",
+      "resource": "Desc_Coal_C",
+      "purity": "normal",
+      "position": {
+        "x": -78418.7109375,
+        "y": 129174.2890625,
+        "z": -3648.870849609375
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode522",
+      "kind": "node",
+      "resource": "Desc_RawQuartz_C",
+      "purity": "pure",
+      "position": {
+        "x": -90370.421875,
+        "y": 63712.15625,
+        "z": 2145.046875
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode540",
+      "kind": "node",
+      "resource": "Desc_OreCopper_C",
+      "purity": "normal",
+      "position": {
+        "x": -33328.18359375,
+        "y": 231626.15625,
+        "z": -1394.350341796875
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode551",
+      "kind": "node",
+      "resource": "Desc_OreIron_C",
+      "purity": "normal",
+      "position": {
+        "x": -54100.9609375,
+        "y": 229417.015625,
+        "z": -3845.751708984375
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode555",
+      "kind": "node",
+      "resource": "Desc_Stone_C",
+      "purity": "impure",
+      "position": {
+        "x": -62536.7734375,
+        "y": 228042.59375,
+        "z": -3279.111328125
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode559",
+      "kind": "node",
+      "resource": "Desc_Coal_C",
+      "purity": "normal",
+      "position": {
+        "x": -89379.3515625,
+        "y": 136763.078125,
+        "z": -3948.648681640625
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode560",
+      "kind": "node",
+      "resource": "Desc_Coal_C",
+      "purity": "normal",
+      "position": {
+        "x": -86788.4375,
+        "y": 138201.34375,
+        "z": -3613.60107421875
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode586",
+      "kind": "node",
+      "resource": "Desc_Stone_C",
+      "purity": "impure",
+      "position": {
+        "x": -43321.69140625,
+        "y": 239553.46875,
+        "z": -3810.861083984375
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode71_736",
+      "kind": "node",
+      "resource": "Desc_Sulfur_C",
+      "purity": "normal",
+      "position": {
+        "x": -101381.7265625,
+        "y": 91578.5234375,
+        "z": 8665.2392578125
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode72_998",
+      "kind": "node",
+      "resource": "Desc_OreGold_C",
+      "purity": "pure",
+      "position": {
+        "x": -92343.3359375,
+        "y": 281605.875,
+        "z": -4620.49560546875
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNode88",
+      "kind": "node",
+      "resource": "Desc_LiquidOil_C",
+      "purity": "normal",
+      "position": {
+        "x": -232468.75,
+        "y": 62838.28125,
+        "z": -1676.4932861328125
+      },
+      "core": null
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_ResourceNodeGeyser10_3650",
+      "kind": "geyser",
+      "resource": "Desc_Geyser_C",
+      "purity": "impure",
+      "position": {
+        "x": 49337,
+        "y": -54670,
+        "z": 5773
+      },
+      "core": null
+    }
+  ],
+  "crashSites": [
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_DropPod1",
+      "position": {
+        "x": 87739.6796875,
+        "y": -62975.45703125,
+        "z": 13444.25
+      },
+      "hardDrive": true,
+      "openRequirement": {
+        "kind": "none",
+        "powerMW": null,
+        "items": null
+      },
+      "loot": [
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DropPod1",
+          "pool": "DPLT_DropPod",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 21
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 42
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 16
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 31
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_ModularFrame_C",
+                  "amount": 5
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_ModularFrame_C",
+                  "amount": 4
+                },
+                {
+                  "item": "Desc_ModularFrameHeavy_C",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_CrashSiteDebris10_72",
+          "pool": "DPLT_CrashSiteDebris",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 6
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 21
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 31
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 29
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 17
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 15
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 9
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_02144",
+          "pool": "DPLT_DebrisActor_02",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 6
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 5
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_0327",
+          "pool": "DPLT_DebrisActor_03",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Wire_C",
+                  "amount": 16
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 10
+                },
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 7
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 16
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_02145",
+          "pool": "DPLT_DebrisActor_02",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 6
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 5
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_DropPod14_389",
+      "position": {
+        "x": -43144,
+        "y": 145820,
+        "z": 7472
+      },
+      "hardDrive": true,
+      "openRequirement": {
+        "kind": "items",
+        "powerMW": null,
+        "items": [
+          {
+            "item": "Desc_ModularFrame_C",
+            "amount": 5
+          }
+        ]
+      },
+      "loot": [
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DropPod14_389",
+          "pool": "DPLT_DropPod",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 21
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 42
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 16
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 31
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_ModularFrame_C",
+                  "amount": 5
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_ModularFrame_C",
+                  "amount": 4
+                },
+                {
+                  "item": "Desc_ModularFrameHeavy_C",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_CrashSiteDebris_61",
+          "pool": "DPLT_CrashSiteDebris",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 6
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 21
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 31
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 29
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 17
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 15
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 9
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_0316",
+          "pool": "DPLT_DebrisActor_03",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Wire_C",
+                  "amount": 16
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 10
+                },
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 7
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 16
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_021242",
+          "pool": "DPLT_DebrisActor_02",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 6
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 5
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_021243",
+          "pool": "DPLT_DebrisActor_02",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 6
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 5
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_DropPod1_0",
+      "position": {
+        "x": -89284,
+        "y": -50630,
+        "z": 16019
+      },
+      "hardDrive": true,
+      "openRequirement": {
+        "kind": "power",
+        "powerMW": 120,
+        "items": null
+      },
+      "loot": [
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DropPod1_0",
+          "pool": "DPLT_DropPod",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 21
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 42
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 16
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 31
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_ModularFrame_C",
+                  "amount": 5
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_ModularFrame_C",
+                  "amount": 4
+                },
+                {
+                  "item": "Desc_ModularFrameHeavy_C",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_CrashSiteDebris2_111",
+          "pool": "DPLT_CrashSiteDebris",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 6
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 21
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 31
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 29
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 17
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 15
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 9
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_02_C_14",
+          "pool": "DPLT_DebrisActor_02",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 6
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 5
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_02_C_15",
+          "pool": "DPLT_DebrisActor_02",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 6
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 5
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Stator_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DebrisActor_03_C_6",
+          "pool": "DPLT_DebrisActor_03",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_Wire_C",
+                  "amount": 16
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 10
+                },
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 7
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 9
+                },
+                {
+                  "item": "Desc_CopperSheet_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_Cable_C",
+                  "amount": 16
+                },
+                {
+                  "item": "Desc_Rotor_C",
+                  "amount": 3
+                },
+                {
+                  "item": "Desc_Motor_C",
+                  "amount": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_DropPod2",
+      "position": {
+        "x": -26327.44921875,
+        "y": -129047.5,
+        "z": 7780.93212890625
+      },
+      "hardDrive": true,
+      "openRequirement": {
+        "kind": "none",
+        "powerMW": null,
+        "items": null
+      },
+      "loot": [
+        {
+          "id": "Persistent_Level:PersistentLevel.BP_DropPod2",
+          "pool": "DPLT_DropPod",
+          "bundles": [
+            {
+              "weight": 35,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 12
+                },
+                {
+                  "item": "Desc_IronPlate_C",
+                  "amount": 21
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 42
+                }
+              ]
+            },
+            {
+              "weight": 50,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 16
+                },
+                {
+                  "item": "Desc_IronScrew_C",
+                  "amount": 31
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "weight": 10,
+              "items": [
+                {
+                  "item": "Desc_IronRod_C",
+                  "amount": 11
+                },
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 8
+                },
+                {
+                  "item": "Desc_ModularFrame_C",
+                  "amount": 5
+                }
+              ]
+            },
+            {
+              "weight": 5,
+              "items": [
+                {
+                  "item": "Desc_IronPlateReinforced_C",
+                  "amount": 7
+                },
+                {
+                  "item": "Desc_ModularFrame_C",
+                  "amount": 4
+                },
+                {
+                  "item": "Desc_ModularFrameHeavy_C",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Crystal_2",
+      "kind": "power slug blue",
+      "position": {
+        "x": -46997.9453125,
+        "y": -175082.5,
+        "z": 2661.658203125
+      }
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Crystal_C_40",
+      "kind": "power slug yellow",
+      "position": {
+        "x": 183859,
+        "y": 104898,
+        "z": 5404
+      }
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Crystal_C_UAID_04421A9713F05D5D01_1813536763",
+      "kind": "power slug purple",
+      "position": {
+        "x": 232352,
+        "y": 109088,
+        "z": 4992
+      }
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Crystal_mk3_C_36",
+      "kind": "somersloop",
+      "position": {
+        "x": 206595.125,
+        "y": 171284.75,
+        "z": 22366.71484375
+      }
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_WAT1_9",
+      "kind": "mercer sphere",
+      "position": {
+        "x": 49063.51953125,
+        "y": -94567.9296875,
+        "z": 17692.578125
+      }
+    }
+  ],
+  "pickups": [
+    {
+      "id": "Persistent_Level:PersistentLevel.FGItemPickup_Spawnable_103",
+      "position": {
+        "x": 99742.8046875,
+        "y": -152720.109375,
+        "z": 1935.87060546875
+      }
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.FGItemPickup_Spawnable_106",
+      "position": {
+        "x": 98503.1640625,
+        "y": -151533.453125,
+        "z": 2323.874267578125
+      }
+    }
+  ],
+  "phases": [
+    {
+      "phase": 0,
+      "id": "GP_Project_Assembly_Phase_0",
+      "lastTier": 2,
+      "items": []
+    },
+    {
+      "phase": 1,
+      "id": "GP_Project_Assembly_Phase_1",
+      "lastTier": 4,
+      "items": [
+        {
+          "item": "Desc_SpaceElevatorPart_1_C",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "id": "GP_Project_Assembly_Phase_2",
+      "lastTier": 6,
+      "items": [
+        {
+          "item": "Desc_SpaceElevatorPart_1_C",
+          "amount": 1000
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_2_C",
+          "amount": 1000
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_3_C",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "id": "GP_Project_Assembly_Phase_3",
+      "lastTier": 8,
+      "items": [
+        {
+          "item": "Desc_SpaceElevatorPart_2_C",
+          "amount": 2500
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_4_C",
+          "amount": 500
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_5_C",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "id": "GP_Project_Assembly_Phase_4",
+      "lastTier": 9,
+      "items": [
+        {
+          "item": "Desc_SpaceElevatorPart_7_C",
+          "amount": 500
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_6_C",
+          "amount": 500
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_8_C",
+          "amount": 250
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_9_C",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "id": "GP_Project_Assembly_Phase_5",
+      "lastTier": 9,
+      "items": [
+        {
+          "item": "Desc_SpaceElevatorPart_9_C",
+          "amount": 1000
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_10_C",
+          "amount": 1000
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_12_C",
+          "amount": 256
+        },
+        {
+          "item": "Desc_SpaceElevatorPart_11_C",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "id": "GP_Project_Assembly_Phase_6",
+      "lastTier": 9,
+      "items": []
+    },
+    {
+      "phase": 7,
+      "id": "GP_Project_Assembly_Phase_7",
+      "lastTier": 9,
+      "items": []
+    }
+  ],
+  "problems": [
+    "BP_DropPod2: linked debris Persistent_Level:PersistentLevel.BP_CrashSiteDebris12 is not in the map."
+  ]
+}

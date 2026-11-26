@@ -100,7 +100,8 @@ function addExtractor(
   catalog: Catalog,
   ledger: Ledger,
   out: RatesResult,
-  nodes?: NodeLookup,
+  nodes: NodeLookup | undefined,
+  withoutWorld: string,
 ): void {
   const type = catalog.buildings.get(b.className);
   const extractor = type?.extractor;
@@ -114,12 +115,20 @@ function addExtractor(
     ledger.produce('Desc_Water_C', perMinAtNormal / 1000);
     return;
   }
-  const node = b.extractsFrom === undefined ? undefined : nodes?.(b.extractsFrom);
+  if (nodes === undefined) {
+    out.extractorsWithoutRate.push({
+      id: b.id,
+      className: b.className,
+      reason: `the node resource and purity come from world data: ${withoutWorld}`,
+    });
+    return;
+  }
+  const node = b.extractsFrom === undefined ? undefined : nodes(b.extractsFrom);
   if (node === undefined) {
     out.extractorsWithoutRate.push({
       id: b.id,
       className: b.className,
-      reason: 'the node resource and purity come from world data, which is not loaded',
+      reason: `world data has no resource and purity for ${b.extractsFrom ?? 'its node'}`,
     });
     return;
   }
@@ -131,16 +140,22 @@ function addExtractor(
 /**
  * Nominal per-minute production and consumption of every item: each running building's
  * recipe at its clock speed, with somersloop amplification on outputs, generators at full
- * power, and extractors at their node's purity.
+ * power, and extractors at their node's purity. Without `nodes`, extractors on resource nodes
+ * are listed as not counted, with `withoutWorld` saying why.
  */
-export function computeRates(model: SaveModel, catalog: Catalog, nodes?: NodeLookup): RatesResult {
+export function computeRates(
+  model: SaveModel,
+  catalog: Catalog,
+  nodes?: NodeLookup,
+  withoutWorld = 'none is loaded',
+): RatesResult {
   const ledger = new Ledger();
   const out: RatesResult = { rates: [], extractorsWithoutRate: [], notCounted: [] };
   for (const b of model.buildings) {
     if (b.idle) continue;
     if (b.kind === 'manufacturer') addManufacturer(b, catalog, ledger, out);
     else if (b.kind === 'generator') addGenerator(b, catalog, ledger, out);
-    else if (b.kind === 'extractor') addExtractor(b, catalog, ledger, out, nodes);
+    else if (b.kind === 'extractor') addExtractor(b, catalog, ledger, out, nodes, withoutWorld);
   }
   out.rates = ledger.rates(catalog);
   return out;

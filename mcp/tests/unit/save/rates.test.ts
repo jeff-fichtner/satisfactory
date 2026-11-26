@@ -1,7 +1,12 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '../../../src/save/model.js';
 import { computeRates, type RatesResult } from '../../../src/save/rates.js';
+import { WorldStore } from '../../../src/world/world.js';
 import { fixtureSave, sampleCatalog, type FixtureSave } from '../helpers/data.js';
+import { sampleBuild, writeWorld } from '../helpers/world.js';
 
 // Expected values are worked by hand from the game's recipes (per minute at 100%):
 // iron plate 30 ingots → 20 plates; iron rod 15 → 15; screw 10 rods → 40 screws;
@@ -69,6 +74,36 @@ describe('computeRates', () => {
     const result = ratesOf('early-later');
     expect(result.extractorsWithoutRate).toHaveLength(14);
     expect(result.extractorsWithoutRate[0]?.reason).toMatch(/purity/);
+  });
+
+  it("counts extractors at their node's purity from world data", () => {
+    // early-later's miners (all Mk.1, 60/min on a normal node): iron on three normal nodes at
+    // 100% and one pure node at 60% = 3 × 60 + 120 × 0.6 = 252; limestone on two impure nodes at
+    // 150% = 2 × 30 × 1.5 = 90; coal on three normal nodes = 180. Nodes from the world sample.
+    const folder = mkdtempSync(join(tmpdir(), 'sf-rates-'));
+    try {
+      writeWorld(folder);
+      const catalog = sampleCatalog();
+      const world = new WorldStore(folder).forBuild(sampleBuild);
+      const result = computeRates(buildModel(fixtureSave('early-later'), catalog), catalog, world.nodeLookup);
+      expect(result.extractorsWithoutRate).toEqual([]);
+      expect(rate(result, 'Desc_OreIron_C').producedPerMin).toBeCloseTo(252, 3);
+      expect(rate(result, 'Desc_Stone_C')).toMatchObject({ producedPerMin: 90, status: 'balanced' });
+      expect(rate(result, 'Desc_Coal_C')).toMatchObject({ producedPerMin: 180, status: 'balanced' });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it('names why an extractor is not counted', () => {
+    const catalog = sampleCatalog();
+    const model = buildModel(fixtureSave('early-later'), catalog);
+    const without = computeRates(model, catalog, undefined, 'none for build 1');
+    expect(without.extractorsWithoutRate[0]?.reason).toContain('none for build 1');
+    const unknownNode = computeRates(model, catalog, () => undefined);
+    expect(unknownNode.extractorsWithoutRate[0]?.reason).toMatch(
+      /world data has no resource and purity for Persistent_Level/,
+    );
   });
 
   it('lists shortfalls first', () => {

@@ -116,8 +116,9 @@ and unlocks match; `game_info` answers for an item the save never reached.
   - Passed 2026-11-25: T037 succeeded (research.md R3), so the choice was not needed.
 - [X] T039 [US2] Implement the extractor's output in `tools/world-data/Program.cs`, taking the install from `SATISFACTORY_INSTALL` and the output folder from `SATISFACTORY_WORLD_DATA` and exiting with an error naming either variable when it is missing, blank or not an existing folder: one JSON world file per game build in that folder with `data-model.md` ResourceNode (resource, purity, kind, position), CrashSite (hardDrive, loot, openRequirement), Collectible (kind, position) and PhaseCost
 - [X] T040 [US2] Write the extractor's tests in `tools/world-data.Tests/WorldDataTests.cs`: fixture-based unit tests of its output mapping (in the gate) and a real-data test that one known node, crash site and phase from the current build match what the game shows (in the real-data suite); extend `npm run check` in `mcp/package.json` to also run `dotnet build` and the extractor's unit tests, so the single gate covers both
-- [ ] T041 [P] [US2] Write failing tests for the world loader in `mcp/tests/unit/world/world.test.ts` against a small world fixture `mcp/tests/fixtures/world-sample.json`; a missing world file for the save's build is reported naming the build
-- [ ] T042 [P] [US2] Implement the world loader in `mcp/src/world/world.ts` until T041 passes
+- [X] T041 [P] [US2] Write failing tests for the world loader in `mcp/tests/unit/world/world.test.ts` against a small world fixture `mcp/tests/fixtures/world-sample.json`; a missing world file for the save's build is reported naming the build
+- [X] T042 [P] [US2] Implement the world loader in `mcp/src/world/world.ts` until T041 passes
+  - Done 2026-11-25: `production_rates` counts extractors when a world file exists for the save's exact game build, and otherwise names the build and the builds on hand. Saves from other builds wait on the parked choice about older saves.
 
 ### Tests for User Story 2 ⚠️
 

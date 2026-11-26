@@ -1,16 +1,59 @@
 {
   "saves": [
-    { "from": "grass_1.11_100326-212854.sav", "to": "early.sav" },
-    { "from": "grass_1.11_120326-224904.sav", "to": "early-later.sav" },
-    { "from": "grass_1.11_150326-232600.sav", "to": "mid.sav" },
-    { "from": "space elevator next day air 1.2_autosave_0.sav", "to": "v12-start.sav" }
+    {
+      "from": "grass_1.11_100326-212854.sav",
+      "to": "early.sav"
+    },
+    {
+      "from": "grass_1.11_120326-224904.sav",
+      "to": "early-later.sav"
+    },
+    {
+      "from": "grass_1.11_150326-232600.sav",
+      "to": "mid.sav"
+    },
+    {
+      "from": "space elevator next day air 1.2_autosave_0.sav",
+      "to": "v12-start.sav"
+    }
   ],
   "blueprints": [
-    { "session": "grass_1.11", "name": "120 Iron Rod-Plate" },
-    { "session": "grass_1.11", "name": "4x4 Reinforced Plates 5pm" },
-    { "session": "grass_1.11", "name": "4x4 Rotor 5pm" },
-    { "session": "grass_1.11", "name": "Assembler LTR mk3" },
-    { "session": "grass_1.11", "name": "Bus 1" },
-    { "session": "grass_1.1", "name": "120 Iron Rod-Plate" }
-  ]
+    {
+      "session": "grass_1.11",
+      "name": "120 Iron Rod-Plate"
+    },
+    {
+      "session": "grass_1.11",
+      "name": "4x4 Reinforced Plates 5pm"
+    },
+    {
+      "session": "grass_1.11",
+      "name": "4x4 Rotor 5pm"
+    },
+    {
+      "session": "grass_1.11",
+      "name": "Assembler LTR mk3"
+    },
+    {
+      "session": "grass_1.11",
+      "name": "Bus 1"
+    },
+    {
+      "session": "grass_1.1",
+      "name": "120 Iron Rod-Plate"
+    }
+  ],
+  "world": {
+    "build": 520140,
+    "to": "world-sample.json",
+    "keep": [
+      "BP_ResourceNodeGeyser10_3650",
+      "BP_FrackingSatellite10",
+      "BP_FrackingCore2",
+      "BP_DropPod1",
+      "BP_DropPod14_389",
+      "BP_DropPod1_0",
+      "BP_DropPod2"
+    ]
+  }
 }

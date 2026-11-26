@@ -6,12 +6,18 @@ import { SaveStore } from './save/saves.js';
 import type { ToolContext } from './tools/context.js';
 import { registerFactoryTools } from './tools/factory.js';
 import { registerSaveTools } from './tools/saves.js';
+import { WorldStore } from './world/world.js';
 
 /** Builds the server and its tools. Throws when configuration or game data is unusable. */
 export function createServer(env: Record<string, string | undefined> = process.env): McpServer {
   const config = loadConfig(env);
   const catalog = loadCatalog(join(config.install, 'CommunityResources', 'Docs', 'en-US.json'));
-  const ctx: ToolContext = { config, catalog, saves: new SaveStore(config.saveDirs) };
+  const ctx: ToolContext = {
+    config,
+    catalog,
+    saves: new SaveStore(config.saveDirs),
+    world: new WorldStore(config.worldData),
+  };
 
   const server = new McpServer({ name: 'satisfactory', version: '0.1.0' });
   registerSaveTools(server, ctx);

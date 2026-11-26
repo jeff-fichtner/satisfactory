@@ -1,6 +1,9 @@
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connect } from '../helpers/client.js';
 import { fixtureEnv } from '../helpers/env.js';
+import { writeWorld } from '../helpers/world.js';
 
 let fixture: ReturnType<typeof fixtureEnv>;
 let server: Awaited<ReturnType<typeof connect>>;
@@ -29,6 +32,27 @@ describe('factory tools', () => {
     expect(data.rates).toEqual([
       expect.objectContaining({ item: 'Desc_IronRod_C', net: -14.4, status: 'shortfall' }),
     ]);
+  });
+
+  it("count extractors when world data exists for the save's build, and name the build when not", async () => {
+    // The fixture saves of grass_1.11 are game build 463028; v12-start is 502094.
+    const worldDir = fixture.env.SATISFACTORY_WORLD_DATA;
+    if (worldDir === undefined) throw new Error('fixture env has no SATISFACTORY_WORLD_DATA');
+    writeWorld(worldDir, 463028);
+    const counted = await server.call('production_rates', { save: 'early-later.sav', item: 'Iron Ore' });
+    const data = counted.data as {
+      rates: { producedPerMin: number }[];
+      extractorsWithoutRate: unknown[];
+      worldData: { build: number };
+    };
+    expect(data.rates[0]?.producedPerMin).toBe(252);
+    expect(data.extractorsWithoutRate).toEqual([]);
+    expect(data.worldData.build).toBe(463028);
+
+    const missing = await server.call('production_rates', { save: 'v12-start.sav' });
+    expect(missing.isError).toBe(false);
+    expect(missing.text).toMatch(/game build 502094 \(builds on hand: 463028\)/);
+    rmSync(join(worldDir, 'world-463028.json'));
   });
 
   it('follow a session to its newest save', async () => {
