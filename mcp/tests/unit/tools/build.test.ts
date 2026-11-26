@@ -227,6 +227,29 @@ describe('build tools', () => {
     );
   });
 
+  it('size a power plant of the best burner the save can feed by belt, with what it burns', async () => {
+    const answer = await server.call('plan_power_plant', {
+      save: tier1,
+      loadMW: 75,
+      location: near(60, 120),
+    });
+    expect(answer.isError, answer.text).toBe(false);
+    const plant = (
+      answer.data as {
+        plant: {
+          type: string;
+          count: number;
+          MW: number;
+          fuelPerMinute: { item: string; perMinute: number }[];
+        };
+      }
+    ).plant;
+    expect([plant.type, plant.count, plant.MW]).toEqual(['Biomass Burner', 3, 90]);
+    expect(plant.fuelPerMinute).toContainEqual(
+      expect.objectContaining({ item: 'Solid Biofuel', perMinute: 12 }),
+    );
+  });
+
   it('name an unknown layout', async () => {
     const answer = await server.call('build', { layout: 'layout-99' });
     expect(answer.isError).toBe(true);

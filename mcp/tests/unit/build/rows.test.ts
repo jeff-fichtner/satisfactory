@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { planPlacements, type RowRequest } from '../../../src/build/layout.js';
-import { expandRow } from '../../../src/build/rows.js';
+import { expandBank, expandRow } from '../../../src/build/rows.js';
 import type { Unlocks } from '../../../src/build/unlocks.js';
 import { fixtureSave, sampleCatalog } from '../helpers/data.js';
 import { sampleWorld } from '../helpers/world.js';
@@ -80,5 +80,39 @@ describe('a row of machines', () => {
     expect(refusals).toEqual([
       'ingots: a row is fed by one belt and joins one output, but Reinforced Iron Plate takes 2 ingredients and makes 1 products.',
     ]);
+  });
+});
+
+describe('a bank of generators', () => {
+  // A biomass burner's fuel input is 3 m south of its centre, so the bank turns them half round.
+  const bank = {
+    ref: 'plant',
+    type: 'Biomass Burner',
+    count: 3,
+    at: { near: 'player', offset: { x: 40, y: 80 } },
+  };
+
+  it('turns each generator so its fuel input faces north, a splitter on the supply belt ahead of it', () => {
+    const { placements, links, refusals } = expandBank(bank, sampleCatalog(), sampleWorld());
+    expect(refusals).toEqual([]);
+    const generators = placements.filter((p) => !p.ref?.endsWith('splitter'));
+    expect(generators.map((g) => g.yaw)).toEqual([180, 180, 180]);
+    expect(links.filter((l) => l.fromPort === 'Output1').map((l) => [l.from, l.to])).toEqual([
+      ['plant 1 splitter', 'plant 2 splitter'],
+      ['plant 2 splitter', 'plant 3 splitter'],
+    ]);
+  });
+
+  it('plans as straight belts, strung together from its first generator', () => {
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+      [],
+      undefined,
+      { banks: [bank], power: { from: 'plant 1', addGenerators: false } },
+    );
+    expect(layout.refusals).toEqual([]);
+    expect(layout.belts.every((b) => b.shape.straight)).toBe(true);
+    expect(layout.power?.suppliedMW).toBe(90);
+    expect(layout.poles).toHaveLength(2);
   });
 });

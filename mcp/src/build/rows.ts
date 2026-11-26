@@ -169,3 +169,77 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
   }
   return { placements, links, refusals };
 }
+
+/** A bank of generators side by side, fed by one belt past them. */
+export interface BankRequest {
+  ref: string;
+  /** A generator class name or display name. */
+  type: string;
+  count: number;
+  /** Where the westmost generator stands; the bank runs east from it. */
+  at: Point | FloorPoint;
+  /** What feeds the bank its fuel: a building's ref or object name. */
+  feed?: string | undefined;
+  mark?: number | undefined;
+}
+
+/**
+ * Generators side by side, turned so their fuel input faces north, with a splitter on the
+ * supply belt ahead of each input, the belt running east past them all.
+ */
+export function expandBank(bank: BankRequest, catalog: Catalog, world: World): ExpandedRow {
+  const fail = (reason: string): ExpandedRow => ({
+    placements: [],
+    links: [],
+    refusals: [`${bank.ref}: ${reason}`],
+  });
+  const generator = [...catalog.buildings.values()].find(
+    (b) =>
+      b.className.toLowerCase() === bank.type.toLowerCase() ||
+      b.displayName.toLowerCase() === bank.type.toLowerCase(),
+  );
+  const buildable = generator === undefined ? undefined : world.buildable(generator.className);
+  if (generator === undefined || buildable === undefined)
+    return fail(`"${bank.type}" is not a generator with parts data.`);
+  if (!Number.isInteger(bank.count) || bank.count < 1)
+    return fail(`a bank has a whole number of generators from 1, not ${String(bank.count)}.`);
+  const input = buildable.components.find((c) => c.kind === 'port' && c.direction === 'in');
+  const box = footprint(buildable);
+  if (input?.position == null || box === undefined)
+    return fail(`a ${generator.displayName} has no fuel input to feed by belt.`);
+  // Turned half round when its input is at its back, so the input faces north.
+  const yaw = input.position.y > 0 ? 180 : 0;
+  const inputY = yaw === 180 ? -input.position.y : input.position.y;
+  const inputX = yaw === 180 ? -input.position.x : input.position.x;
+  const reachNorth = yaw === 180 ? -box.max.y : box.min.y;
+  const metres = (cm: number): number => cm / 100;
+  const spacing = metres(Math.max(box.max.x - box.min.x, 2 * attachmentReach * 2) + gapBetweenMachines);
+  const splitterY = metres(Math.min(inputY, reachNorth) - attachmentReach - 100);
+  const mark = bank.mark ?? 1;
+  const placements: PlacementRequest[] = [];
+  const links: LinkRequest[] = [];
+  for (let i = 0; i < bank.count; i++) {
+    const name = `${bank.ref} ${String(i + 1)}`;
+    const dx = i * spacing;
+    placements.push(
+      { ref: name, type: generator.className, at: moved(bank.at, dx, 0, 0), yaw },
+      {
+        ref: `${name} splitter`,
+        type: splitterClass,
+        at: moved(bank.at, dx + metres(inputX), splitterY, metres(input.position.z)),
+      },
+    );
+    links.push({ from: `${name} splitter`, to: name, fromPort: 'Output2', toPort: input.name, mark });
+    if (i > 0)
+      links.push({
+        from: `${bank.ref} ${String(i)} splitter`,
+        to: `${name} splitter`,
+        fromPort: 'Output1',
+        toPort: 'Input1',
+        mark,
+      });
+  }
+  if (bank.feed !== undefined)
+    links.push({ from: bank.feed, to: `${bank.ref} 1 splitter`, toPort: 'Input1', mark });
+  return { placements, links, refusals: [] };
+}

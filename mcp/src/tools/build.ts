@@ -5,7 +5,7 @@ import { rateDifferences } from '../build/checks.js';
 import { writeCopy } from '../build/copy.js';
 import { boxAt, footprint, overlaps, placeBox, solidBoxes, type Box } from '../build/geometry.js';
 import { layOutGoal, planProduction } from '../build/goal.js';
-import { isSupported, planPlacements, type Layout } from '../build/layout.js';
+import { bestGenerator, fuelPerMinute, isSupported, planPlacements, type Layout } from '../build/layout.js';
 import { previewSvg, renderPng } from '../build/preview.js';
 import { unlocksOf } from '../build/unlocks.js';
 import { isCopyFileName } from '../save/copies.js';
@@ -432,6 +432,63 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
                   at: line.feedAt,
                   note: 'metres east and south of the location; the raw input feeds the first splitter there',
                 },
+        });
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'plan_power_plant',
+    {
+      title: 'Plan power plant',
+      description:
+        'Plans a power plant for a stated load: a bank of the best generator the save has unlocked that the builder can feed by belt (coal generators need water by pipe, which it does not lay), sized ahead of time, the generators side by side with one supply belt running past them and a splitter at each, strung together and, when given, to a grid in the save. Nothing is written; returns the layout with pictures, as plan_placements does, and the fuel the bank burns.',
+      inputSchema: {
+        save: saveArg,
+        loadMW: z.number().describe('The load the plant must carry, in MW.'),
+        location: point.describe('Where the westmost generator stands; the bank runs east.'),
+        feed: z.string().optional().describe('What supplies the fuel: a building ref or object name.'),
+        power: z
+          .object({ from: z.string() })
+          .optional()
+          .describe('A pole or generator in the save to string the plant to.'),
+        mark: z.number().int().optional().describe('Belt mark for the supply belt; default 1.'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ save, loadMW, location, feed, power: grid, mark }) => {
+      try {
+        if (!(loadMW > 0)) throw new Error(`The load is ${String(loadMW)} MW; give one above 0.`);
+        const { ref, bytes, save: raw } = await ctx.saves.snapshot(resolveSave(ctx, save));
+        const world = ctx.world.forBuild(ref.buildVersion);
+        const unlocks = unlocksOf(raw, ctx.catalog);
+        const type = bestGenerator(ctx.catalog, world, unlocks);
+        const generator = type === undefined ? undefined : ctx.catalog.buildings.get(type);
+        if (type === undefined || generator === undefined) {
+          throw new Error('No generator the builder can feed by belt is unlocked in this save.');
+        }
+        const count = Math.ceil(loadMW / generator.powerProduction - 1e-9);
+        const bank = { ref: 'power plant', type, count, at: location, feed, mark };
+        const layout = planPlacements({ save: raw, catalog: ctx.catalog, world, unlocks }, [], undefined, {
+          banks: [bank],
+          power: { from: grid?.from ?? 'power plant 1', addGenerators: false },
+        });
+        const id = ctx.layouts.add(layout, ref, bytes);
+        const speed =
+          ctx.catalog.buildings.get(`Build_ConveyorBeltMk${String(mark ?? 1)}_C`)?.beltItemsPerMinute ?? 0;
+        return layoutAnswer(ctx, id, layout, raw, world, ref, {
+          plant: {
+            type: generator.displayName,
+            count,
+            MW: count * generator.powerProduction,
+            fuelPerMinute: fuelPerMinute(ctx.catalog, type, count).map((f) => ({
+              item: ctx.catalog.displayName(f.item),
+              perMinute: round(f.perMinute, 4),
+              fitsOneBelt: f.perMinute <= speed,
+            })),
+          },
         });
       } catch (error) {
         return fail(error);

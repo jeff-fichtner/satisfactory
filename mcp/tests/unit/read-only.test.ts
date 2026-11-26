@@ -44,6 +44,7 @@ const calls: [string, Record<string, unknown>][] = [
   ['compare_saves', { from: 'early', to: 'early-later' }],
   ['buildable_types', { save: tier1 }],
   ['plan_placements', { save: tier1, placements: [smelterNearPlayer] }],
+  ['plan_power_plant', { save: tier1, loadMW: 90, location: { near: 'player', offset: { x: 60, y: 60 } } }],
   [
     'plan_goal',
     {

@@ -30,9 +30,14 @@ export interface LinkRequest {
   mark?: number | undefined;
 }
 
-/** Power for the layout's machines, strung from a building already in the save (a pole or generator). */
+/** Power for the layout's machines, strung from a pole or generator (in the save, or of the request). */
 export interface PowerRequest {
   from: string;
+  /**
+   * When the grid falls short, add generators beside its existing ones; default yes. Once a
+   * dedicated power plant exists, power comes from it instead.
+   */
+  addGenerators?: boolean | undefined;
 }
 
 /** A building of the layout, as connections see it. */
@@ -47,6 +52,8 @@ export interface Endpoint {
   outputPerMinute?: number;
   /** MW it draws, for machines on power. */
   drawsMW: number;
+  /** MW it supplies, for generators. */
+  suppliesMW?: number;
 }
 
 export interface PlannedBelt {
@@ -75,6 +82,8 @@ export interface PlannedPole {
 
 export interface PowerReport {
   source: string;
+  /** Generators on the grid that are counted, by object name. */
+  generators: string[];
   suppliedMW: number;
   drawnMW: number;
   addedMW: number;
@@ -268,8 +277,10 @@ function planPower(
   const none = { poles, wires, wiresOf, report: null, refusals };
   const source = resolve(request.from);
   const sourcePart = source?.parts.find((p) => p.kind === 'power');
-  if (source === undefined || sourcePart === undefined || planned.includes(source)) {
-    refusals.push(`power: "${request.from}" is not a building in the save with a power connection.`);
+  if (source === undefined || sourcePart === undefined) {
+    refusals.push(
+      `power: "${request.from}" is not a building of the request or the save with a power connection.`,
+    );
     return none;
   }
   for (const className of [poleClass, wireClass]) {
@@ -277,7 +288,11 @@ function planPower(
       refusals.push(`power: ${catalog.displayName(className)} is not unlocked in this save.`);
   }
   const sourcePath = `${source.name}.${sourcePart.name}`;
-  if (sourcePart.maxLinks !== null && wiresOn(save, sourcePath) >= sourcePart.maxLinks) {
+  if (
+    !planned.includes(source) &&
+    sourcePart.maxLinks !== null &&
+    wiresOn(save, sourcePath) >= sourcePart.maxLinks
+  ) {
     refusals.push(`power: ${request.from} already has all ${String(sourcePart.maxLinks)} of its wires.`);
   }
   const poleBuildable = world.buildable(poleClass);
@@ -288,7 +303,10 @@ function planPower(
   }
 
   const powered = planned.filter(
-    (e) => e.drawsMW > 0 && e.parts.some((p) => p.kind === 'power' && p.position !== null),
+    (e) =>
+      e !== source &&
+      (e.drawsMW > 0 || (e.suppliesMW ?? 0) > 0) &&
+      e.parts.some((p) => p.kind === 'power' && p.position !== null),
   );
   const string = (sourceName: string, sourceAt: Vec3, targetName: string, targetAt: Vec3): void => {
     const shape = wireBetween(sourceAt, targetAt);
@@ -339,28 +357,51 @@ function planPower(
     });
   }
 
-  // String the poles nearest first, starting from the source.
-  let lastName = sourcePath;
-  let lastAt = portAt(source, sourcePart).position;
+  // String each pole to the nearest pole already strung that has a wire to spare, starting from
+  // the source, so the wires stay short. A new pole has its machine and the wire in, and takes
+  // as many more as its connection allows.
+  const sourceLinks =
+    sourcePart.maxLinks === null
+      ? Number.POSITIVE_INFINITY
+      : sourcePart.maxLinks - (planned.includes(source) ? 0 : wiresOn(save, sourcePath));
+  const strung: { name: string; at: Vec3; linksLeft: number }[] = [
+    { name: sourcePath, at: portAt(source, sourcePart).position, linksLeft: sourceLinks },
+  ];
+  const poleLinks = polePart.maxLinks ?? 4;
   const left = [...stops];
   while (left.length > 0) {
-    left.sort(
-      (a, b) =>
-        Math.hypot(a.at.x - lastAt.x, a.at.y - lastAt.y) - Math.hypot(b.at.x - lastAt.x, b.at.y - lastAt.y),
-    );
-    const stop = left.shift();
-    if (stop === undefined) break;
-    string(lastName, lastAt, stop.connection, stop.at);
-    string(stop.connection, stop.at, stop.machineConnection, stop.machineAt);
-    lastName = stop.connection;
-    lastAt = stop.at;
+    let best: { from: (typeof strung)[number]; stop: (typeof stops)[number]; distance: number } | undefined;
+    for (const from of strung.filter((n) => n.linksLeft > 0)) {
+      for (const stop of left) {
+        const distance = Math.hypot(stop.at.x - from.at.x, stop.at.y - from.at.y, stop.at.z - from.at.z);
+        if (best === undefined || distance < best.distance) best = { from, stop, distance };
+      }
+    }
+    if (best === undefined) {
+      refusals.push(
+        'power: every pole strung so far has all its wires; the machines are too many for one source.',
+      );
+      break;
+    }
+    left.splice(left.indexOf(best.stop), 1);
+    string(best.from.name, best.from.at, best.stop.connection, best.stop.at);
+    string(best.stop.connection, best.stop.at, best.stop.machineConnection, best.stop.machineAt);
+    best.from.linksLeft--;
+    strung.push({ name: best.stop.connection, at: best.stop.at, linksLeft: poleLinks - 2 });
   }
 
   const grid = gridOf(save, source.name);
-  const { suppliedMW, drawnMW, uncounted } = gridPower(save, grid, catalog);
+  const onGrid = gridPower(save, grid, catalog);
+  const { drawnMW, uncounted } = onGrid;
   const addedMW = powered.reduce((sum, e) => sum + e.drawsMW, 0);
+  const plannedSupply = [...powered, source].reduce(
+    (sum, e) => sum + (planned.includes(e) ? (e.suppliesMW ?? 0) : 0),
+    0,
+  );
+  const suppliedMW = onGrid.suppliedMW + plannedSupply;
   const report: PowerReport = {
     source: request.from,
+    generators: onGrid.generators.map((n) => n.slice(levelPrefix.length)),
     suppliedMW,
     drawnMW,
     addedMW,

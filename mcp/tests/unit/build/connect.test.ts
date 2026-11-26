@@ -15,7 +15,7 @@ const pole = 'Build_PowerPoleMk1_C_2147376392';
 function plan(
   requests: PlacementRequest[],
   links = [] as { from: string; to: string; mark?: number }[],
-  power?: { from: string },
+  power?: { from: string; addGenerators?: boolean },
 ) {
   return planPlacements(
     { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld() },
@@ -140,7 +140,7 @@ describe('power', () => {
         `${layout.buildings[0]?.name.slice(level.length) ?? ''}.PowerConnection`,
       ],
     ]);
-    expect(layout.power).toEqual({
+    expect(layout.power).toMatchObject({
       source: pole,
       suppliedMW: 30,
       drawnMW: 18,
@@ -150,31 +150,40 @@ describe('power', () => {
     });
   });
 
-  it('reports how far the grid falls short', () => {
-    const more: PlacementRequest[] = [0, 1, 2].map((i) => ({
-      ref: `smelter ${String(i)}`,
-      type: 'Smelter',
-      at: { near: pole, offset: { x: 10 + 7 * i, y: 6 } },
-    }));
-    const layout = plan(
-      [
-        ...more,
-        ...more.map((m, i) => ({
-          ...m,
-          ref: `extra ${String(i)}`,
-          at: { near: pole, offset: { x: 10 + 7 * i, y: 18 } },
-        })),
-      ],
-      [],
-      { from: pole },
-    );
+  // Six smelters draw 24 MW more on a grid that supplies 30 and draws 18: 12 MW short.
+  const six: PlacementRequest[] = [0, 1, 2, 3, 4, 5].map((i) => ({
+    ref: `smelter ${String(i)}`,
+    type: 'Smelter',
+    at: { near: pole, offset: { x: 15 + 7 * (i % 3), y: i < 3 ? 15 : 27 } },
+  }));
+
+  it('reports how far the grid falls short when asked not to add generators', () => {
+    const layout = plan(six, [], { from: pole, addGenerators: false });
     expect(layout.power?.addedMW).toBeCloseTo(24);
     expect(layout.power?.shortMW).toBeCloseTo(12);
+    expect(layout.addedGenerators).toBeNull();
+  });
+
+  it("adds burners beside the grid's own to cover a shortfall, and says what they burn", () => {
+    const layout = plan(six, [], { from: pole });
+    expect(layout.addedGenerators).toEqual({
+      className: 'Build_GeneratorBiomass_Automated_C',
+      count: 1,
+      fuelPerMinute: expect.arrayContaining([
+        { item: 'Desc_Biofuel_C', perMinute: 4 },
+        { item: 'Desc_Leaves_C', perMinute: 120 },
+      ]) as unknown,
+    });
+    const added = layout.buildings.find((b) => b.ref === 'added Biomass Burner 1');
+    expect(added?.className).toBe('Build_GeneratorBiomass_Automated_C');
+    expect(layout.power?.suppliedMW).toBe(60);
+    expect(layout.power?.shortMW).toBe(0);
+    expect(layout.poles.some((p) => p.ref === 'pole for added Biomass Burner 1')).toBe(true);
   });
 
   it('refuses a source without a power connection, or a full pole', () => {
     expect(plan(machines, [], { from: 'BP_Nothing' }).refusals).toEqual([
-      'power: "BP_Nothing" is not a building in the save with a power connection.',
+      'power: "BP_Nothing" is not a building of the request or the save with a power connection.',
     ]);
     const full = fixtureSave('v12-tier1')
       .byClass('Build_PowerPoleMk1_C')

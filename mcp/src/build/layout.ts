@@ -41,7 +41,7 @@ import {
   yawRotation,
 } from './geometry.js';
 import { makeBuilding, nameAllocator } from './objects.js';
-import { expandRow, type RowRequest } from './rows.js';
+import { expandBank, expandRow, type BankRequest, type RowRequest } from './rows.js';
 import {
   floatProperty,
   levelRef,
@@ -53,6 +53,7 @@ import {
   type Property,
   type Vec3,
 } from './props.js';
+import { footprint } from './geometry.js';
 import {
   costOf,
   planTaking,
@@ -64,7 +65,7 @@ import {
 } from './unlocks.js';
 
 export type { LinkRequest, PowerRequest } from './connect.js';
-export type { RowRequest } from './rows.js';
+export type { BankRequest, RowRequest } from './rows.js';
 
 /**
  * Turns a build request into a layout: every building at its place in world space with its
@@ -183,6 +184,10 @@ export interface Layout {
   power: PowerReport | null;
   /** The resource of each node an extractor of the layout sits on. */
   nodeResources: Map<string, string>;
+  /** Generators added beside the grid's own to cover its shortfall. */
+  addedGenerators: AddedGenerators | null;
+  /** Why the grid's shortfall could not be covered, when it could not. */
+  powerNote: string | null;
   /** Adds the layout to a parsed copy of the save it was planned on, taking its cost. */
   apply(save: SatisfactorySave): Additions;
 }
@@ -200,6 +205,7 @@ export interface ConnectionsRequest {
   links?: LinkRequest[] | undefined;
   power?: PowerRequest | undefined;
   rows?: RowRequest[] | undefined;
+  banks?: BankRequest[] | undefined;
 }
 
 /** Building categories (the game's native classes) the builder places as standalone buildings. */
@@ -367,8 +373,16 @@ export function planPlacements(
   const { save, catalog, world } = ctx;
   const unlocks = ctx.unlocks ?? unlocksOf(save, catalog);
   const refusals: string[] = [];
-  // Rows become machines, splitters and mergers, and the belts between them.
+  const asked = requests;
+  // Rows become machines, splitters and mergers, and banks generators and splitters, with the
+  // belts between them.
   const links = [...(connections.links ?? [])];
+  for (const bank of connections.banks ?? []) {
+    const expanded = expandBank(bank, catalog, world);
+    requests = [...requests, ...expanded.placements];
+    links.push(...expanded.links);
+    refusals.push(...expanded.refusals);
+  }
   for (const row of connections.rows ?? []) {
     const expanded = expandRow(row, catalog, world);
     requests = [...requests, ...expanded.placements];
@@ -513,6 +527,7 @@ export function planPlacements(
       rotation: yawRotation(b.yaw),
       parts: b.buildable.components,
       drawsMW: b.powerMW,
+      suppliesMW: catalog.buildings.get(b.className)?.powerProduction ?? 0,
     };
     const rate = outputPerMinute(catalog, b.className, b.clockSpeed, b.recipe?.className, b.node?.purity);
     if (rate !== undefined) endpoint.outputPerMinute = rate;
@@ -525,6 +540,26 @@ export function planPlacements(
     connections.power,
   );
   refusals.push(...connected.refusals);
+
+  // A grid that falls short gets generators beside its own, until a power plant exists.
+  let powerNote: string | null = null;
+  const power = connections.power;
+  if (
+    power !== undefined &&
+    power.addGenerators !== false &&
+    connected.power !== null &&
+    connected.power.shortMW > 0
+  ) {
+    const beside = besideGenerators(ctx, unlocks, connected.power);
+    if (typeof beside === 'string') powerNote = `the grid falls short and ${beside}`;
+    else {
+      const again = planPlacements(ctx, [...asked, ...beside.placements], floor, {
+        ...connections,
+        power: { ...power, addGenerators: false },
+      });
+      return { ...again, addedGenerators: beside.added };
+    }
+  }
 
   // Nothing may overlap what is already built, nor each other.
   const existing = existingBoxes(save, world);
@@ -587,6 +622,8 @@ export function planPlacements(
     poles: connected.poles,
     wires: connected.wires,
     power: connected.power,
+    addedGenerators: null,
+    powerNote,
     nodeResources: new Map(
       buildings.flatMap((b) => {
         const resource = b.node === undefined ? undefined : world.node(b.node.id)?.resource;
@@ -885,4 +922,117 @@ function planFloor(
     );
   }
   return { floors, pieces, placed, refusals, heightFrom };
+}
+
+/** Generators added to cover a grid's shortfall, and what they burn. */
+export interface AddedGenerators {
+  className: string;
+  count: number;
+  /** Fuel for all of them together, per minute, for each fuel they take. */
+  fuelPerMinute: { item: string; perMinute: number }[];
+}
+
+/** Generator types the builder can feed by belt alone: fuel generators with no fluid alongside. */
+function feedableByBelt(catalog: Catalog, className: string): boolean {
+  const type = catalog.buildings.get(className);
+  return (
+    type !== undefined &&
+    type.category === 'BuildableGeneratorFuel' &&
+    type.powerProduction > 0 &&
+    type.fuels.length > 0 &&
+    type.fuels.every((f) => f.supplemental === undefined && ctxForm(catalog, f.fuel) === 'solid')
+  );
+}
+
+function ctxForm(catalog: Catalog, item: string): string | undefined {
+  return catalog.items.get(item)?.form;
+}
+
+/** What a number of generators of a type burn together, per minute, for each fuel. */
+export function fuelPerMinute(
+  catalog: Catalog,
+  className: string,
+  count: number,
+): { item: string; perMinute: number }[] {
+  const type = catalog.buildings.get(className);
+  if (type === undefined) return [];
+  return type.fuels
+    .map((f) => ({ item: f.fuel, energy: catalog.items.get(f.fuel)?.energyValue ?? 0 }))
+    .filter((f) => f.energy > 0)
+    .map((f) => ({ item: f.item, perMinute: (count * type.powerProduction * 60) / f.energy }));
+}
+
+/** The best generator the save has unlocked that the builder can feed by belt, or undefined. */
+export function bestGenerator(catalog: Catalog, world: World, unlocks: Unlocks): string | undefined {
+  return [...catalog.buildings.values()]
+    .filter(
+      (b) =>
+        feedableByBelt(catalog, b.className) &&
+        unlocks.building(b.className) &&
+        world.buildable(b.className) !== undefined,
+    )
+    .sort((a, b) => b.powerProduction - a.powerProduction)[0]?.className;
+}
+
+/**
+ * Enough generators to cover a shortfall, in a line beside the grid's first generator (of its
+ * type when the builder can feed it, otherwise the best it can), in the first direction clear of
+ * what is built.
+ */
+function besideGenerators(
+  ctx: PlanContext,
+  unlocks: Unlocks,
+  report: PowerReport,
+): { placements: PlacementRequest[]; added: AddedGenerators } | string {
+  const { save, catalog, world } = ctx;
+  const anchorName = report.generators[0] ?? report.uncounted[0];
+  if (anchorName === undefined) return 'the grid has no generators to add more beside';
+  const anchor = save.byInstance(`${levelPrefix}${anchorName}`);
+  if (anchor === undefined) return `generator ${anchorName} is missing from the save`;
+  const anchorClass = classOf(anchor.typePath);
+  const className =
+    feedableByBelt(catalog, anchorClass) &&
+    unlocks.building(anchorClass) &&
+    world.buildable(anchorClass) !== undefined
+      ? anchorClass
+      : bestGenerator(catalog, world, unlocks);
+  const type = className === undefined ? undefined : catalog.buildings.get(className);
+  const buildable = className === undefined ? undefined : world.buildable(className);
+  const box = buildable === undefined ? undefined : footprint(buildable);
+  if (className === undefined || type === undefined || buildable === undefined || box === undefined) {
+    return 'no generator the builder can feed by belt is unlocked';
+  }
+  const count = Math.ceil(report.shortMW / type.powerProduction - 1e-9);
+  const existing = existingBoxes(save, world).filter((e) => !e.piece);
+  const origin = (anchor as SaveObject & Transformed).transform?.translation;
+  if (origin === undefined) return `generator ${anchorName} has no place in the save`;
+  const width = (box.max.x - box.min.x) / 100 + 1;
+  const depth = (box.max.y - box.min.y) / 100 + 1;
+  // Next to it first, then a spacing or two further out, in each direction in turn.
+  for (const start of [1, 2, 3]) {
+    for (const [dx, dy] of [
+      [width, 0],
+      [-width, 0],
+      [0, depth],
+      [0, -depth],
+    ] as const) {
+      const offsets = Array.from({ length: count }, (_, i) => ({ x: dx * (start + i), y: dy * (start + i) }));
+      const clear = offsets.every((o) => {
+        const at = { x: origin.x + o.x * 100, y: origin.y + o.y * 100, z: origin.z };
+        return solidBoxes(buildable).every((box) =>
+          existing.every((e) => !overlaps(placeBox(at, 0, box), e.box)),
+        );
+      });
+      if (!clear) continue;
+      return {
+        placements: offsets.map((o, i) => ({
+          ref: `added ${type.displayName} ${String(i + 1)}`,
+          type: className,
+          at: { near: anchorName, offset: { x: o.x, y: o.y } },
+        })),
+        added: { className, count, fuelPerMinute: fuelPerMinute(catalog, className, count) },
+      };
+    }
+  }
+  return `there is no clear spot beside ${anchorName} for ${String(count)} more generators`;
 }
