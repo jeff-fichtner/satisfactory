@@ -15,6 +15,14 @@
     {
       "from": "space elevator next day air 1.2_autosave_0.sav",
       "to": "v12-start.sav"
+    },
+    {
+      "from": "space elevator next day air_120826-225210.sav",
+      "to": "v12-tier1.sav"
+    },
+    {
+      "from": "bot_test_251126-210940.sav",
+      "to": "new-run.sav"
     }
   ],
   "blueprints": [
@@ -54,6 +62,30 @@
       "BP_DropPod14_389",
       "BP_DropPod1_0",
       "BP_DropPod2"
+    ]
+  },
+  "gameObjects": {
+    "from": "grass_1.11_autosave_0.sav",
+    "to": "game-objects.json",
+    "classes": [
+      "Build_ConveyorBeltMk1_C",
+      "Build_ConveyorLiftMk1_C",
+      "Build_ConveyorAttachmentSplitter_C",
+      "Build_ConveyorAttachmentMerger_C",
+      "Build_PowerPoleMk1_C",
+      "Build_PowerLine_C",
+      "Build_MinerMk1_C",
+      "Build_SmelterMk1_C",
+      "Build_ConstructorMk1_C",
+      "Build_GeneratorBiomass_Automated_C",
+      "Build_StorageContainerMk1_C"
+    ],
+    "lightweight": [
+      "Build_Foundation_8x4_01_C",
+      "Build_Foundation_8x2_01_C",
+      "Build_Foundation_8x1_01_C",
+      "Build_Wall_8x4_01_C",
+      "Build_Roof_Orange_03_C"
     ]
   }
 }

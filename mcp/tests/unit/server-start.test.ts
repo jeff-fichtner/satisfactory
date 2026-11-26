@@ -1,9 +1,10 @@
 import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { fixtureEnv } from './helpers/env.js';
+import { fixtureEnv, fixturesDir } from './helpers/env.js';
 
 const root = join(import.meta.dirname, '..', '..');
 const tsx = join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs');
@@ -49,7 +50,8 @@ describe('server start', () => {
       const result = await client.callTool({ name: 'list_saves', arguments: {} });
       expect(result.isError).not.toBe(true);
       const data = result.structuredContent as { saves: unknown[] };
-      expect(data.saves).toHaveLength(4);
+      const fixtureSaves = readdirSync(fixturesDir).filter((f) => f.endsWith('.sav'));
+      expect(data.saves).toHaveLength(fixtureSaves.length);
     } finally {
       await client.close();
     }

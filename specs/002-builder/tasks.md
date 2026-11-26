@@ -35,8 +35,9 @@ the extractor in `tools/world-data/`.
 
 - [ ] T001 Record the user's in-game result of spike 2 (the `bot_test AI test 2` copy: a powered miner → smelter → container line on 16 foundations) in `specs/002-builder/research.md` R5, R6 and R7
 - [ ] T002 **Gate**: if spike 2 shows belts that do not carry, machines without power or foundations that do not appear, stop and bring the user the finding and the options before any task in Phase 2
-- [ ] T003 [P] Add the new run's newest save (build 520140) to `mcp/tests/fixtures/manifest.json` as `new-run.sav` and generate it with `mcp/scripts/make-fixtures.ts` (account identifiers scrubbed and checked); describe it in `mcp/tests/fixtures/README.md`
-- [ ] T004 [P] Write `mcp/scripts/make-game-objects.ts`, which copies one real belt, lift, splitter, merger, power pole, wire, miner, smelter, constructor, biomass burner and storage container (each with its components) and one foundation instance from a configured save into `mcp/tests/fixtures/game-objects.json`, refusing any object that carries a player name or account id; generate the fixture from the user's `grass_1.11` save and record its source in `mcp/tests/fixtures/manifest.json`
+- [X] T003 [P] Add the new run's newest save (build 520140) to `mcp/tests/fixtures/manifest.json` as `new-run.sav` and generate it with `mcp/scripts/make-fixtures.ts` (account identifiers scrubbed and checked); describe it in `mcp/tests/fixtures/README.md`
+  - Done 2026-11-26 from the manual save `bot_test_251126-210940` (autosaves are overwritten, so a fixture from one cannot be re-created). The new run has nothing unlocked, so `v12-tier1.sav` (a 1.2 run at Tier 1, save version 60) was added for placing unlocked buildings.
+- [X] T004 [P] Write `mcp/scripts/make-game-objects.ts`, which copies one real belt, lift, splitter, merger, power pole, wire, miner, smelter, constructor, biomass burner and storage container (each with its components) and one foundation instance from a configured save into `mcp/tests/fixtures/game-objects.json`, refusing any object that carries a player name or account id; generate the fixture from the user's `grass_1.11` save and record its source in `mcp/tests/fixtures/manifest.json`
 
 ---
 

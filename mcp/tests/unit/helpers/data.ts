@@ -6,7 +6,7 @@ import { fixturesDir } from './env.js';
 let catalog: Catalog | undefined;
 const saves = new Map<string, RawSave>();
 
-export type FixtureSave = 'early' | 'early-later' | 'mid' | 'v12-start';
+export type FixtureSave = 'early' | 'early-later' | 'mid' | 'v12-start' | 'v12-tier1' | 'new-run';
 
 /** The sample game data, loaded once per test file. */
 export function sampleCatalog(): Catalog {
