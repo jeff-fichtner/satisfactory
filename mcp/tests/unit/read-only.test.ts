@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { connect } from './helpers/client.js';
-import { fixtureEnv, fixturesDir } from './helpers/env.js';
+import { buildEnv, fixtureEnv, fixturesDir } from './helpers/env.js';
+import { writeWorld } from './helpers/world.js';
 
 const srcDir = join(import.meta.dirname, '..', '..', 'src');
 
@@ -21,7 +22,18 @@ function snapshot(dir: string): string[] {
     .sort();
 }
 
-/** One call per tool, exercising it over the fixtures. Every tool the server offers is listed here. */
+// v12-tier1.sav is the save "space elevator next day air_120826-225210", game build 502094.
+const tier1 = 'space elevator next day air_120826-225210';
+const smelterNearPlayer = {
+  type: 'Smelter',
+  at: { near: 'player', offset: { x: -20, y: 0 } },
+  recipe: 'Iron Ingot',
+};
+
+/**
+ * One call per tool that only reads, exercising it over the fixtures; with `build`, every tool
+ * the server offers.
+ */
 const calls: [string, Record<string, unknown>][] = [
   ['list_saves', {}],
   ['choose_save', { save: 'grass_1.11' }],
@@ -30,12 +42,15 @@ const calls: [string, Record<string, unknown>][] = [
   ['production_rates', {}],
   ['stock', { save: 'early-later' }],
   ['compare_saves', { from: 'early', to: 'early-later' }],
+  ['buildable_types', { save: tier1 }],
+  ['plan_placements', { save: tier1, placements: [smelterNearPlayer] }],
 ];
 
 describe('the server changes game data only by writing a builder copy', () => {
   let fixture: ReturnType<typeof fixtureEnv>;
   beforeAll(() => {
     fixture = fixtureEnv();
+    writeWorld(fixture.env.SATISFACTORY_WORLD_DATA ?? '', 502094);
   });
   afterAll(() => {
     fixture.cleanup();
@@ -48,12 +63,12 @@ describe('the server changes game data only by writing a builder copy', () => {
     expect(writers.map((f) => relative(srcDir, f).replaceAll('\\', '/'))).toEqual(['build/copy.ts']);
   });
 
-  it('a pass over every tool leaves the save and blueprint folders unchanged', async () => {
+  it('a pass over every tool but build leaves the save and blueprint folders unchanged', async () => {
     const before = snapshot(fixturesDir);
     const server = await connect(fixture.env);
     try {
       const offered = await server.listTools();
-      expect(offered.sort()).toEqual([...new Set(calls.map(([name]) => name))].sort());
+      expect(offered.sort()).toEqual([...new Set([...calls.map(([name]) => name), 'build'])].sort());
       for (const [name, args] of calls) {
         const answer = await server.call(name, args);
         expect(answer.isError, `${name}: ${answer.text}`).toBe(false);
@@ -62,5 +77,25 @@ describe('the server changes game data only by writing a builder copy', () => {
       await server.close();
     }
     expect(snapshot(fixturesDir)).toEqual(before);
+  });
+
+  it('build adds exactly one file, its copy, and changes nothing else', async () => {
+    const env = buildEnv({ 'v12-tier1.sav': `${tier1}.sav` });
+    writeWorld(env.worldDir, 502094);
+    const server = await connect(env.env);
+    try {
+      const before = snapshot(env.saveDir);
+      const planned = await server.call('plan_placements', { save: tier1, placements: [smelterNearPlayer] });
+      expect(planned.isError, planned.text).toBe(false);
+      const built = await server.call('build', { layout: (planned.data as { layout: string }).layout });
+      expect(built.isError, built.text).toBe(false);
+      const after = snapshot(env.saveDir);
+      const copy = 'space elevator next day air_ai_1.sav|';
+      expect(after).toHaveLength(before.length + 1);
+      expect(after.filter((f) => !f.startsWith(copy))).toEqual(before);
+    } finally {
+      await server.close();
+      env.cleanup();
+    }
   });
 });

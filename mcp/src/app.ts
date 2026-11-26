@@ -3,6 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { loadConfig } from './config.js';
 import { loadCatalog } from './gamedata/catalog.js';
 import { SaveStore } from './save/saves.js';
+import { LayoutStore, registerBuildTools } from './tools/build.js';
 import type { ToolContext } from './tools/context.js';
 import { registerFactoryTools } from './tools/factory.js';
 import { registerSaveTools } from './tools/saves.js';
@@ -17,10 +18,12 @@ export function createServer(env: Record<string, string | undefined> = process.e
     catalog,
     saves: new SaveStore(config.saveDirs),
     world: new WorldStore(config.worldData),
+    layouts: new LayoutStore(),
   };
 
   const server = new McpServer({ name: 'satisfactory', version: '0.1.0' });
   registerSaveTools(server, ctx);
   registerFactoryTools(server, ctx);
+  registerBuildTools(server, ctx);
   return server;
 }

@@ -1,0 +1,130 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { connect } from '../helpers/client.js';
+import { buildEnv } from '../helpers/env.js';
+import { writeWorld } from '../helpers/world.js';
+
+// v12-tier1.sav is "space elevator next day air_120826-225210" (build 502094, Tier 1). Its
+// player holds 164 iron rods, 298 wire, 21 iron plates and 1 reinforced plate; a constructor
+// costs 2 reinforced plates, a smelter 5 rods and 8 wire, a storage container 10 iron plates and
+// 10 iron rods (the game data).
+const tier1 = 'space elevator next day air_120826-225210';
+const near = (x: number, y = 0): { near: string; offset: { x: number; y: number } } => ({
+  near: 'player',
+  offset: { x, y },
+});
+
+let env: ReturnType<typeof buildEnv>;
+let server: Awaited<ReturnType<typeof connect>>;
+
+beforeAll(async () => {
+  env = buildEnv({ 'v12-tier1.sav': `${tier1}.sav` });
+  writeWorld(env.worldDir, 502094);
+  server = await connect(env.env);
+});
+
+afterAll(async () => {
+  await server.close();
+  env.cleanup();
+});
+
+interface PlannedAnswer {
+  layout: string;
+  buildable: boolean;
+  buildings: { ref: string; name: string; position: { x: number; y: number; z: number }; recipe?: string }[];
+  shortfalls: { item: string; short: number }[];
+  refusals: string[];
+}
+
+describe('build tools', () => {
+  it('list the types the builder can place, marked unlocked or locked, with footprint and cost', async () => {
+    const answer = await server.call('buildable_types', { save: tier1 });
+    expect(answer.isError, answer.text).toBe(false);
+    const types = (
+      answer.data as {
+        types: { className: string; unlocked: boolean; footprint: unknown; buildCost: unknown }[];
+      }
+    ).types;
+    expect(types.find((t) => t.className === 'Build_SmelterMk1_C')).toEqual({
+      className: 'Build_SmelterMk1_C',
+      type: 'Smelter',
+      unlocked: true,
+      footprint: { width: 5, depth: 10, height: 8.5 },
+      buildCost: [
+        { item: 'Desc_IronRod_C', amount: 5 },
+        { item: 'Desc_Wire_C', amount: 8 },
+      ],
+    });
+    expect(types.find((t) => t.className === 'Build_AssemblerMk1_C')?.unlocked).toBe(false);
+    expect(types.some((t) => t.className === 'Build_ConveyorBeltMk1_C')).toBe(false);
+  });
+
+  it('plan a layout with pictures, and refuse to build one the player cannot pay for', async () => {
+    const planned = await server.call('plan_placements', {
+      save: tier1,
+      placements: [
+        { type: 'Smelter', at: near(-20), recipe: 'Iron Ingot' },
+        { type: 'Smelter', at: near(-26), recipe: 'Iron Ingot' },
+        { type: 'Constructor', at: near(-34), recipe: 'Iron Plate' },
+      ],
+    });
+    expect(planned.isError, planned.text).toBe(false);
+    const data = planned.data as unknown as PlannedAnswer;
+    expect(data.buildable).toBe(false);
+    expect(data.shortfalls).toEqual([
+      expect.objectContaining({ item: 'Desc_IronPlateReinforced_C', short: 1 }),
+    ]);
+    expect(planned.text).toContain('cannot be built: short 1 Reinforced Iron Plate');
+
+    const built = await server.call('build', { layout: data.layout });
+    expect(built.isError).toBe(true);
+    expect(built.text).toContain('short 1 Reinforced Iron Plate');
+  });
+
+  it('build a layout into a copy that the advisor then reads with the buildings, recipes and cost taken', async () => {
+    const planned = await server.call('plan_placements', {
+      save: tier1,
+      placements: [
+        { ref: 'west smelter', type: 'Smelter', at: near(-20), recipe: 'Iron Ingot' },
+        { ref: 'east smelter', type: 'Smelter', at: near(-26), recipe: 'Iron Ingot', yaw: 180 },
+        { ref: 'box', type: 'Storage Container', at: near(-32) },
+      ],
+    });
+    const data = planned.data as unknown as PlannedAnswer;
+    expect(data.buildable, planned.text).toBe(true);
+
+    const built = await server.call('build', { layout: data.layout });
+    expect(built.isError, built.text).toBe(false);
+    expect(built.text).toContain(
+      'Built "space elevator next day air AI 1" (space elevator next day air_ai_1.sav)',
+    );
+    expect(built.text).toContain(`on "${tier1}"`);
+    const copy = built.data as { copy: { saveName: string }; objects: unknown[]; newerSave: unknown };
+    expect(copy.objects).toHaveLength(3);
+    expect(copy.newerSave).toBeNull();
+
+    const smelters = await server.call('whats_built', { save: copy.copy.saveName, type: 'Smelter' });
+    const found = (
+      smelters.data as { buildings: { id: string; recipe?: string; position: { x: number } }[] }
+    ).buildings.filter((b) => b.id.endsWith('Build_SmelterMk1_C_1') || b.id.endsWith('Build_SmelterMk1_C_2'));
+    expect(found.map((b) => b.recipe)).toEqual(['Recipe_IngotIron_C', 'Recipe_IngotIron_C']);
+    expect(found[0]?.position.x).toBeCloseTo((data.buildings[0]?.position.x ?? 0) * 100, 0);
+
+    const before = await server.call('stock', { save: tier1, item: 'Iron Rod' });
+    const after = await server.call('stock', { save: copy.copy.saveName, item: 'Iron Rod' });
+    const rods = (answer: typeof before): number =>
+      (answer.data as { stock: { inventory: number }[] }).stock[0]?.inventory ?? 0;
+    expect(rods(after)).toBe(rods(before) - 20);
+  });
+
+  it('list a copy after the save it was built on', async () => {
+    const answer = await server.call('list_saves', { session: 'space elevator next day air' });
+    const names = (answer.data as { saves: { saveName: string }[] }).saves.map((s) => s.saveName);
+    expect(names.indexOf(tier1)).toBeLessThan(names.indexOf('space elevator next day air AI 1'));
+  });
+
+  it('name an unknown layout', async () => {
+    const answer = await server.call('build', { layout: 'layout-99' });
+    expect(answer.isError).toBe(true);
+    expect(answer.text).toBe('No layout "layout-99" in this session; plan it again.');
+  });
+});

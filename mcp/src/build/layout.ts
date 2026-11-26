@@ -31,24 +31,24 @@ const persistentLevel = 'Persistent_Level';
 export interface Offset {
   x: number;
   y: number;
-  z?: number;
+  z?: number | undefined;
 }
 
 /** A point in world space, or an offset from the player, a resource node or a building. */
-export type Point = Offset | { near: string; offset?: Offset };
+export type Point = Offset | { near: string; offset?: Offset | undefined };
 
 export interface PlacementRequest {
   /** A name for the building within the request; defaults to its type and number. */
-  ref?: string;
+  ref?: string | undefined;
   /** A building class name or display name. */
   type: string;
   at: Point;
   /** Degrees; quarter turns only. */
-  yaw?: number;
+  yaw?: number | undefined;
   /** A recipe class name or display name. */
-  recipe?: string;
+  recipe?: string | undefined;
   /** 1 to 100. */
-  clockPercent?: number;
+  clockPercent?: number | undefined;
 }
 
 export interface PlannedBuilding {

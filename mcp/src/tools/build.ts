@@ -1,0 +1,292 @@
+import { dirname } from 'node:path';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { writeCopy } from '../build/copy.js';
+import { boxAt, footprint, overlaps, solidBoxes, type Box } from '../build/geometry.js';
+import { isSupported, planPlacements, type Layout } from '../build/layout.js';
+import { previewSvg, renderPng } from '../build/preview.js';
+import { unlocksOf } from '../build/unlocks.js';
+import { isCopyFileName } from '../save/copies.js';
+import { classOf, type RawSave } from '../save/parse.js';
+import type { SaveRef } from '../save/saves.js';
+import type { World } from '../world/world.js';
+import type { ToolContext } from './context.js';
+import { fail, ok, okWithImages } from './respond.js';
+import { loadSave, resolveSave, saveArg } from './save-arg.js';
+
+/** A planned layout with the save it was planned on, as read then. */
+interface Planned {
+  id: string;
+  layout: Layout;
+  ref: SaveRef;
+  bytes: ArrayBuffer;
+}
+
+/** Layouts planned in this session, by id, until the server stops. Planning again gives a new id. */
+export class LayoutStore {
+  private readonly layouts = new Map<string, Planned>();
+  private count = 0;
+
+  add(layout: Layout, ref: SaveRef, bytes: ArrayBuffer): string {
+    this.count++;
+    const id = `layout-${String(this.count)}`;
+    this.layouts.set(id, { id, layout, ref, bytes });
+    return id;
+  }
+
+  get(id: string): Planned | undefined {
+    return this.layouts.get(id);
+  }
+}
+
+const round = (n: number, places = 2): number => Math.round(n * 10 ** places) / 10 ** places;
+const metres = (p: { x: number; y: number; z: number }): { x: number; y: number; z: number } => ({
+  x: round(p.x / 100),
+  y: round(p.y / 100),
+  z: round(p.z / 100),
+});
+
+const offset = z.object({
+  x: z.number().describe('Metres east (negative: west).'),
+  y: z.number().describe('Metres south (negative: north).'),
+  z: z.number().optional().describe('Metres up.'),
+});
+
+const point = z
+  .union([offset, z.object({ near: z.string(), offset: offset.optional() })])
+  .describe(
+    'World position in metres ({x, y, z}), or an offset from a known point: {near: "player" | a resource node id | a building id, offset}. Heights near the player start from the ground under them.',
+  );
+
+const placement = z.object({
+  ref: z.string().optional().describe('A name for this building within the request.'),
+  type: z.string().describe('A building class name or display name, e.g. "Smelter".'),
+  at: point,
+  yaw: z.number().optional().describe('Degrees: 0, 90, 180 or 270. 0 faces the game default.'),
+  recipe: z.string().optional().describe('A recipe class name or display name.'),
+  clockPercent: z.number().optional().describe('1 to 100; default 100.'),
+});
+
+/** Boxes of buildings already in the save within reach of the layout, for the preview. */
+function nearbyBoxes(save: RawSave, world: World, layout: Layout): Box[] {
+  const all = layout.buildings.flatMap((b) => b.boxes);
+  if (all.length === 0) return [];
+  const reach = 2000;
+  const area: Box = {
+    min: {
+      x: Math.min(...all.map((b) => b.min.x)) - reach,
+      y: Math.min(...all.map((b) => b.min.y)) - reach,
+      z: Math.min(...all.map((b) => b.min.z)) - reach,
+    },
+    max: {
+      x: Math.max(...all.map((b) => b.max.x)) + reach,
+      y: Math.max(...all.map((b) => b.max.y)) + reach,
+      z: Math.max(...all.map((b) => b.max.z)) + reach,
+    },
+  };
+  const boxes: Box[] = [];
+  for (const object of save.objects) {
+    const transform = (
+      object as {
+        transform?: { translation: Box['min']; rotation: { x: number; y: number; z: number; w: number } };
+      }
+    ).transform;
+    const buildable = transform === undefined ? undefined : world.buildable(classOf(object.typePath));
+    if (transform === undefined || buildable === undefined) continue;
+    for (const box of solidBoxes(buildable)) {
+      const placed = boxAt(transform.translation, transform.rotation, box);
+      if (overlaps(placed, area, 0)) boxes.push(placed);
+    }
+  }
+  return boxes;
+}
+
+function describeLayout(id: string, layout: Layout): Record<string, unknown> {
+  return {
+    layout: id,
+    buildable: layout.refusals.length === 0 && layout.shortfalls.length === 0,
+    buildings: layout.buildings.map((b) => ({
+      ref: b.ref,
+      type: b.displayName,
+      className: b.className,
+      name: b.name.slice(b.name.lastIndexOf('.') + 1),
+      position: metres(b.position),
+      yaw: b.yaw,
+      recipe: b.recipe?.displayName,
+      clockPercent: round(b.clockSpeed * 100),
+      heightFrom: b.heightFrom,
+    })),
+    counts: layout.counts,
+    powerMW: round(layout.powerMW),
+    cost: layout.cost,
+    taken: layout.taken,
+    shortfalls: layout.shortfalls.map((s) => ({ ...s, inStorage: s.inStorage.slice(0, 5) })),
+    refusals: layout.refusals,
+  };
+}
+
+export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
+  server.registerTool(
+    'buildable_types',
+    {
+      title: 'Buildable types',
+      description:
+        'Every building type the builder can place, each marked unlocked or locked in the save, with its footprint in metres and its build cost.',
+      inputSchema: { save: saveArg },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ save }) => {
+      try {
+        const loaded = await loadSave(ctx, save);
+        const world = ctx.world.forBuild(loaded.ref.buildVersion);
+        const unlocks = unlocksOf(loaded.save, ctx.catalog);
+        const types = [...ctx.catalog.buildings.values()]
+          .filter((b) => isSupported(b, world))
+          .map((b) => {
+            const buildable = world.buildable(b.className);
+            const box = buildable === undefined ? undefined : footprint(buildable);
+            return {
+              className: b.className,
+              type: b.displayName,
+              unlocked: unlocks.building(b.className),
+              footprint:
+                box === undefined
+                  ? null
+                  : {
+                      width: round((box.max.x - box.min.x) / 100),
+                      depth: round((box.max.y - box.min.y) / 100),
+                      height: round((box.max.z - box.min.z) / 100),
+                    },
+              buildCost: b.buildCost,
+            };
+          })
+          .sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || a.type.localeCompare(b.type));
+        const unlocked = types.filter((t) => t.unlocked).length;
+        return ok(
+          `${String(types.length)} types the builder can place; ${String(unlocked)} unlocked in this save.`,
+          { types },
+          loaded.ref,
+        );
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'plan_placements',
+    {
+      title: 'Plan placements',
+      description:
+        "Plans buildings at chosen spots without writing anything: each building's place, recipe and clock speed, checked against what the save has unlocked, what is already built and what the player holds. Returns a layout id, every building, power drawn, build cost, shortfalls and refusals, and a top view and a side view. Build it with `build`; to change it, plan again.",
+      inputSchema: { save: saveArg, placements: z.array(placement).min(1).max(200) },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ save, placements }) => {
+      try {
+        const { ref, bytes, save: raw } = await ctx.saves.snapshot(resolveSave(ctx, save));
+        const world = ctx.world.forBuild(ref.buildVersion);
+        const layout = planPlacements({ save: raw, catalog: ctx.catalog, world }, placements);
+        const id = ctx.layouts.add(layout, ref, bytes);
+        const views = previewSvg({
+          buildings: layout.buildings.map((b) => ({
+            ref: b.ref,
+            boxes: b.boxes,
+            position: b.position,
+            yaw: b.yaw,
+            ports: b.buildable.components
+              .filter((c) => c.kind === 'port' && c.position !== null)
+              .map((c) => ({ position: c.position ?? { x: 0, y: 0, z: 0 }, direction: c.direction })),
+          })),
+          existing: nearbyBoxes(raw, world, layout),
+        });
+        const blocked = [
+          ...layout.refusals,
+          ...layout.shortfalls.map((s) => `short ${String(s.short)} ${ctx.catalog.displayName(s.item)}`),
+        ];
+        const summary =
+          blocked.length === 0
+            ? `Layout ${id}: ${String(layout.buildings.length)} buildings, ${String(round(layout.powerMW))} MW, ready to build.`
+            : `Layout ${id} cannot be built: ${blocked.join('; ')}.`;
+        return okWithImages(summary, describeLayout(id, layout), ref, [
+          renderPng(views.top),
+          renderPng(views.side),
+        ]);
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'build',
+    {
+      title: 'Build',
+      description:
+        "Writes a planned layout into a new copy of the save it was planned on, beside the user's saves in the same session, read back and checked before it appears in the load menu. The user's own saves are never changed. Returns the copy's name, the save it was built on, every object added and the cost taken.",
+      inputSchema: { layout: z.string().describe('A layout id from plan_placements.') },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    ({ layout: id }) => {
+      try {
+        const planned = ctx.layouts.get(id);
+        if (planned === undefined) throw new Error(`No layout "${id}" in this session; plan it again.`);
+        const { layout, ref, bytes } = planned;
+        const blocked = [
+          ...layout.refusals,
+          ...layout.shortfalls.map((s) => `short ${String(s.short)} ${ctx.catalog.displayName(s.item)}`),
+        ];
+        if (blocked.length > 0) throw new Error(`Layout ${id} cannot be built: ${blocked.join('; ')}.`);
+
+        const folder = dirname(ref.path);
+        const { saves } = ctx.saves.list();
+        const copy = writeCopy({
+          baseBytes: bytes,
+          folder,
+          session: ref.session,
+          baseSaveName: ref.saveName,
+          baseSaveTime: ref.saveTime,
+          saveNamesInFolder: saves.filter((s) => dirname(s.path) === folder).map((s) => s.saveName),
+          apply: (copySave) => layout.apply(copySave),
+        });
+        const newer = ctx.saves
+          .list(ref.session)
+          .saves.find((s) => !isCopyFileName(s.fileName) && s.saveTime.getTime() > ref.saveTime.getTime());
+        const objects = copy.objects.map((o) => ({
+          type: ctx.catalog.displayName(o.className),
+          name: o.name.slice(o.name.lastIndexOf('.') + 1),
+          position: metres(o.position),
+        }));
+        const lookAt = layout.buildings
+          .map((b) => `${b.ref} at (${String(metres(b.position).x)}, ${String(metres(b.position).y)}) m`)
+          .join(', ');
+        const summary = [
+          `Built "${copy.saveName}" (${copy.fileName}) on "${ref.saveName}" from ${ref.saveTime.toISOString()}: ${String(objects.length)} buildings.`,
+          `Load "${copy.saveName}" from the ${ref.session} load menu and look for ${lookAt}.`,
+          newer === undefined
+            ? ''
+            : `A newer save exists ("${newer.saveName}", ${newer.saveTime.toISOString()}); loading the copy loses what was done since "${ref.saveName}".`,
+        ]
+          .filter((line) => line !== '')
+          .join('\n');
+        return ok(
+          summary,
+          {
+            copy: { fileName: copy.fileName, saveName: copy.saveName, folder: copy.folder },
+            base: { saveName: ref.saveName, saveTime: ref.saveTime.toISOString() },
+            newerSave:
+              newer === undefined
+                ? null
+                : { saveName: newer.saveName, saveTime: newer.saveTime.toISOString() },
+            objects,
+            costTaken: layout.taken,
+            checks: { readBack: 'every added object read back as written' },
+          },
+          ref,
+        );
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+}

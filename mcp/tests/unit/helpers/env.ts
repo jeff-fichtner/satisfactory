@@ -28,3 +28,34 @@ export function fixtureEnv(): { env: Record<string, string>; cleanup: () => void
     },
   };
 }
+
+/**
+ * Server settings like fixtureEnv's, but with a save folder of its own holding copies of the
+ * named fixture saves (under the file names given), so the builder can write copies into it.
+ */
+export function buildEnv(saves: Record<string, string>): {
+  env: Record<string, string>;
+  saveDir: string;
+  worldDir: string;
+  cleanup: () => void;
+} {
+  const fixture = fixtureEnv();
+  const root = mkdtempSync(join(tmpdir(), 'sf-build-'));
+  const saveDir = join(root, 'saves');
+  mkdirSync(saveDir);
+  for (const [fixtureName, fileName] of Object.entries(saves)) {
+    copyFileSync(join(fixturesDir, fixtureName), join(saveDir, fileName));
+  }
+  const env: Record<string, string> = { ...fixture.env, SATISFACTORY_SAVE_DIRS: saveDir };
+  const worldDir = env.SATISFACTORY_WORLD_DATA;
+  if (worldDir === undefined) throw new Error('fixtureEnv has no world folder');
+  return {
+    env,
+    saveDir,
+    worldDir,
+    cleanup: () => {
+      fixture.cleanup();
+      rmSync(root, { recursive: true, force: true });
+    },
+  };
+}

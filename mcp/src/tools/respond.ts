@@ -34,6 +34,27 @@ export function ok(summary: string, data: Record<string, unknown>, ref?: SaveRef
   };
 }
 
+/** A successful answer with pictures (PNG) after the summary and data. */
+export function okWithImages(
+  summary: string,
+  data: Record<string, unknown>,
+  ref: SaveRef,
+  images: Buffer[],
+): CallToolResult {
+  const answer = ok(summary, data, ref);
+  return {
+    ...answer,
+    content: [
+      ...answer.content,
+      ...images.map((png) => ({
+        type: 'image' as const,
+        data: png.toString('base64'),
+        mimeType: 'image/png',
+      })),
+    ],
+  };
+}
+
 /** A failed call, with a message that names the cause. */
 export function fail(error: unknown): CallToolResult {
   const message = error instanceof Error ? error.message : String(error);
