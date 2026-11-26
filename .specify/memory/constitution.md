@@ -68,8 +68,9 @@ Rationale: made-up data passes tests that real saves fail.
 - Saves and blueprints are read and written with `@etothepii/satisfactory-file-parser`.
 - Recipe, item and building data comes from the game install's `CommunityResources/Docs`
   export, not from third-party wikis or calculators.
-- The in-game builder is a Satisfactory Mod Loader (Unreal Engine, C++) project that lives
-  outside this repo; this repo holds its specs and the MCP side that talks to it.
+- Building in the game is done by writing new save files with the build added, under
+  Principle IV. A mod (Satisfactory Mod Loader, Unreal Engine, C++), if one is built later,
+  lives outside this repo; this repo holds its specs and the MCP side that talks to it.
 - The primary machine is Windows. Code handles Windows paths and does not assume a POSIX
   layout.
 
@@ -93,4 +94,4 @@ conversation. Versioning follows semantic versioning: MAJOR for removing or rede
 principle, MINOR for adding a principle or section or materially expanding one, PATCH for
 wording.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-24
+**Version**: 1.1.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-25
