@@ -46,7 +46,7 @@ import {
 } from './geometry.js';
 import { makeBuilding, nameAllocator } from './objects.js';
 import { expandBank, expandRow, type BankRequest, type RowRequest } from './rows.js';
-import { walkwayOf, walkwayProblems, type Walkway } from './walkways.js';
+import { headroom, walkwayOf, walkwayProblems, type Walkway } from './walkways.js';
 import {
   assetRef,
   feetOffsetProperty,
@@ -230,6 +230,20 @@ export interface ConnectionsRequest {
   given?: GivenConnections | undefined;
   /** Stand buildings placed off a floor on slabs of their own once foundations are unlocked; default yes. */
   slabs?: boolean | undefined;
+  /** Walkways placed where the request says (down the middle between rows, or raised), beside the rows' own. */
+  walkways?: WalkwayRequest[] | undefined;
+}
+
+/** A walkway the request places itself, kept clear like a row's. */
+export interface WalkwayRequest {
+  ref?: string | undefined;
+  /** Its ends: it runs straight between them, east to west or north to south, whichever is longer. */
+  from: Point;
+  to: Point;
+  /** Metres wide; default 4. */
+  width?: number | undefined;
+  /** Metres above its ends its floor stands, on a deck of thin foundations; default 0, on the slab or floor. */
+  raised?: number | undefined;
 }
 
 /** Building categories (the game's native classes) the builder places as standalone buildings. */
@@ -276,6 +290,8 @@ function extractorLegs(buildable: Buildable): Record<string, Property[]> {
 /** The slab laid under buildings placed off a floor, and the buildings that ride on their machine's slab. */
 const slabClass = 'Build_Foundation_8x4_01_C';
 const slabThickness = 400;
+/** What a raised walkway stands on. */
+const deckClass = 'Build_Foundation_8x1_01_C';
 const attachmentCategories = new Set(['BuildableAttachmentSplitter', 'BuildableAttachmentMerger']);
 
 /** Foundations by thickness (cm), and the wall the builder puts round floors. */
@@ -617,10 +633,73 @@ export function planPlacements(
     return walkway === undefined ? [] : [walkway];
   });
 
+  // Walkways the request places itself: a lane on the ground (the slab reaches under it), or a
+  // raised one standing on a deck of thin foundations on the grid.
+  const groundLanes: Box[] = [];
+  for (const [i, asked] of (connections.walkways ?? []).entries()) {
+    const ref = `walkway ${asked.ref ?? String(i + 1)}`;
+    const from = resolvePoint(asked.from, save, world);
+    const to = resolvePoint(asked.to, save, world);
+    if (typeof from === 'string') {
+      refusals.push(`${ref}: ${from}.`);
+      continue;
+    }
+    if (typeof to === 'string') {
+      refusals.push(`${ref}: ${to}.`);
+      continue;
+    }
+    const width = metres(asked.width ?? 4);
+    const raised = metres(asked.raised ?? 0);
+    const alongX = Math.abs(to.position.x - from.position.x) >= Math.abs(to.position.y - from.position.y);
+    const length = alongX
+      ? Math.abs(to.position.x - from.position.x)
+      : Math.abs(to.position.y - from.position.y);
+    if (!(width > 0) || length < 100) {
+      refusals.push(`${ref}: a walkway is at least 1 m long and wider than nothing.`);
+      continue;
+    }
+    const floor = from.position.z + raised;
+    const mid = alongX ? (from.position.y + to.position.y) / 2 : (from.position.x + to.position.x) / 2;
+    const box: Box = alongX
+      ? {
+          min: { x: Math.min(from.position.x, to.position.x), y: mid - width / 2, z: floor },
+          max: { x: Math.max(from.position.x, to.position.x), y: mid + width / 2, z: floor + headroom },
+        }
+      : {
+          min: { x: mid - width / 2, y: Math.min(from.position.y, to.position.y), z: floor },
+          max: { x: mid + width / 2, y: Math.max(from.position.y, to.position.y), z: floor + headroom },
+        };
+    walkways.push({ ref, box });
+    if (raised <= 0) {
+      groundLanes.push(box);
+      continue;
+    }
+    if (!unlocks.building(deckClass)) {
+      refusals.push(
+        `${ref}: a raised walkway stands on ${catalog.displayName(deckClass)}, which is not unlocked in this save.`,
+      );
+      continue;
+    }
+    pieces.push(
+      ...slabsUnder(
+        [
+          {
+            position: { x: 0, y: 0, z: floor },
+            boxes: [{ min: box.min, max: { ...box.max, z: floor + 1 } }],
+            attachment: false,
+          },
+        ],
+        deckClass,
+        100,
+        () => false,
+      ),
+    );
+  }
+
   // Everything placed off a floor stands on a slab of its own once foundations are unlocked,
   // reaching under its row's walkway; before that it stands on the ground, and the answer says so.
   let groundNote: string | null = null;
-  if (offFloor.length > 0 && connections.slabs !== false) {
+  if ((offFloor.length > 0 || groundLanes.length > 0) && connections.slabs !== false) {
     if (unlocks.building(slabClass)) {
       const existingPieces = existingBoxes(save, world).filter((e) => e.piece);
       const standing: Standing[] = offFloor.map((b) => {
@@ -645,12 +724,19 @@ export function planPlacements(
           attachment: false,
         });
       }
+      for (const box of groundLanes) {
+        standing.push({
+          position: { x: (box.min.x + box.max.x) / 2, y: (box.min.y + box.max.y) / 2, z: box.min.z },
+          boxes: [{ min: box.min, max: { ...box.max, z: box.min.z + 1 } }],
+          attachment: false,
+        });
+      }
       pieces.push(
         ...slabsUnder(standing, slabClass, slabThickness, (box) =>
           existingPieces.some((e) => overlaps(box, e.box)),
         ),
       );
-    } else {
+    } else if (offFloor.length > 0) {
       groundNote = `${catalog.displayName(slabClass)} is not unlocked yet, so ${offFloor.map((b) => b.ref).join(', ')} ${offFloor.length === 1 ? 'stands' : 'stand'} on the ground.`;
     }
   }
@@ -673,7 +759,7 @@ export function planPlacements(
     return endpoint;
   });
   const connected: Connections = planConnections(
-    { save, catalog, world, allocate, unlocked: unlocks.building },
+    { save, catalog, world, allocate, unlocked: unlocks.building, lanes: walkways },
     endpoints,
     links,
     connections.power,

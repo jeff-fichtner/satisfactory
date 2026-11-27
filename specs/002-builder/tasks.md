@@ -216,7 +216,7 @@ turn; every object keeps its relative position.
 
 - [X] T057 Write failing tests in `mcp/tests/unit/build/walkways.test.ts`: rows, banks and goal lines leave every machine reachable along a walkway at least 4 m wide that no belt crosses at walking height and no pole stands in; a request may put walkways beside rows, down the middle or raised, and the check holds for each
 - [X] T058 Implement walkways in `rows.ts`, `goal.ts` and the layout check until T057 passes (front and back lanes; a belt across one is refused)
-- [ ] T063 Raised and middle walkways, and a belt that would cross a walkway lifted over it rather than refused; tests first
+- [x] T063 Raised and middle walkways, and a belt that would cross a walkway lifted over it rather than refused; tests first
 - [X] T059 Power along rows in `connect.ts`: wires overhead along each row from poles at row ends or on walls, in place of a pole beside every machine; tests first
 - [X] T060 Belts square to the grid in `belts.ts`: straight runs along grid axes, turning at right angles with the game's 2 m bends (an L or an S in one belt), sloping straight up to 35°; a curve only where no square route fits. Belts crossing a walkway move to T058
 - [X] T061 Machines stand on foundations: a placement other than an extractor that is not on a floor gets a slab under it on the world grid; tests first

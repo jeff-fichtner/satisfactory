@@ -82,6 +82,11 @@ const inLane = (lane: Box, p: Vec3): boolean =>
   p.z >= lane.min.z - 100 &&
   p.z < lane.max.z;
 
+/** Whether a belt runs through a lane at walking height. */
+export function crossesLane(shape: BeltShape, lane: Box): boolean {
+  return beltSamples(shape).some((p) => inLane(lane, p));
+}
+
 /** What blocks each walkway: buildings, poles and lifts in it, belts through it at walking height, and what is already built there. */
 export function walkwayProblems(
   walkways: Walkway[],
@@ -113,8 +118,7 @@ export function walkwayProblems(
       if (overLane && low < lane.max.z && high > lane.min.z) problems.push(`${l.ref} stands in the ${ref}.`);
     }
     for (const belt of planned.belts) {
-      if (beltSamples(belt.shape).some((p) => inLane(lane, p)))
-        problems.push(`${belt.ref} crosses the ${ref} at walking height.`);
+      if (crossesLane(belt.shape, lane)) problems.push(`${belt.ref} crosses the ${ref} at walking height.`);
     }
     const hit = planned.existing.find((e) => overlaps(e.box, lane));
     if (hit !== undefined) problems.push(`the ${ref} runs into ${hit.name}, already in the save.`);

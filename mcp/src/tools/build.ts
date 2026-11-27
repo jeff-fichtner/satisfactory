@@ -119,6 +119,21 @@ const link = z
   })
   .describe('A belt from one building output to another input.');
 
+const walkway = z
+  .object({
+    ref: z.string().optional(),
+    from: point,
+    to: point,
+    width: z.number().optional().describe('Metres; default 4.'),
+    raised: z
+      .number()
+      .optional()
+      .describe('Metres above its ends its floor stands, on a deck of thin foundations; default 0.'),
+  })
+  .describe(
+    "A walkway placed where you say (down the middle between rows, or raised above them), kept clear like a row's own; belts that would cross it go over it through lifts.",
+  );
+
 const power = z
   .object({ from: z.string().describe('The object name of a pole or generator in the save.') })
   .describe("Power for the machines: poles in each row's own line, strung to this building.");
@@ -354,10 +369,11 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
         links: z.array(link).max(400).optional(),
         rows: z.array(row).max(20).optional(),
         power: power.optional(),
+        walkways: z.array(walkway).max(20).optional(),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ save, placements, floor: floorRequest, links, rows, power: powerRequest }) => {
+    async ({ save, placements, floor: floorRequest, links, rows, power: powerRequest, walkways }) => {
       try {
         if (placements.length === 0 && floorRequest === undefined && (rows ?? []).length === 0) {
           throw new Error('Give at least one placement, row or floor.');
@@ -368,6 +384,7 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
           links,
           rows,
           power: powerRequest,
+          walkways,
         });
         const id = ctx.layouts.add(layout, ref, bytes);
         return layoutAnswer(ctx, id, layout, raw, world, ref, {});

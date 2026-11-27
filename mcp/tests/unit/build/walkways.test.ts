@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { beltBetween } from '../../../src/build/belts.js';
 import { planPlacements, type PlacementRequest, type RowRequest } from '../../../src/build/layout.js';
 import type { Unlocks } from '../../../src/build/unlocks.js';
-import { walkwayProblems } from '../../../src/build/walkways.js';
+import { crossesLane, walkwayProblems } from '../../../src/build/walkways.js';
 import { fixtureSave, sampleCatalog } from '../helpers/data.js';
 import { sampleWorld } from '../helpers/world.js';
 
@@ -67,6 +67,89 @@ describe('walkways', () => {
     ]).toEqual([true, true, true, true]);
   });
 
+  it('run down the middle between two rows where the request puts it, on the slab', () => {
+    // The north row's mergers reach 19 m south of the player, the south row's splitters 31 m.
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+      [],
+      undefined,
+      {
+        rows: [
+          { ...row, ref: 'north', at: { near: 'player', offset: { x: 40, y: 10 } }, walkway: 'none' },
+          { ...row, walkway: 'none' },
+        ],
+        walkways: [
+          {
+            ref: 'middle',
+            from: { near: 'player', offset: { x: 37, y: 25 } },
+            to: { near: 'player', offset: { x: 52, y: 25 } },
+          },
+        ],
+      },
+    );
+    expect(layout.refusals).toEqual([]);
+    const lane = layout.walkways.find((w) => w.ref === 'walkway middle')?.box;
+    const first = layout.buildings.find((b) => b.ref === 'ingots 1');
+    if (lane === undefined || first === undefined) throw new Error('no walkway');
+    expect(lane.max.y - lane.min.y).toBeCloseTo(400, 6);
+    expect(lane.max.z - lane.min.z).toBeCloseTo(300, 6);
+    const covered = (x: number, y: number): boolean =>
+      layout.pieces.some(
+        (p) =>
+          Math.abs(p.position.x - x) <= 400 &&
+          Math.abs(p.position.y - y) <= 400 &&
+          Math.abs(p.position.z + 200 - lane.min.z) < 1,
+      );
+    expect([covered(lane.min.x + 1, lane.min.y + 1), covered(lane.max.x - 1, lane.max.y - 1)]).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it('stand a raised walkway on a deck of thin foundations, the belts passing under it', () => {
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+      [],
+      undefined,
+      {
+        rows: [{ ...row, walkway: 'none' }],
+        walkways: [
+          {
+            ref: 'over the splitters',
+            from: { near: 'player', offset: { x: 37, y: 33 } },
+            to: { near: 'player', offset: { x: 52, y: 33 } },
+            raised: 12,
+          },
+        ],
+      },
+    );
+    expect(layout.refusals).toEqual([]);
+    const lane = layout.walkways.find((w) => w.ref === 'walkway over the splitters')?.box;
+    if (lane === undefined) throw new Error('no walkway');
+    const deck = layout.pieces.filter((p) => p.className === 'Build_Foundation_8x1_01_C');
+    expect(deck.length).toBeGreaterThan(0);
+    expect(deck.every((p) => Math.abs(p.position.z + 50 - lane.min.z) < 1)).toBe(true);
+    const locked: Unlocks = { ...everything, building: (c) => c !== 'Build_Foundation_8x1_01_C' };
+    const refused = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: locked },
+      [],
+      undefined,
+      {
+        walkways: [
+          {
+            ref: 'up high',
+            from: { near: 'player', offset: { x: 37, y: 33 } },
+            to: { near: 'player', offset: { x: 52, y: 33 } },
+            raised: 12,
+          },
+        ],
+      },
+    );
+    expect(refused.refusals).toContain(
+      `walkway up high: a raised walkway stands on ${sampleCatalog().displayName('Build_Foundation_8x1_01_C')}, which is not unlocked in this save.`,
+    );
+  });
+
   it('refuse a building standing in a walkway, naming both', () => {
     const layout = plan(
       [row],
@@ -75,8 +158,8 @@ describe('walkways', () => {
     expect(layout.refusals).toContain('in the way stands in the walkway of ingots.');
   });
 
-  it('refuse a belt across a walkway at walking height', () => {
-    // A smelter north of the row feeds one south of it: the belt runs straight across the walkway.
+  it('take a belt that would cross a walkway over it: up a lift, across overhead, down a lift', () => {
+    // A smelter north of the row feeds one south of it: a straight belt would cross the walkway.
     const layout = plan(
       [row],
       [
@@ -84,6 +167,29 @@ describe('walkways', () => {
         { ref: 'sink', type: 'Smelter', at: { near: 'player', offset: { x: 44, y: 60 } } },
       ],
       [{ from: 'source', to: 'sink' }],
+    );
+    expect(layout.refusals).toEqual([]);
+    expect(layout.lifts.map((l) => [l.ref, Math.sign(l.shape.height)])).toEqual([
+      ['lift up on belt source → sink', 1],
+      ['lift down on belt source → sink', -1],
+    ]);
+    const lane = layout.walkways.find((w) => w.ref === 'walkway of ingots')?.box;
+    const across = layout.belts.find((b) => b.ref === 'belt source → sink (over the walkway of ingots)');
+    if (lane === undefined || across === undefined) throw new Error('no lane or crossing belt');
+    expect(across.shape.position.z).toBeGreaterThanOrEqual(lane.max.z);
+    expect(layout.belts.every((b) => !crossesLane(b.shape, lane))).toBe(true);
+  });
+
+  it('refuse a belt across a walkway at walking height when lifts are not unlocked', () => {
+    const noLifts: Unlocks = { ...everything, building: (c) => !c.startsWith('Build_ConveyorLift') };
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: noLifts },
+      [
+        { ref: 'source', type: 'Smelter', at: { near: 'player', offset: { x: 44, y: 15 } } },
+        { ref: 'sink', type: 'Smelter', at: { near: 'player', offset: { x: 44, y: 60 } } },
+      ],
+      undefined,
+      { rows: [row], links: [{ from: 'source', to: 'sink' }] },
     );
     expect(layout.refusals).toContain('belt source → sink crosses the walkway of ingots at walking height.');
   });
