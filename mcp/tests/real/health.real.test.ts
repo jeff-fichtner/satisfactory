@@ -2,12 +2,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '../../src/gamedata/catalog.js';
 import { beltLines } from '../../src/save/logistics.js';
+import { pipeRuns } from '../../src/save/pipes.js';
 import { powerGrids } from '../../src/save/power.js';
 import { SaveStore } from '../../src/save/saves.js';
 import { WorldStore } from '../../src/world/world.js';
 import { realConfig } from './env.js';
 
-// The newest save of every session computes its grids and belts; and in the save the mid fixture
+// The newest save of every session computes its grids, belts and pipes; and in the save the mid fixture
 // is cut from (grass_1.11_150326-232600), the belt from a merger into a storage container carries
 // 100 a minute on a Mk.1 belt (60), and is flagged.
 describe('real grid and belt health', () => {
@@ -25,6 +26,11 @@ describe('real grid and belt health', () => {
       const nodes = world.has(ref.buildVersion) ? world.forBuild(ref.buildVersion).nodeLookup : undefined;
       expect(() => powerGrids(save, catalog), fileName).not.toThrow();
       expect(() => beltLines(save, catalog, nodes), fileName).not.toThrow();
+      const pipes = await pipeRuns(save, catalog, nodes);
+      expect(
+        pipes.every((p) => p.flowPerMin === null || p.flowPerMin >= 0),
+        fileName,
+      ).toBe(true);
     }
   });
 

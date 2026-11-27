@@ -174,7 +174,10 @@ export function buildScene(
     const transform = (object as SaveObject & Transformed).transform;
     if (!className.startsWith('Build_') || transform === undefined) continue;
     const category = categoryOf(catalog.buildings.get(className)?.category, className);
-    if (className.startsWith('Build_ConveyorBelt')) {
+    if (
+      className.startsWith('Build_ConveyorBelt') ||
+      catalog.buildings.get(className)?.pipeFlowPerMinute != null
+    ) {
       const values = arrayValues(object, 'mSplineData') as { properties?: { Location?: { value?: Vec3 } } }[];
       const points = values.map((v) =>
         add(
