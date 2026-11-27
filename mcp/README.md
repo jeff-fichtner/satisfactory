@@ -41,7 +41,9 @@ machines make, ranked by output per foundation, unused capacity or cost per outp
 where it is missing, how its copies differ) and `can_build_blueprint` (its cost against your inventory
 and depot) and `plan_production` (how to make items at rates, recipes chosen as a whole for the
 fewest raw resources, machines or power; every recipe, or only a save's unlocks) read saves and the
-game data and never change anything.
+game data and never change anything. `map_image` draws a top-down map (a region, a height range or one
+floor, categories shown, buildings outlined by type, recipe or item; nodes, crash sites and
+collectibles marked free or taken) and `map_data` gives the positions behind it.
 
 ## Building
 

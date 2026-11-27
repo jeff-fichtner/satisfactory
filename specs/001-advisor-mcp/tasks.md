@@ -240,15 +240,15 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 7 ⚠️
 
-- [ ] T076 [P] [US7] Write failing tests for map scene building in `mcp/tests/unit/map/scene.test.ts`: items in a region, floors found from foundation heights, height-range filter, category show/hide, highlight by type, recipe or item, nodes/crash sites/collectibles marked taken or free (`data-model.md` MapRequest.view `top`, MapRequest.heightRange, MapRequest.categories)
-- [ ] T077 [P] [US7] Write failing tests for rendering in `mcp/tests/unit/map/render.test.ts`: deterministic SVG for a fixed scene (snapshot), PNG produced with scale and north marker
+- [x] T076 [P] [US7] Write failing tests for map scene building in `mcp/tests/unit/map/scene.test.ts`: items in a region, floors found from foundation heights, height-range filter, category show/hide, highlight by type, recipe or item, nodes/crash sites/collectibles marked taken or free (`data-model.md` MapRequest.view `top`, MapRequest.heightRange, MapRequest.categories)
+- [x] T077 [P] [US7] Write failing tests for rendering in `mcp/tests/unit/map/render.test.ts`: deterministic SVG for a fixed scene (snapshot), PNG produced with scale and north marker
 
 ### Implementation for User Story 7
 
-- [ ] T078 [US7] Implement scene building (`data-model.md` MapRequest.view `top`, MapRequest.heightRange, MapRequest.categories) in `mcp/src/map/scene.ts` until T076 passes
-- [ ] T079 [US7] Implement SVG rendering and PNG output in `mcp/src/map/render.ts` until T077 passes
-- [ ] T080 [US7] Implement tools `map_image` and `map_data` in `mcp/src/tools/map.ts`, registered in `mcp/src/server.ts`
-- [ ] T081 [US7] Render the latest real save's main base (full, one floor, highlighted) into `artifacts/maps/` for the user's visual check
+- [x] T078 [US7] Implement scene building (`data-model.md` MapRequest.view `top`, MapRequest.heightRange, MapRequest.categories) in `mcp/src/map/scene.ts` until T076 passes
+- [x] T079 [US7] Implement SVG rendering and PNG output in `mcp/src/map/render.ts` until T077 passes
+- [x] T080 [US7] Implement tools `map_image` and `map_data` in `mcp/src/tools/map.ts`, registered in `mcp/src/server.ts`
+- [x] T081 [US7] (rendered: `artifacts/maps/`, open item G11) Render the latest real save's main base (full, one floor, highlighted) into `artifacts/maps/` for the user's visual check
 
 **Checkpoint**: Stage 1 complete (Stories 1–7).
 

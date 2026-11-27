@@ -69,6 +69,8 @@ const calls: [string, Record<string, unknown>][] = [
   ['blueprint_details', { blueprint: '120 Iron Rod-Plate' }],
   ['can_build_blueprint', { save: tier1, blueprint: 'Bus 1' }],
   ['plan_production', { targets: [{ item: 'Iron Plate', ratePerMin: 10 }], unlockedIn: tier1 }],
+  ['map_image', { save: tier1, highlight: { type: 'Smelter' } }],
+  ['map_data', { save: 'mid', floor: 1 }],
   [
     'plan_stamp',
     {
