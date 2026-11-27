@@ -73,3 +73,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: advisor US5 (001 T064–T071): search_blueprints, blueprint_details, can_build_blueprint; the whole library (787 files) indexes in about 2 s.
 - 2026-11-27: advisor US6 (001 T072–T075): plan_production, a linear program on HiGHS (fewest raw, machines or power; every recipe or a save's unlocks; use and avoid).
 - 2026-11-27: advisor US7 (001 T076–T081): map_image and map_data; three maps of the grass_1.11 base in artifacts/maps wait on Jeff (G11).
+- 2026-11-27: 001 polish: README and CLAUDE.md working rules for mcp/ and world data (T098, T099); fixtures audited for account identifiers, none found (T100).

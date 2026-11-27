@@ -305,9 +305,10 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ## Phase 13: Polish & Cross-Cutting Concerns
 
-- [ ] T098 [P] Write `mcp/README.md`: what the server does, the variables, running the gate and the real-data suite, registering with Claude Code, regenerating world data after a game update
-- [ ] T099 [P] Update the layout table in `README.md` and the working rules in `CLAUDE.md` for `mcp/` and `tools/world-data/`
-- [ ] T100 Audit `mcp/tests/fixtures/` for account identifiers before the repo goes public (research.md R10)
+- [x] T098 [P] Write `mcp/README.md`: what the server does, the variables, running the gate and the real-data suite, registering with Claude Code, regenerating world data after a game update
+- [x] T099 [P] Update the layout table in `README.md` and the working rules in `CLAUDE.md` for `mcp/` and `tools/world-data/`
+- [x] T100 Audit `mcp/tests/fixtures/` for account identifiers before the repo goes public (research.md R10)
+  - Audited 2026-11-27: no Steam ID, Steam-style 64-bit id, or value from the real saves' player identity block in any of the 23 fixture files (saves and blueprints read whole); only session and save names reappear.
 - [ ] T101 With the user's go-ahead, register the server with Claude Code at user scope per quickstart.md, then run quickstart.md's conversation checks in a new session and record the results
   - Registered 2026-11-25 with the user's go-ahead (runs from source, reads `mcp/.env`); `claude mcp get` shows it connected, and a client started with the registered command answered list_saves, choose_save latest, whats_built, production_rates and stock against the real saves. The conversation checks wait for the end of the feature.
 
