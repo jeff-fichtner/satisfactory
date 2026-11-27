@@ -34,12 +34,13 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 7. The bare-minimum design as its own feature, 003: the shortest unlock path to the basics and
    in what order, then building just enough with what is unlocked, with a building for each node
    or group of nodes, and its heights and roofs. Spec Kit, in two parts:
-   - 7a. Specify, plan and write its tasks (no code). Branch  cut from .
+   - 7a. Specify, plan and write its tasks (no code). Branch `003-…` cut from `002-builder`.
    - 7b. Implement it, after item 8 (phase 1 needs Smart Plating, made from two-ingredient parts).
 8. Goal lines with more than one ingredient, lines faster than one belt, miners for goal lines
-   (002 T046 remainder). Branch ; merge  into the 003 branch after.
-9. Blueprint stamping (002 T050, T051). Branch .
-10. Raised and middle walkways; a belt across a walkway lifted over it (002 T063). Branch .
+   (002 T046 remainder). Branch `002-builder`; merge `002-builder` into the 003 branch after.
+9. Blueprint stamping (002 T050, T051). Branch `002-builder`.
+10. Raised and middle walkways; a belt across a walkway lifted over it (002 T063). Branch
+    `002-builder`.
 
 ## Done
 
