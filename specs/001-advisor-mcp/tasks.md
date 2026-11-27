@@ -196,17 +196,17 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T064 [P] [US5] Write failing tests for the blueprint index in `mcp/tests/unit/blueprints/index.test.ts`: game session folders and repo sections indexed, text and produced-item search, missing pair file reported incomplete, locations per blueprint (`data-model.md` Blueprint.locations, Blueprint.complete)
-- [ ] T065 [P] [US5] Write failing tests for blueprint contents and scores in `mcp/tests/unit/blueprints/scores.test.ts`: buildings, recipes, per-minute inputs and outputs, build cost, and the three scores (`data-model.md` BlueprintScores), with search results sortable by each score
-- [ ] T066 [P] [US5] Write failing tests for copies and buildable-now in `mcp/tests/unit/blueprints/copies.test.ts`: identical vs differing copies and how; covered or short per item against inventory and depot
+- [x] T064 [P] [US5] Write failing tests for the blueprint index in `mcp/tests/unit/blueprints/index.test.ts`: game session folders and repo sections indexed, text and produced-item search, missing pair file reported incomplete, locations per blueprint (`data-model.md` Blueprint.locations, Blueprint.complete)
+- [x] T065 [P] [US5] Write failing tests for blueprint contents and scores in `mcp/tests/unit/blueprints/scores.test.ts`: buildings, recipes, per-minute inputs and outputs, build cost, and the three scores (`data-model.md` BlueprintScores), with search results sortable by each score
+- [x] T066 [P] [US5] Write failing tests for copies and buildable-now in `mcp/tests/unit/blueprints/copies.test.ts`: identical vs differing copies and how; covered or short per item against inventory and depot
 
 ### Implementation for User Story 5
 
-- [ ] T067 [US5] Implement the index in `mcp/src/blueprints/index.ts` until T064 passes
-- [ ] T068 [US5] Implement contents and scores in `mcp/src/blueprints/scores.ts` until T065 passes
-- [ ] T069 [P] [US5] Implement copies and buildable-now in `mcp/src/blueprints/copies.ts` until T066 passes
-- [ ] T070 [US5] Implement tools `search_blueprints`, `blueprint_details`, `can_build_blueprint` in `mcp/src/tools/blueprints.ts`, registered in `mcp/src/server.ts`
-- [ ] T071 [US5] Write the real-data test `mcp/tests/real/blueprints.real.test.ts`: all real blueprints index in under 60 s, each readable or incomplete
+- [x] T067 [US5] Implement the index in `mcp/src/blueprints/index.ts` until T064 passes
+- [x] T068 [US5] Implement contents and scores in `mcp/src/blueprints/scores.ts` until T065 passes
+- [x] T069 [P] [US5] Implement copies and buildable-now in `mcp/src/blueprints/copies.ts` until T066 passes
+- [x] T070 [US5] Implement tools `search_blueprints`, `blueprint_details`, `can_build_blueprint` in `mcp/src/tools/blueprints.ts`, registered in `mcp/src/server.ts`
+- [x] T071 [US5] Write the real-data test `mcp/tests/real/blueprints.real.test.ts`: all real blueprints index in under 60 s, each readable or incomplete
 
 **Checkpoint**: Stories 1–5 work.
 
@@ -220,13 +220,13 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T072 [P] [US6] Write failing tests for the planner in `mcp/tests/unit/planner/planner.test.ts`: reference targets (hand-checked) for machines, clock speeds, raw inputs and power; each `data-model.md` PlanRequest.goal (raw, machines, power) picks the expected recipes; PlanRequest.recipeSet `unlocked` uses only a save's unlocks; use/avoid honoured; blocked target names the item and the unlocking schematic; two targets share intermediates; a quantity over a time window plans the equivalent per-minute rate
+- [x] T072 [P] [US6] Write failing tests for the planner in `mcp/tests/unit/planner/planner.test.ts`: reference targets (hand-checked) for machines, clock speeds, raw inputs and power; each `data-model.md` PlanRequest.goal (raw, machines, power) picks the expected recipes; PlanRequest.recipeSet `unlocked` uses only a save's unlocks; use/avoid honoured; blocked target names the item and the unlocking schematic; two targets share intermediates; a quantity over a time window plans the equivalent per-minute rate
 
 ### Implementation for User Story 6
 
-- [ ] T073 [US6] Implement the recipe graph and HiGHS linear program, honouring `data-model.md` PlanRequest.goal and PlanRequest.recipeSet, in `mcp/src/planner/planner.ts` until T072 passes
-- [ ] T074 [US6] Implement tool `plan_production` in `mcp/src/tools/planner.ts`, registered in `mcp/src/server.ts`
-- [ ] T075 [US6] Write the real-data test `mcp/tests/real/planner.real.test.ts`: planning everything the latest save's current phase still needs, over two hours, returns a plan using the install's full game data
+- [x] T073 [US6] Implement the recipe graph and HiGHS linear program, honouring `data-model.md` PlanRequest.goal and PlanRequest.recipeSet, in `mcp/src/planner/planner.ts` until T072 passes
+- [x] T074 [US6] Implement tool `plan_production` in `mcp/src/tools/planner.ts`, registered in `mcp/src/server.ts`
+- [x] T075 [US6] Write the real-data test `mcp/tests/real/planner.real.test.ts`: planning everything the latest save's current phase still needs, over two hours, returns a plan using the install's full game data
 
 **Checkpoint**: Stories 1–6 work.
 
@@ -240,15 +240,15 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 7 ⚠️
 
-- [ ] T076 [P] [US7] Write failing tests for map scene building in `mcp/tests/unit/map/scene.test.ts`: items in a region, floors found from foundation heights, height-range filter, category show/hide, highlight by type, recipe or item, nodes/crash sites/collectibles marked taken or free (`data-model.md` MapRequest.view `top`, MapRequest.heightRange, MapRequest.categories)
-- [ ] T077 [P] [US7] Write failing tests for rendering in `mcp/tests/unit/map/render.test.ts`: deterministic SVG for a fixed scene (snapshot), PNG produced with scale and north marker
+- [x] T076 [P] [US7] Write failing tests for map scene building in `mcp/tests/unit/map/scene.test.ts`: items in a region, floors found from foundation heights, height-range filter, category show/hide, highlight by type, recipe or item, nodes/crash sites/collectibles marked taken or free (`data-model.md` MapRequest.view `top`, MapRequest.heightRange, MapRequest.categories)
+- [x] T077 [P] [US7] Write failing tests for rendering in `mcp/tests/unit/map/render.test.ts`: deterministic SVG for a fixed scene (snapshot), PNG produced with scale and north marker
 
 ### Implementation for User Story 7
 
-- [ ] T078 [US7] Implement scene building (`data-model.md` MapRequest.view `top`, MapRequest.heightRange, MapRequest.categories) in `mcp/src/map/scene.ts` until T076 passes
-- [ ] T079 [US7] Implement SVG rendering and PNG output in `mcp/src/map/render.ts` until T077 passes
-- [ ] T080 [US7] Implement tools `map_image` and `map_data` in `mcp/src/tools/map.ts`, registered in `mcp/src/server.ts`
-- [ ] T081 [US7] Render the latest real save's main base (full, one floor, highlighted) into `artifacts/maps/` for the user's visual check
+- [x] T078 [US7] Implement scene building (`data-model.md` MapRequest.view `top`, MapRequest.heightRange, MapRequest.categories) in `mcp/src/map/scene.ts` until T076 passes
+- [x] T079 [US7] Implement SVG rendering and PNG output in `mcp/src/map/render.ts` until T077 passes
+- [x] T080 [US7] Implement tools `map_image` and `map_data` in `mcp/src/tools/map.ts`, registered in `mcp/src/server.ts`
+- [x] T081 [US7] (rendered: `artifacts/maps/`, open item G11) Render the latest real save's main base (full, one floor, highlighted) into `artifacts/maps/` for the user's visual check
 
 **Checkpoint**: Stage 1 complete (Stories 1–7).
 
