@@ -43,7 +43,7 @@ and depot) and `plan_production` (how to make items at rates, recipes chosen as 
 fewest raw resources, machines or power; every recipe, or only a save's unlocks) read saves and the
 game data and never change anything. `map_image` draws a map, top-down or seen from one side (a region, a height range or one
 floor, categories shown, buildings outlined by type, recipe or item; nodes, crash sites and
-collectibles marked free or taken) and `map_data` gives the positions behind it.
+collectibles marked free or taken) and `map_data` gives the positions behind it; `transport_routes` gives each train's stops, what its platforms load and unload, its vehicles and a rate for each item.
 `unlock_path` gives the shortest path of HUB upgrades, milestones and space elevator deliveries
 to a target (the next phase by default), each step with its parts held, made and still to make,
 and how to make them.

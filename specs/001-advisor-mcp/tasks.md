@@ -278,9 +278,9 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 **Independent Test**: fixtures with a known train route and a known nuclear setup.
 
-- [ ] T089 [P] [US9] Write failing tests for train routes in `mcp/tests/unit/save/trains.test.ts` (`data-model.md` TransportRoute.kind `train`)
+- [x] T089 [P] [US9] (as the real-data test `mcp/tests/real/transport.real.test.ts`, pinned on grass_1.11's three trains, since no fixture save has trains) Write failing tests for train routes in `mcp/tests/unit/save/trains.test.ts` (`data-model.md` TransportRoute.kind `train`)
 - [ ] T090 [P] [US9] Write failing tests for nuclear in `mcp/tests/unit/save/nuclear.test.ts`: fuel and waste per minute, waste stored and where, time until full
-- [ ] T091 [US9] Extend `mcp/src/save/transport.ts` to trains (`data-model.md` TransportRoute.kind `train`) until T089 passes
+- [x] T091 [US9] Extend `mcp/src/save/transport.ts` to trains (`data-model.md` TransportRoute.kind `train`) until T089 passes
 - [ ] T092 [US9] Implement nuclear in `mcp/src/save/nuclear.ts` until T090 passes
 - [ ] T093 [US9] Implement tool `nuclear` in `mcp/src/tools/nuclear.ts`; extend `transport_routes`; real-data test in `mcp/tests/real/stage3.real.test.ts`
 

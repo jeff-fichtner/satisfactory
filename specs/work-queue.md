@@ -53,8 +53,8 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 14. The advisor's later stories (001 US3 to US10), in order, on `002-builder`, which holds 001.
     Done: US3 (finds), US4 (grid and belt health), US5 (blueprint library), US6 (production
     planner), US7 (maps), and from US8 pipes and side views. Waiting: US8 truck and drone routes
-    (no save checked has trucks or drones). Left: US9 trains (grass_1.11 has them) and nuclear,
-    US10 mods (its real-data test needs Jeff's mod profile installed).
+    (of all 23 sessions only the 2023 "Factory Eden" has them). Waiting: US9 nuclear (no save has a
+    nuclear plant; trains done), US10 mods (the install has no mods).
 
 ## Done
 
@@ -78,3 +78,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: 001 polish: README and CLAUDE.md working rules for mcp/ and world data (T098, T099); fixtures audited for account identifiers, none found (T100).
 - 2026-11-27: map side views (001 T084, T087): map_image from north, south, east or west; a side view of the grass_1.11 base added to artifacts/maps.
 - 2026-11-27: pipes (001 T082, T085): bottlenecks checks pipe runs (flows routed per network as a linear program), maps draw pipes. Truck and drone routes (T083, T086) wait: no save checked has them.
+- 2026-11-27: train routes (001 T089, T091): transport_routes for trains (stops, loads and unloads, vehicles, rates from belts or the platforms' own rates), pinned on grass_1.11's three trains.

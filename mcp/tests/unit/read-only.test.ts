@@ -73,6 +73,7 @@ const calls: [string, Record<string, unknown>][] = [
   ['plan_production', { targets: [{ item: 'Iron Plate', ratePerMin: 10 }], unlockedIn: tier1 }],
   ['map_image', { save: tier1, highlight: { type: 'Smelter' }, view: 'side-east' }],
   ['map_data', { save: 'mid', floor: 1 }],
+  ['transport_routes', { save: 'mid' }],
   [
     'plan_stamp',
     {
