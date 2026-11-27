@@ -170,7 +170,7 @@ checks.
 ### Implementation for User Story 4
 
 - [X] T045 [US4] Implement `mcp/src/build/goal.ts` until T044 passes
-- [ ] T046 [US4] (in part; done 2026-11-27: two-ingredient rows and goal trees; left: lines faster than one belt, miners on the nearest nodes) Add `plan_goal` to `mcp/src/tools/build.ts`: math → rows of machines on floors with manifolds, miners on the nearest free nodes of the input resources, and power, as one Layout
+- [x] T046 [US4] (done 2026-11-27: two-ingredient rows and goal trees; the fastest belt unlocked and parallel lines when one belt cannot carry the goal, on the 003 branch; miners come with 003's sites, so plan_goal leaves raw feeds open, decision A9) Add `plan_goal` to `mcp/src/tools/build.ts`: math → rows of machines on floors with manifolds, miners on the nearest free nodes of the input resources, and power, as one Layout
   - Done 2026-11-26 as one line: a row per stage side by side west to east, each feeding the next by a curved belt, into a storage container, on one floor, with power when asked. Left: stages of more than one ingredient (assemblers), lines faster than one belt (split across belts), and miners on the nearest free nodes; the answer says where the raw input feeds in.
 - [X] T047 [US4] Extend `mcp/tests/unit/tools/build.test.ts`: `plan_goal` for 60 iron plates a minute, changed once (another floor) giving a new layout id, then built; the copy's rates match
   - The Tier 1 fixture has no splitters unlocked and a Mk.1 belt carries 60, so the tools test checks 30 plates a minute for its math and its refusal; planning with everything unlocked, building into a copy and matching its rates is in `goal-layout.test.ts`.

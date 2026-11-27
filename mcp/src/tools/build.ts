@@ -6,7 +6,7 @@ import { findBlueprint, listBlueprints, readBlueprint } from '../build/blueprint
 import { rateDifferences } from '../build/checks.js';
 import { writeCopy } from '../build/copy.js';
 import { boxAt, footprint, overlaps, placeBox, solidBoxes, type Box } from '../build/geometry.js';
-import { layOutGoal, planProduction } from '../build/goal.js';
+import { layOutLines, planProduction } from '../build/goal.js';
 import {
   bestGenerator,
   fuelPerMinute,
@@ -409,7 +409,7 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
         ),
         floor: z.boolean().optional().describe('Stand the line on one floor; default yes.'),
         recipes: z.record(z.string(), z.string()).optional().describe('Item → recipe to use for it.'),
-        mark: z.number().int().optional().describe('Belt mark for the line; default 1.'),
+        mark: z.number().int().optional().describe('Belt mark for the line; default the fastest unlocked.'),
         power: power.optional(),
       },
       annotations: { readOnlyHint: true },
@@ -444,9 +444,36 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
           })),
         };
         if (plan.refusals.length > 0) throw new Error(`The plan cannot be made: ${plan.refusals.join('; ')}`);
-        const line = layOutGoal(plan, ctx.catalog, world, location, {
+        // The fastest belt unlocked (with its lift), and as many parallel lines as one belt needs:
+        // each line makes an equal share, the lines side by side north to south on one floor.
+        const beltMark =
+          mark ??
+          [6, 5, 4, 3, 2].find((n) =>
+            [`Build_ConveyorBeltMk${String(n)}_C`, `Build_ConveyorLiftMk${String(n)}_C`].every(
+              (c) => unlocks.building(c) && world.buildable(c) !== undefined,
+            ),
+          ) ??
+          1;
+        const carries =
+          ctx.catalog.buildings.get(`Build_ConveyorBeltMk${String(beltMark)}_C`)?.beltItemsPerMinute ??
+          Infinity;
+        const busiest = Math.max(
+          ...plan.stages.flatMap((st) => [st.perMinute, ...st.inputs.map((i) => i.amount)]),
+        );
+        const lines = Math.max(1, Math.ceil(busiest / carries - 1e-9));
+        const share =
+          lines === 1
+            ? plan
+            : planProduction(ctx.catalog, unlocks, {
+                item,
+                ratePerMin: ratePerMin / lines,
+                recipes,
+                resources: new Set(world.nodes.map((n) => n.resource)),
+              });
+        const line = layOutLines(share, ctx.catalog, world, location, {
           floor: onFloor ?? true,
-          mark: mark ?? 1,
+          mark: beltMark,
+          lines,
         });
         if (line.refusals.length > 0) {
           return ok(
@@ -468,6 +495,13 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
         const id = ctx.layouts.add(layout, ref, bytes);
         return layoutAnswer(ctx, id, layout, raw, world, ref, {
           math,
+          beltMark,
+          lines,
+          ...(lines > 1
+            ? {
+                linesNote: `a Mk.${String(beltMark)} belt carries ${String(carries)} a minute and the busiest belt would carry ${String(round(busiest, 2))}, so the goal is ${String(lines)} lines side by side, each making ${String(round(ratePerMin / lines, 4))} a minute`,
+              }
+            : {}),
           feeds: line.rawFeeds.map((f) => ({
             item: ctx.catalog.displayName(f.item),
             row: f.row,

@@ -462,3 +462,70 @@ export function layOutGoal(
     refusals: [],
   };
 }
+
+/**
+ * A goal laid out as several identical lines side by side, north to south, each making an equal
+ * share (when one belt cannot carry the whole goal's busiest flow). Each line's rows are named
+ * `line 1: …`, `line 2: …`. On a floor the lines share one floor, each moved south in the floor's
+ * own measure; off a floor each starts further south.
+ */
+export function layOutLines(
+  share: ProductionPlan,
+  catalog: Catalog,
+  world: World,
+  location: Point,
+  options: { floor: boolean; mark: number; lines: number },
+): {
+  rows: RowRequest[];
+  placements: PlacementRequest[];
+  links: LinkRequest[];
+  rawFeeds: RawFeed[];
+  floor: FloorRequest | undefined;
+  refusals: string[];
+} {
+  const trial = layOutGoal(share, catalog, world, location, { floor: options.floor, mark: options.mark });
+  const cellsDeep = Math.ceil(trial.extent.south / 8);
+  const shiftedStart = (k: number): Point => {
+    const dy = options.floor ? 0 : k * cellsDeep * 8;
+    return 'near' in location
+      ? { ...location, offset: { ...(location.offset ?? { x: 0, y: 0 }), y: (location.offset?.y ?? 0) + dy } }
+      : { ...location, y: location.y + dy };
+  };
+  const south = <T extends { at?: Point | FloorPoint | undefined }>(item: T, dy: number): T =>
+    options.floor && item.at !== undefined && 'onFloor' in item.at
+      ? { ...item, at: { ...item.at, y: item.at.y + dy } }
+      : item;
+  const laid = Array.from({ length: options.lines }, (_, k) => {
+    const l = layOutGoal(share, catalog, world, shiftedStart(k), {
+      floor: options.floor,
+      mark: options.mark,
+      ...(options.lines === 1 ? {} : { prefix: `line ${String(k + 1)}: ` }),
+    });
+    const dy = k * cellsDeep * 8;
+    return {
+      ...l,
+      rows: l.rows.map((r) => south(r, dy)),
+      placements: l.placements.map((p) => south(p, dy)),
+      rawFeeds: l.rawFeeds.map((f) => ({ ...f, at: { ...f.at, y: f.at.y + dy } })),
+    };
+  });
+  const first = laid[0];
+  const last = laid[laid.length - 1];
+  return {
+    rows: laid.flatMap((l) => l.rows),
+    placements: laid.flatMap((l) => l.placements),
+    links: laid.flatMap((l) => l.links),
+    rawFeeds: laid.flatMap((l) => l.rawFeeds),
+    floor:
+      first?.floor === undefined
+        ? undefined
+        : {
+            ...first.floor,
+            size: {
+              x: Math.max(...laid.map((l) => l.floor?.size.x ?? 0)),
+              y: (options.lines - 1) * cellsDeep + (last?.floor?.size.y ?? 0),
+            },
+          },
+    refusals: laid.flatMap((l) => l.refusals),
+  };
+}

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { rateDifferences } from '../../../src/build/checks.js';
 import { writeCopy } from '../../../src/build/copy.js';
-import { layOutGoal, planProduction } from '../../../src/build/goal.js';
+import { layOutGoal, layOutLines, planProduction } from '../../../src/build/goal.js';
 import { planPlacements, type RowRequest } from '../../../src/build/layout.js';
 import type { Unlocks } from '../../../src/build/unlocks.js';
 import { parseSaveBytes, readSave } from '../../../src/save/parse.js';
@@ -196,5 +196,35 @@ describe('a large layout', () => {
       undefined,
     );
     expect(Date.now() - building).toBeLessThan(60_000);
+  });
+});
+
+describe('goal lines side by side', () => {
+  it("stands parallel lines on one floor, each its share, none in another's way", () => {
+    const unlockAll: Unlocks = { recipes: new Set(), building: () => true, recipe: () => true };
+    const share = planProduction(sampleCatalog(), unlockAll, { item: 'Desc_IronPlate_C', ratePerMin: 30 });
+    const lines = layOutLines(
+      share,
+      sampleCatalog(),
+      sampleWorld(),
+      { near: 'player', offset: { x: 60, y: 60 } },
+      {
+        floor: true,
+        mark: 1,
+        lines: 2,
+      },
+    );
+    expect(lines.refusals).toEqual([]);
+    expect(new Set(lines.rows.map((r) => r.ref.slice(0, 'line 1: '.length)))).toEqual(
+      new Set(['line 1: ', 'line 2: ']),
+    );
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: unlockAll },
+      lines.placements,
+      lines.floor,
+      { rows: lines.rows, links: lines.links },
+    );
+    expect(layout.refusals).toEqual([]);
+    expect(lines.rawFeeds).toHaveLength(2);
   });
 });

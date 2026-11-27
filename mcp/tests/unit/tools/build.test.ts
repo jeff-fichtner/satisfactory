@@ -229,6 +229,21 @@ describe('build tools', () => {
     );
   });
 
+  it('lay a goal out as parallel lines when one belt cannot carry its busiest flow', async () => {
+    // 60 plates a minute takes 90 ingots a minute; this save has only Mk.1 belts (60 a minute).
+    const answer = await server.call('plan_goal', {
+      save: tier1,
+      item: 'Iron Plate',
+      ratePerMin: 60,
+      location: near(60, 60),
+    });
+    expect(answer.isError, answer.text).toBe(false);
+    const data = answer.data as { beltMark: number; lines: number; linesNote: string; refusals: string[] };
+    expect([data.beltMark, data.lines]).toEqual([1, 2]);
+    expect(data.linesNote).toContain('2 lines side by side, each making 30 a minute');
+    expect(data.refusals.some((r) => r.startsWith('line 2: '))).toBe(true);
+  });
+
   it('size a power plant of the best burner the save can feed by belt, with what it burns', async () => {
     const answer = await server.call('plan_power_plant', {
       save: tier1,

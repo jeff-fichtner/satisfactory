@@ -48,7 +48,7 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
     and its belt carry). Branch `003-bare-minimum-start`, where the site and goal code is newest.
 12. Sites for parts from two resources (steel needs iron and coal, from phase 2 on): blocked on
     Jeff (open item D1). Branch `003-bare-minimum-start`.
-13. 002 T046 remainder: goal lines faster than one belt (split into parallel rows), on
+13. ~~002 T046 remainder: goal lines faster than one belt~~ done (parallel lines, fastest belt), on
     `003-bare-minimum-start` for the same reason as 11.
 14. The advisor's later stories (001 US3 to US10), in order, on `002-builder`, which holds 001.
     Done: US3 (finds), US4 (grid and belt health), US5 (blueprint library), US6 (production
@@ -79,3 +79,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: map side views (001 T084, T087): map_image from north, south, east or west; a side view of the grass_1.11 base added to artifacts/maps.
 - 2026-11-27: pipes (001 T082, T085): bottlenecks checks pipe runs (flows routed per network as a linear program), maps draw pipes. Truck and drone routes (T083, T086) wait: no save checked has them.
 - 2026-11-27: train routes (001 T089, T091): transport_routes for trains (stops, loads and unloads, vehicles, rates from belts or the platforms' own rates), pinned on grass_1.11's three trains.
+- 2026-11-27: goal lines faster than one belt (002 T046): plan_goal uses the fastest belt unlocked and lays out parallel lines when one belt cannot carry the goal.

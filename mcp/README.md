@@ -79,7 +79,9 @@ Layouts put walking room and tidiness first:
 - Miners stand on legs that reach down past their node.
 - `plan_goal` works out the machines for an item at a rate from the game's recipes and lays them
   out on one floor as a tree of rows: a row's first ingredient made by rows to its west, a second
-  by rows just north of those feeding its overhead second feed, each branch with its own rows.
+  by rows just north of those feeding its overhead second feed, each branch with its own rows, on
+  the fastest belt unlocked; when even that belt cannot carry the goal's busiest flow, as several
+  identical lines side by side, each making its share.
 - `plan_power_plant` sizes a bank of the best generator the builder can feed by belt for a load.
 - `plan_next_step` plans the build for the next step of the unlock path: for each resource the step's
   parts come from, a site at the nearest free node or group of nodes, an outpost with the lines
