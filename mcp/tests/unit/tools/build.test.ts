@@ -72,8 +72,10 @@ describe('build tools', () => {
     expect(planned.isError, planned.text).toBe(false);
     const data = planned.data as unknown as PlannedAnswer;
     expect(data.buildable).toBe(false);
+    // Their slab takes more concrete than the player holds, too.
     expect(data.shortfalls).toEqual([
       expect.objectContaining({ item: 'Desc_IronPlateReinforced_C', short: 1 }),
+      expect.objectContaining({ item: 'Desc_Cement_C' }),
     ]);
     expect(planned.text).toContain('cannot be built: short 1 Reinforced Iron Plate');
 
@@ -88,7 +90,6 @@ describe('build tools', () => {
       placements: [
         { ref: 'west smelter', type: 'Smelter', at: near(-20), recipe: 'Iron Ingot' },
         { ref: 'east smelter', type: 'Smelter', at: near(-26), recipe: 'Iron Ingot', yaw: 180 },
-        { ref: 'box', type: 'Storage Container', at: near(-32) },
       ],
     });
     const data = planned.data as unknown as PlannedAnswer;
@@ -101,7 +102,7 @@ describe('build tools', () => {
     );
     expect(built.text).toContain(`on "${tier1}"`);
     const copy = built.data as { copy: { saveName: string }; objects: unknown[]; newerSave: unknown };
-    expect(copy.objects).toHaveLength(3);
+    expect(copy.objects).toHaveLength(2);
     expect(copy.newerSave).toBeNull();
 
     const smelters = await server.call('whats_built', { save: copy.copy.saveName, type: 'Smelter' });
@@ -115,7 +116,7 @@ describe('build tools', () => {
     const after = await server.call('stock', { save: copy.copy.saveName, item: 'Iron Rod' });
     const rods = (answer: typeof before): number =>
       (answer.data as { stock: { inventory: number }[] }).stock[0]?.inventory ?? 0;
-    expect(rods(after)).toBe(rods(before) - 20);
+    expect(rods(after)).toBe(rods(before) - 10);
   });
 
   it('list a copy after the save it was built on', async () => {

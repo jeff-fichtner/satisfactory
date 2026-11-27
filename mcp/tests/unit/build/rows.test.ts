@@ -50,12 +50,27 @@ describe('a row of machines', () => {
       ['belt ingots 1 splitter → ingots 2 splitter', true, 400],
       ['belt ingots 1 merger → ingots 2 merger', true, 400],
     ]);
-    expect(layout.counts.map((c) => [c.className, c.count])).toEqual([
+    expect(
+      layout.counts
+        .filter((c) => !c.className.startsWith('Build_Foundation'))
+        .map((c) => [c.className, c.count]),
+    ).toEqual([
       ['Build_SmelterMk1_C', 2],
       ['Build_ConveyorAttachmentSplitter_C', 2],
       ['Build_ConveyorAttachmentMerger_C', 2],
       ['Build_ConveyorBeltMk1_C', 6],
     ]);
+  });
+
+  it('stands on one slab that reaches under its splitters and mergers', () => {
+    const layout = plan([row]);
+    const base = layout.buildings.find((b) => b.ref === 'ingots 1')?.position.z ?? 0;
+    expect(new Set(layout.pieces.map((p) => p.position.z + 200))).toEqual(new Set([base]));
+    const onSlab = (x: number, y: number): boolean =>
+      layout.pieces.some((p) => Math.abs(p.position.x - x) <= 400 && Math.abs(p.position.y - y) <= 400);
+    for (const b of layout.buildings) {
+      expect([b.ref, onSlab(b.position.x, b.position.y)]).toEqual([b.ref, true]);
+    }
   });
 
   it('is powered from poles in its own line, one past each end, with every wire overhead', () => {

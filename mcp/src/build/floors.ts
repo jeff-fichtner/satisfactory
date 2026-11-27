@@ -1,6 +1,6 @@
 import type { SatisfactorySave } from '@etothepii/satisfactory-file-parser';
 import { classOf, type Transform } from '../save/parse.js';
-import { yawRotation, type QuarterTurn } from './geometry.js';
+import { yawRotation, type Box, type QuarterTurn } from './geometry.js';
 import type { ObjectRef, Vec3 } from './props.js';
 
 /**
@@ -174,4 +174,63 @@ export function addLightweight(
     groups.push(group);
   }
   group.instances.push(...instances);
+}
+
+/** A building standing off any floor, for the slab laid under it. */
+export interface Standing {
+  position: Vec3;
+  /** Its solid boxes in world space. */
+  boxes: Box[];
+  /** A splitter or merger rides on the slab of the machine it serves, at port height above it. */
+  attachment: boolean;
+}
+
+/** How far (cm) from its machine, and how high above its base, a splitter or merger rides on its slab. */
+const attachmentReach = 1500;
+const attachmentRise = 300;
+
+/**
+ * Foundations under buildings that stand off any floor: the grid cells under each machine's
+ * footprint, their tops at its base, with each splitter and merger covered by the slab of the
+ * nearest machine it rides above. A cell `taken` reports (a foundation already there) is left out.
+ */
+export function slabsUnder(
+  standing: Standing[],
+  className: string,
+  thickness: number,
+  taken: (cellBox: Box) => boolean,
+): Piece[] {
+  const machines = standing.filter((s) => !s.attachment);
+  const cells = new Map<string, Vec3>();
+  const cover = (boxes: Box[], top: number): void => {
+    for (const box of boxes) {
+      const iMin = Math.floor((box.min.x + 1 + cell / 2) / cell);
+      const iMax = Math.ceil((box.max.x - 1 - cell / 2) / cell);
+      const jMin = Math.floor((box.min.y + 1 + cell / 2) / cell);
+      const jMax = Math.ceil((box.max.y - 1 - cell / 2) / cell);
+      for (let i = iMin; i <= iMax; i++) {
+        for (let j = jMin; j <= jMax; j++) {
+          cells.set(`${String(i)},${String(j)},${String(top)}`, { x: i * cell + 0, y: j * cell + 0, z: top });
+        }
+      }
+    }
+  };
+  for (const m of machines) cover(m.boxes, m.position.z);
+  for (const a of standing.filter((s) => s.attachment)) {
+    const host = machines
+      .filter((m) => a.position.z >= m.position.z && a.position.z <= m.position.z + attachmentRise)
+      .map((m) => ({ m, d: Math.hypot(a.position.x - m.position.x, a.position.y - m.position.y) }))
+      .filter(({ d }) => d <= attachmentReach)
+      .sort((p, q) => p.d - q.d)[0]?.m;
+    if (host !== undefined) cover(a.boxes, host.position.z);
+  }
+  return [...cells.values()]
+    .filter((c) => {
+      const box: Box = {
+        min: { x: c.x - cell / 2, y: c.y - cell / 2, z: c.z - thickness },
+        max: { x: c.x + cell / 2, y: c.y + cell / 2, z: c.z },
+      };
+      return !taken(box);
+    })
+    .map((c) => ({ className, position: { x: c.x, y: c.y, z: c.z - thickness / 2 }, yaw: 0 as const }));
 }

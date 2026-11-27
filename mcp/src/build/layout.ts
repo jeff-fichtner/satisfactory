@@ -21,6 +21,7 @@ import {
   foundations,
   lightweightInstance,
   onFloor,
+  slabsUnder,
   snapToGrid,
   storeyGap,
   swatchInSave,
@@ -29,6 +30,7 @@ import {
   type Piece,
   type Side,
   type Slab,
+  type Standing,
 } from './floors.js';
 import {
   boxAt,
@@ -189,6 +191,8 @@ export interface Layout {
   addedGenerators: AddedGenerators | null;
   /** Why the grid's shortfall could not be covered, when it could not. */
   powerNote: string | null;
+  /** Why buildings placed off a floor stand on the ground rather than a slab, when they do. */
+  groundNote: string | null;
   /** Adds the layout to a parsed copy of the save it was planned on, taking its cost. */
   apply(save: SatisfactorySave): Additions;
 }
@@ -249,6 +253,11 @@ function extractorLegs(buildable: Buildable): Record<string, Property[]> {
       ]),
   );
 }
+
+/** The slab laid under buildings placed off a floor, and the buildings that ride on their machine's slab. */
+const slabClass = 'Build_Foundation_8x4_01_C';
+const slabThickness = 400;
+const attachmentCategories = new Set(['BuildableAttachmentSplitter', 'BuildableAttachmentMerger']);
 
 /** Foundations by thickness (cm), and the wall the builder puts round floors. */
 const foundationByThickness = new Map([
@@ -483,7 +492,7 @@ export function planPlacements(
     position: Vec3,
     heightFrom: string,
     node?: { id: string; purity: Purity },
-  ): void => {
+  ): PlannedBuilding => {
     const planned: PlannedBuilding = {
       ref: c.ref,
       className: c.building.className,
@@ -508,7 +517,9 @@ export function planPlacements(
     }
     if (node !== undefined) planned.node = node;
     buildings.push(planned);
+    return planned;
   };
+  const offFloor: PlannedBuilding[] = [];
 
   // Extractors on their nodes, and buildings placed by position.
   const taken = takenNodes(save);
@@ -526,7 +537,7 @@ export function planPlacements(
     if (at === undefined || 'onFloor' in at) continue;
     const resolved = resolvePoint(at, save, world);
     if (typeof resolved === 'string') refusals.push(`${c.ref}: ${resolved}`);
-    else place(c, resolved.position, resolved.heightFrom);
+    else offFloor.push(place(c, resolved.position, resolved.heightFrom));
   }
 
   // The floors, storey by storey, with the buildings standing on each.
@@ -542,6 +553,31 @@ export function planPlacements(
     floorHeightFrom = planned.heightFrom;
     for (const { checked: c, position } of planned.placed) {
       place(c, position, `floor ${String((c.request.at as FloorPoint).onFloor)}`);
+    }
+  }
+
+  // Everything placed off a floor stands on a slab of its own once foundations are unlocked;
+  // before that it stands on the ground, and the answer says so.
+  let groundNote: string | null = null;
+  if (offFloor.length > 0) {
+    if (unlocks.building(slabClass)) {
+      const existingPieces = existingBoxes(save, world).filter((e) => e.piece);
+      const standing: Standing[] = offFloor.map((b) => {
+        const attachment = attachmentCategories.has(catalog.buildings.get(b.className)?.category ?? '');
+        const box = footprint(b.buildable);
+        return {
+          position: b.position,
+          boxes: attachment && box !== undefined ? [placeBox(b.position, b.yaw, box)] : b.boxes,
+          attachment,
+        };
+      });
+      pieces.push(
+        ...slabsUnder(standing, slabClass, slabThickness, (box) =>
+          existingPieces.some((e) => overlaps(box, e.box)),
+        ),
+      );
+    } else {
+      groundNote = `${catalog.displayName(slabClass)} is not unlocked yet, so ${offFloor.map((b) => b.ref).join(', ')} ${offFloor.length === 1 ? 'stands' : 'stand'} on the ground.`;
     }
   }
 
@@ -653,6 +689,7 @@ export function planPlacements(
     power: connected.power,
     addedGenerators: null,
     powerNote,
+    groundNote,
     nodeResources: new Map(
       buildings.flatMap((b) => {
         const resource = b.node === undefined ? undefined : world.node(b.node.id)?.resource;

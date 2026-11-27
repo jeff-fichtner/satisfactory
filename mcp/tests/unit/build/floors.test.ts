@@ -6,12 +6,14 @@ import {
   addLightweight,
   foundations,
   lightweightInstance,
+  slabsUnder,
   snapToGrid,
   storeyGap,
   swatchInSave,
   topAbove,
   walls,
   type Slab,
+  type Standing,
 } from '../../../src/build/floors.js';
 import { planPlacements, type FloorRequest, type PlacementRequest } from '../../../src/build/layout.js';
 import { fixtureSave, sampleCatalog } from '../helpers/data.js';
@@ -178,5 +180,51 @@ describe('planning floors', () => {
       [{ ref: 'lost', type: 'Smelter', at: { onFloor: 1, x: 2, y: 2 } }],
     );
     expect(noSlab.refusals).toEqual(['lost: it stands on a floor, but the request has no floor.']);
+  });
+});
+
+describe('slabs under buildings off a floor', () => {
+  // A smelter 5 m wide and 10 m deep, as its solid footprint in the world.
+  const smelter = (x: number, y: number, z: number): Standing => ({
+    position: { x, y, z },
+    boxes: [{ min: { x: x - 250, y: y - 500, z }, max: { x: x + 250, y: y + 500, z: z + 850 } }],
+    attachment: false,
+  });
+  const splitter = (x: number, y: number, z: number): Standing => ({
+    position: { x, y, z },
+    boxes: [{ min: { x: x - 200, y: y - 200, z: z - 80 }, max: { x: x + 200, y: y + 200, z: z + 180 } }],
+    attachment: true,
+  });
+  const cells = (pieces: ReturnType<typeof slabsUnder>): number[][] =>
+    pieces.map((p) => [p.position.x, p.position.y, p.position.z]);
+
+  it('cover the grid cells under each machine, their tops at its base', () => {
+    expect(cells(slabsUnder([smelter(1200, 0, 300)], 'F', 400, () => false))).toEqual([
+      [800, -800, 100],
+      [800, 0, 100],
+      [800, 800, 100],
+      [1600, -800, 100],
+      [1600, 0, 100],
+      [1600, 800, 100],
+    ]);
+  });
+
+  it("cover a splitter at port height on its machine's slab, and leave one with no machine near uncovered", () => {
+    const pieces = slabsUnder(
+      [smelter(1200, 0, 300), splitter(1200, -1300, 400), splitter(9000, 0, 400)],
+      'F',
+      400,
+      () => false,
+    );
+    expect(cells(pieces).filter(([, y]) => y === -1600)).toEqual([
+      [800, -1600, 100],
+      [1600, -1600, 100],
+    ]);
+    expect(pieces).toHaveLength(8);
+  });
+
+  it('leave out cells where a foundation already stands', () => {
+    const pieces = slabsUnder([smelter(1200, 0, 300)], 'F', 400, (box) => box.min.x === 400);
+    expect(cells(pieces).map(([x]) => x)).toEqual([1600, 1600, 1600]);
   });
 });

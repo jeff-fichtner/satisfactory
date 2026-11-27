@@ -42,16 +42,59 @@ describe('planning placements', () => {
     expect(first?.heightFrom).toBe('the ground under the player');
     expect(first?.recipe?.path).toBe('/Game/FactoryGame/Recipes/Smelter/Recipe_IngotIron.Recipe_IngotIron_C');
     expect(second?.yaw).toBe(180);
-    expect(layout.counts).toEqual([{ className: 'Build_SmelterMk1_C', displayName: 'Smelter', count: 2 }]);
+    expect(layout.counts).toEqual([
+      { className: 'Build_SmelterMk1_C', displayName: 'Smelter', count: 2 },
+      {
+        className: 'Build_Foundation_8x4_01_C',
+        displayName: sampleCatalog().displayName('Build_Foundation_8x4_01_C'),
+        count: 6,
+      },
+    ]);
     expect(layout.powerMW).toBeCloseTo(8);
     expect(layout.cost).toEqual([
       { item: 'Desc_IronRod_C', amount: 10 },
       { item: 'Desc_Wire_C', amount: 16 },
+      { item: 'Desc_Cement_C', amount: 30 },
     ]);
     expect(layout.taken).toEqual([
       { item: 'Desc_IronRod_C', amount: 10, fromInventory: 10, fromDepot: 0 },
       { item: 'Desc_Wire_C', amount: 16, fromInventory: 16, fromDepot: 0 },
+      { item: 'Desc_Cement_C', amount: 30, fromInventory: 30, fromDepot: 0 },
     ]);
+  });
+
+  it('stands buildings placed off a floor on a slab of their own on the world grid, its top at their base', () => {
+    // Smelters 5 by 10 m, 20 and 26 m west of the player, one turned: two cells across, three deep.
+    const layout = plan([
+      { type: 'Smelter', at: { near: 'player', offset: { x: -20, y: 0 } } },
+      { type: 'Smelter', at: { near: 'player', offset: { x: -26, y: 0 } }, yaw: 180 },
+    ]);
+    const base = layout.buildings[0]?.position.z ?? 0;
+    expect(
+      layout.pieces.map((p) => [p.className, p.position.x % 800 === 0, p.position.y % 800 === 0]),
+    ).toEqual(Array.from({ length: 6 }, () => ['Build_Foundation_8x4_01_C', true, true]));
+    expect(new Set(layout.pieces.map((p) => p.position.z + 200))).toEqual(new Set([base]));
+    expect(layout.groundNote).toBeNull();
+  });
+
+  it('stands buildings on the ground, and says so, before foundations are unlocked', () => {
+    const layout = planPlacements(
+      {
+        save: fixtureSave('v12-tier1'),
+        catalog: sampleCatalog(),
+        world: sampleWorld(),
+        unlocks: {
+          recipes: new Set(),
+          building: (c) => !c.startsWith('Build_Foundation'),
+          recipe: () => true,
+        },
+      },
+      [{ ref: 'lone', type: 'Smelter', at: { near: 'player', offset: { x: -20, y: 0 } } }],
+    );
+    expect(layout.pieces).toEqual([]);
+    expect(layout.groundNote).toBe(
+      `${sampleCatalog().displayName('Build_Foundation_8x4_01_C')} is not unlocked yet, so lone stands on the ground.`,
+    );
   });
 
   it('draws less power from a machine clocked down', () => {

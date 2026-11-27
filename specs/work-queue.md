@@ -25,7 +25,7 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 
 1. ~~Power along rows (002 T059)~~ done: wires overhead along each row from poles at row ends, no pole
    in a walkway. Branch `002-builder`.
-2. Machines on foundations (002 T061). Branch `002-builder`.
+2. ~~Machines on foundations (002 T061)~~ done
 3. Conveyor lifts (002 T035). Branch `002-builder`.
 4. Belts square to the grid, lifted over or under walkways (002 T060). Branch `002-builder`.
 5. Walkways in rows, banks and goal lines (002 T057, T058). Branch `002-builder`.
@@ -42,3 +42,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 ## Done
 
 - 2026-11-26: power along rows (T059): poles in each row's own line, wires overhead.
+- 2026-11-26: machines on foundations (T061): a slab under anything placed off a floor; the plan answer now also reports added burners and why power or a slab could not be added.
