@@ -393,7 +393,12 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
         const { ref, bytes, save: raw } = await ctx.saves.snapshot(resolveSave(ctx, save));
         const world = ctx.world.forBuild(ref.buildVersion);
         const unlocks = unlocksOf(raw, ctx.catalog);
-        const plan = planProduction(ctx.catalog, unlocks, { item, ratePerMin, recipes });
+        const plan = planProduction(ctx.catalog, unlocks, {
+          item,
+          ratePerMin,
+          recipes,
+          resources: new Set(world.nodes.map((n) => n.resource)),
+        });
         const math = {
           stages: plan.stages.map((s) => ({
             item: ctx.catalog.displayName(s.item),

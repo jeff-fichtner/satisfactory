@@ -20,6 +20,8 @@ export interface GoalRequest {
   ratePerMin: number;
   /** Item → recipe to use for it, by class or display name. */
   recipes?: Record<string, string> | undefined;
+  /** Items always mined, never made: what resource nodes yield (the game also turns one ore into another). */
+  resources?: ReadonlySet<string> | undefined;
 }
 
 export interface Stage {
@@ -81,6 +83,7 @@ export function planProduction(catalog: Catalog, unlocks: Unlocks, goal: GoalReq
 
   /** The recipe for an item, or undefined when it is raw (no unlocked recipe makes it in a machine). */
   const recipeFor = (item: string): Recipe | undefined => {
+    if (goal.resources?.has(item) === true) return undefined;
     const chosen = overrides.get(item);
     if (chosen !== undefined) return chosen;
     const candidates = catalog

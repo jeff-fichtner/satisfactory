@@ -25,7 +25,7 @@ The MCP server lives in `mcp/` (`mcp/src/…`, `mcp/tests/…`); the new module 
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge `002-builder` into this branch after its multi-ingredient goal lines land (002 T046 remainder), and confirm `npm run check` is green in `mcp/`
+- [X] T001 Merge `002-builder` into this branch after its multi-ingredient goal lines land (002 T046 remainder), and confirm `npm run check` is green in `mcp/`
 
 ---
 
@@ -48,15 +48,15 @@ The MCP server lives in `mcp/` (`mcp/src/…`, `mcp/tests/…`); the new module 
 
 ### Tests for User Story 1
 
-- [ ] T004 [P] [US1] Write failing tests in `mcp/tests/unit/start/path.test.ts`: the needed recipes and buildings for a phase target; the minimal schematic set with prerequisites, the HUB gate and a phase delivery step for tiers not open (`data-model.md` UnlockStep.kind); no step whose removal leaves the target reachable; recipes needing fluids never chosen, and a target that needs them reported in `data-model.md` UnlockPath.blocked; the order rule (prerequisites first, then the step unlocking the making of most of the remaining costs, then tier, then cost — research R2); what cannot be reached named in `data-model.md` UnlockPath.blocked
-- [ ] T005 [P] [US1] Write failing tests in `mcp/tests/unit/start/parts.test.ts`: each step's parts with held (inventory, depot, containers), made per minute, still to make (`data-model.md` PartStatus.stillToMake, never below zero) and how (recipe and machine once unlocked by an earlier step, otherwise the craft bench)
+- [X] T004 [P] [US1] Write failing tests in `mcp/tests/unit/start/path.test.ts`: the needed recipes and buildings for a phase target; the minimal schematic set with prerequisites, the HUB gate and a phase delivery step for tiers not open (`data-model.md` UnlockStep.kind); no step whose removal leaves the target reachable; recipes needing fluids never chosen, and a target that needs them reported in `data-model.md` UnlockPath.blocked; the order rule (prerequisites first, then the step unlocking the making of most of the remaining costs, then tier, then cost — research R2); what cannot be reached named in `data-model.md` UnlockPath.blocked
+- [X] T005 [P] [US1] Write failing tests in `mcp/tests/unit/start/parts.test.ts`: each step's parts with held (inventory, depot, containers), made per minute, still to make (`data-model.md` PartStatus.stillToMake, never below zero) and how (recipe and machine once unlocked by an earlier step, otherwise the craft bench)
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Implement `mcp/src/start/path.ts` until T004 passes, reusing the advisor's progression and locked schematics: steps per `data-model.md` UnlockStep.kind, unreachable needs per `data-model.md` UnlockPath.blocked
-- [ ] T007 [US1] Implement `mcp/src/start/parts.ts` until T005 passes, reusing the advisor's stock and production rates, computing `data-model.md` PartStatus.stillToMake
-- [ ] T008 [US1] Implement the `unlock_path` tool in `mcp/src/tools/start.ts` (contract in `contracts/mcp-tools.md`; its target per `data-model.md` Target.kind), registered in `mcp/src/app.ts`, with a tool test in `mcp/tests/unit/tools/start.test.ts` and the read-only pass in `mcp/tests/unit/read-only.test.ts`
-- [ ] T009 [US1] Write the real-data test `mcp/tests/real/start.real.test.ts`: the path from the manual save `bot_test_251126-210940` to phase 1 against the installed game's data
+- [X] T006 [US1] Implement `mcp/src/start/path.ts` until T004 passes, reusing the advisor's progression and locked schematics: steps per `data-model.md` UnlockStep.kind, unreachable needs per `data-model.md` UnlockPath.blocked
+- [X] T007 [US1] Implement `mcp/src/start/parts.ts` until T005 passes, reusing the advisor's stock and production rates, computing `data-model.md` PartStatus.stillToMake
+- [X] T008 [US1] Implement the `unlock_path` tool in `mcp/src/tools/start.ts` (contract in `contracts/mcp-tools.md`; its target per `data-model.md` Target.kind), registered in `mcp/src/app.ts`, with a tool test in `mcp/tests/unit/tools/start.test.ts` and the read-only pass in `mcp/tests/unit/read-only.test.ts`
+- [X] T009 [US1] Write the real-data test `mcp/tests/real/start.real.test.ts`: the path from the manual save `bot_test_251126-210940` to phase 1 against the installed game's data
 
 **Checkpoint**: the user can ask what to unlock and in what order, with every part accounted for.
 

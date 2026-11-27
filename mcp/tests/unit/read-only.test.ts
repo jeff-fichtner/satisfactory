@@ -45,6 +45,7 @@ const calls: [string, Record<string, unknown>][] = [
   ['progression', { save: tier1 }],
   ['what_to_unlock', { save: tier1 }],
   ['game_info', { name: 'Iron Plate' }],
+  ['unlock_path', { save: tier1 }],
   ['buildable_types', { save: tier1 }],
   ['plan_placements', { save: tier1, placements: [smelterNearPlayer] }],
   ['plan_power_plant', { save: tier1, loadMW: 90, location: { near: 'player', offset: { x: 60, y: 60 } } }],
