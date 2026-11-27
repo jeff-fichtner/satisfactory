@@ -2,12 +2,21 @@ import { dirname } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { beltSamples } from '../build/belts.js';
+import { findBlueprint, listBlueprints, readBlueprint } from '../build/blueprints.js';
 import { rateDifferences } from '../build/checks.js';
 import { writeCopy } from '../build/copy.js';
 import { boxAt, footprint, overlaps, placeBox, solidBoxes, type Box } from '../build/geometry.js';
 import { layOutGoal, planProduction } from '../build/goal.js';
-import { bestGenerator, fuelPerMinute, isSupported, planPlacements, type Layout } from '../build/layout.js';
+import {
+  bestGenerator,
+  fuelPerMinute,
+  isSupported,
+  planPlacements,
+  resolvePoint,
+  type Layout,
+} from '../build/layout.js';
 import { previewSvg, renderPng } from '../build/preview.js';
+import { stampOf } from '../build/stamp.js';
 import { unlocksOf } from '../build/unlocks.js';
 import { isCopyFileName } from '../save/copies.js';
 import { classOf, parseSaveBytes, readSave, type RawSave } from '../save/parse.js';
@@ -507,6 +516,94 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
               fitsOneBelt: f.perMinute <= speed,
             })),
           },
+        });
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'list_blueprints',
+    {
+      title: 'List blueprints',
+      description:
+        "The user's blueprints: the game's blueprint folder, one place per session, and the repo's library (library, wip, imported). Each by key (place/name); stamp one with plan_stamp by its name or key.",
+      inputSchema: {
+        match: z.string().optional().describe('Only keys containing this text (any case).'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    ({ match }) => {
+      try {
+        const wanted = match?.toLowerCase();
+        const keys = listBlueprints(ctx.config.blueprintDir, ctx.config.repoBlueprints)
+          .map((b) => b.key)
+          .filter((k) => wanted === undefined || k.toLowerCase().includes(wanted))
+          .sort((a, b) => a.localeCompare(b));
+        return ok(`${String(keys.length)} blueprints${match === undefined ? '' : ` matching "${match}"`}.`, {
+          count: keys.length,
+          blueprints: keys.slice(0, 500),
+        });
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'plan_stamp',
+    {
+      title: 'Plan stamp',
+      description:
+        "Plans one of the user's blueprints placed into a copy, without writing anything. The blueprint's centre goes to the point given, moved onto the world grid so its foundations sit on the grid's cells, turned by quarter turns. Its machines keep their recipes and clock speeds, its belts, lifts and wires their shapes and joins, its foundations and walls their places; nothing is added round it (no slabs, walkways or power to a grid). A type the builder cannot make refuses the plan by name; leave it out to stamp the rest. Checked against what the save has unlocked, what is already built and what the player holds. Returns a layout id for build, with pictures.",
+      inputSchema: {
+        save: saveArg,
+        blueprint: z
+          .string()
+          .describe("The blueprint's name, or place/name when the name is in several places."),
+        at: point,
+        yaw: z
+          .union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)])
+          .optional()
+          .describe('Quarter turns, degrees clockwise seen from above; default 0.'),
+        leaveOut: z
+          .array(z.string())
+          .max(50)
+          .optional()
+          .describe(
+            'Types to leave out (class or display names), such as signs or beams the builder cannot make.',
+          ),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ save, blueprint, at, yaw, leaveOut }) => {
+      try {
+        const file = findBlueprint(ctx.config.blueprintDir, ctx.config.repoBlueprints, blueprint);
+        const bp = readBlueprint(file);
+        const { ref, bytes, save: raw } = await ctx.saves.snapshot(resolveSave(ctx, save));
+        const world = ctx.world.forBuild(ref.buildVersion);
+        const origin = resolvePoint(at, raw, world);
+        if (typeof origin === 'string') throw new Error(origin);
+        const plan = stampOf(bp, ctx.catalog, { at: origin.position, yaw: yaw ?? 0, leaveOut });
+        const layout = planPlacements(
+          { save: raw, catalog: ctx.catalog, world },
+          plan.placements,
+          undefined,
+          {
+            structures: plan.structures,
+            given: plan.given,
+            slabs: false,
+          },
+        );
+        layout.refusals.unshift(...plan.refusals);
+        const id = ctx.layouts.add(layout, ref, bytes);
+        return layoutAnswer(ctx, id, layout, raw, world, ref, {
+          blueprint: file.key,
+          description: bp.config.description,
+          origin: metres(plan.origin),
+          heightFrom: origin.heightFrom,
+          leftOut: plan.leftOut.map((l) => ({ type: ctx.catalog.displayName(l.className), count: l.count })),
         });
       } catch (error) {
         return fail(error);

@@ -31,7 +31,7 @@ describe('WorldStore', () => {
     expect(world.collectibles).toHaveLength(5);
     expect(world.pickups).toHaveLength(2);
     expect(world.phases.map((p) => p.phase)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(world.buildables).toHaveLength(18);
+    expect(world.buildables).toHaveLength(22);
     expect(world.problems).toEqual([expect.stringContaining('BP_DropPod2: linked debris')]);
   });
 

@@ -59,6 +59,16 @@ const calls: [string, Record<string, unknown>][] = [
       location: { near: 'player', offset: { x: 60, y: 60 } },
     },
   ],
+  ['list_blueprints', {}],
+  [
+    'plan_stamp',
+    {
+      save: tier1,
+      blueprint: 'Bus 1',
+      at: { near: 'player', offset: { x: 0, y: 80 } },
+      leaveOut: ['Stackable Conveyor Pole'],
+    },
+  ],
 ];
 
 describe('the server changes game data only by writing a builder copy', () => {

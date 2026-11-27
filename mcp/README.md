@@ -73,6 +73,13 @@ Layouts put walking room and tidiness first:
   at least as much (new lines south of it on its intake, its miner turned up, burners added to its
   bank when its grid falls short), and standing outposts gain the floor, walls or roof they lack
   once unlocked, unless part was changed by hand or something stands in the way.
+- `list_blueprints` lists your blueprints, in the game's blueprint folder (one place per session)
+  and the repo's library; `plan_stamp` places one by name at a point and quarter turn, moved onto
+  the world grid. Its machines keep their recipes and clock speeds, its belts, lifts and wires
+  their shapes and joins, its foundations and walls their places, whatever game version saved it;
+  nothing is added round it. A type the builder cannot make yet (signs, beams, conveyor poles,
+  floor holes for lifts) refuses the plan by name until you leave it out. A name in several places
+  with different contents is refused until you name the place (`place/name`).
 - `build` writes a planned layout into a copy.
 
 Planning writes nothing; it returns the layout (every building, belts, power drawn and supplied,
@@ -94,7 +101,8 @@ view. A layout with refusals or shortfalls cannot be built. Planning again gives
 
 ### What the builder does not do yet
 
-Pipes and fluids (so no coal generators), stamping blueprints, machines that take three or more
+Pipes and fluids (so no coal generators), blueprint signs, beams, conveyor poles and lift floor
+holes, machines that take three or more
 ingredients, lines faster than one belt, miners for `plan_goal` lines, raised walkways, and
 lifting a belt over a walkway rather than refusing it. It adds;
 it never removes or moves what is already built. It does not know the terrain: heights come from

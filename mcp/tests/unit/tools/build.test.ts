@@ -1,8 +1,9 @@
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readSave } from '../../../src/save/parse.js';
 import { connect } from '../helpers/client.js';
-import { buildEnv } from '../helpers/env.js';
+import { buildEnv, fixturesDir } from '../helpers/env.js';
 import { writeWorld } from '../helpers/world.js';
 
 // v12-tier1.sav is "space elevator next day air_120826-225210" (build 502094, Tier 1). Its
@@ -248,6 +249,73 @@ describe('build tools', () => {
     expect([plant.type, plant.count, plant.MW]).toEqual(['Biomass Burner', 3, 90]);
     expect(plant.fuelPerMinute).toContainEqual(
       expect.objectContaining({ item: 'Solid Biofuel', perMinute: 12 }),
+    );
+  });
+
+  it("list the user's blueprints by place and name", async () => {
+    const answer = await server.call('list_blueprints', { match: 'iron' });
+    expect(answer.isError, answer.text).toBe(false);
+    expect(answer.data).toMatchObject({
+      count: 2,
+      blueprints: ['grass_1.1/120 Iron Rod-Plate', 'grass_1.11/120 Iron Rod-Plate'],
+    });
+  });
+
+  it('stamp a blueprint near the player, leaving out what the builder cannot make', async () => {
+    const refused = await server.call('plan_stamp', { save: tier1, blueprint: 'Bus 1', at: near(40) });
+    expect((refused.data as unknown as PlannedAnswer).refusals[0]).toMatch(
+      /^the blueprint holds 6 Stackable Conveyor Pole \(Build_ConveyorPoleStackable_C\)/,
+    );
+    expect((refused.data as unknown as PlannedAnswer).buildable).toBe(false);
+    const answer = await server.call('plan_stamp', {
+      save: tier1,
+      blueprint: 'Bus 1',
+      at: near(0, 80),
+      yaw: 90,
+      leaveOut: ['Stackable Conveyor Pole'],
+    });
+    expect(answer.isError, answer.text).toBe(false);
+    const data = answer.data as unknown as PlannedAnswer & {
+      blueprint: string;
+      leftOut: { type: string; count: number }[];
+      counts: { className: string; count: number }[];
+    };
+    expect([data.blueprint, data.leftOut, data.refusals]).toEqual([
+      'grass_1.11/Bus 1',
+      [{ type: 'Stackable Conveyor Pole', count: 6 }],
+      [],
+    ]);
+    expect(data.counts.map((c) => [c.className, c.count])).toEqual(
+      expect.arrayContaining([
+        ['Build_Foundation_8x1_01_C', 16],
+        ['Build_ConveyorBeltMk1_C', 3],
+      ]),
+    );
+  });
+
+  it('take a name found in several places with the same contents as one blueprint, and ask which when they differ', async () => {
+    const same = await server.call('plan_stamp', {
+      save: tier1,
+      blueprint: '120 Iron Rod-Plate',
+      at: near(0, 80),
+    });
+    expect(same.isError, same.text).toBe(false);
+    expect((same.data as { blueprint: string }).blueprint).toBe('grass_1.1/120 Iron Rod-Plate');
+    const library = join(env.env.SATISFACTORY_REPO_BLUEPRINTS ?? '', 'library');
+    mkdirSync(library);
+    for (const ext of ['sbp', 'sbpcfg'])
+      copyFileSync(
+        join(fixturesDir, 'blueprints', 'grass_1.11', `4x4 Rotor 5pm.${ext}`),
+        join(library, `Assembler LTR mk3.${ext}`),
+      );
+    const differ = await server.call('plan_stamp', {
+      save: tier1,
+      blueprint: 'Assembler LTR mk3',
+      at: near(0, 80),
+    });
+    expect(differ.isError).toBe(true);
+    expect(differ.text).toContain(
+      '"Assembler LTR mk3" is in several places with different contents: grass_1.11/Assembler LTR mk3, library/Assembler LTR mk3. Name one as place/name.',
     );
   });
 

@@ -2679,6 +2679,136 @@
       "clearance": []
     },
     {
+      "className": "Build_ConveyorBeltMk2_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk2/Build_ConveyorBeltMk2.Build_ConveyorBeltMk2_C",
+      "components": [
+        {
+          "name": "ConveyorAny0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
+        },
+        {
+          "name": "ConveyorAny1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
+        }
+      ],
+      "clearance": []
+    },
+    {
+      "className": "Build_ConveyorBeltMk4_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk4/Build_ConveyorBeltMk4.Build_ConveyorBeltMk4_C",
+      "components": [
+        {
+          "name": "ConveyorAny0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
+        },
+        {
+          "name": "ConveyorAny1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
+        }
+      ],
+      "clearance": []
+    },
+    {
+      "className": "Build_ConveyorLiftMk2_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk2/Build_ConveyorLiftMk2.Build_ConveyorLiftMk2_C",
+      "components": [
+        {
+          "name": "ConveyorAny0",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
+        },
+        {
+          "name": "ConveyorAny1",
+          "kind": "port",
+          "componentClass": "FGFactoryConnectionComponent",
+          "native": true,
+          "position": null,
+          "yaw": null,
+          "direction": null,
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
+        }
+      ],
+      "clearance": []
+    },
+    {
+      "className": "Build_PowerPoleWall_C",
+      "classPath": "/Game/FactoryGame/Buildable/Factory/PowerPoleWall/Build_PowerPoleWall.Build_PowerPoleWall_C",
+      "components": [
+        {
+          "name": "PowerConnection",
+          "kind": "power",
+          "componentClass": "FGPowerConnectionComponent",
+          "native": false,
+          "position": {
+            "x": 80,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 0,
+          "direction": null,
+          "maxLinks": 4,
+          "feet": null,
+          "maxLegLength": null
+        }
+      ],
+      "clearance": [
+        {
+          "min": {
+            "x": 10.52,
+            "y": -28.28,
+            "z": -28.28
+          },
+          "max": {
+            "x": 100.16,
+            "y": 28.28,
+            "z": 28.28
+          },
+          "kind": "soft"
+        }
+      ]
+    },
+    {
       "className": "Build_ConveyorAttachmentSplitter_C",
       "classPath": "/Game/FactoryGame/Buildable/Factory/CA_Splitter/Build_ConveyorAttachmentSplitter.Build_ConveyorAttachmentSplitter_C",
       "components": [
