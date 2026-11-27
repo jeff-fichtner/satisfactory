@@ -171,6 +171,8 @@ export interface GoalLayout {
   rawFeeds: RawFeed[];
   /** The first raw feed's point, for lines of one resource. */
   feedAt: { x: number; y: number } | null;
+  /** The space the layout takes, walkways included: metres east and south of the location. */
+  extent: { west: number; east: number; north: number; south: number };
   refusals: string[];
 }
 
@@ -261,7 +263,11 @@ export function layOutGoal(
   catalog: Catalog,
   world: World,
   location: Point,
-  options: { floor: boolean; mark: number },
+  options: {
+    floor: boolean;
+    mark: number;
+    /** Put before every name the layout gives, to keep two layouts in one plan apart. */ prefix?: string;
+  },
 ): GoalLayout {
   const empty = (refusals: string[]): GoalLayout => ({
     rows: [],
@@ -270,6 +276,7 @@ export function layOutGoal(
     floor: undefined,
     rawFeeds: [],
     feedAt: null,
+    extent: { west: 0, east: 0, north: 0, south: 0 },
     refusals,
   });
   const root = treeOf(plan, catalog);
@@ -278,7 +285,7 @@ export function layOutGoal(
   const refusals: string[] = [];
   const used = new Map<string, number>();
   const refFor = (item: string): string => {
-    const base = `${catalog.displayName(item)} line`;
+    const base = `${options.prefix ?? ''}${catalog.displayName(item)} line`;
     const n = (used.get(base) ?? 0) + 1;
     used.set(base, n);
     return n === 1 ? base : `${base} ${String(n)}`;
@@ -380,10 +387,15 @@ export function layOutGoal(
   };
   const rows = tree.rows.map(({ row, x, y }) => ({ ...row, at: at(x, y) }));
   const placements: PlacementRequest[] = [
-    { ref: 'output box', type: 'Build_StorageContainerMk1_C', at: at(containerX, tree.outY), yaw: 270 },
+    {
+      ref: `${options.prefix ?? ''}output box`,
+      type: 'Build_StorageContainerMk1_C',
+      at: at(containerX, tree.outY),
+      yaw: 270,
+    },
   ];
   const links: LinkRequest[] = [
-    { from: tree.output, to: 'output box', fromPort: 'Output1', mark: options.mark },
+    { from: tree.output, to: `${options.prefix ?? ''}output box`, fromPort: 'Output1', mark: options.mark },
   ];
   const rawFeeds = tree.raw.map((f) => ({ ...f, at: { x: f.at.x + ox, y: f.at.y + oy, z: f.at.z } }));
   const floor: FloorRequest | undefined = options.floor
@@ -400,6 +412,7 @@ export function layOutGoal(
     floor,
     rawFeeds,
     feedAt: firstFeed === undefined ? null : { x: firstFeed.at.x, y: firstFeed.at.y },
+    extent: { west: margin.x, east: east + ox, north: margin.y, south: tree.south + oy },
     refusals: [],
   };
 }

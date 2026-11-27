@@ -91,12 +91,12 @@ The MCP server lives in `mcp/` (`mcp/src/…`, `mcp/tests/…`); the new module 
 
 ### Tests for User Story 3
 
-- [ ] T015 [P] [US3] Write failing tests in `mcp/tests/unit/start/sites.test.ts`: lines only for the step's needs beyond the save's production at the rate for the time to finish (`data-model.md` StarterLine.ratePerMin); more machines on an existing line rather than a second line where its row has room; each line ending in a storage container (`data-model.md` StarterLine.container); the site's production placed on the far side of its outpost from its nodes; a burner bank sized for the site fed from a fuel box, with fuel per hour (`data-model.md` SitePower.fuelPerHour); no belts between sites
+- [X] T015 [P] [US3] Write failing tests in `mcp/tests/unit/start/sites.test.ts`: lines only for the step's needs beyond the save's production at the rate for the time to finish (`data-model.md` StarterLine.ratePerMin); more machines on an existing line rather than a second line where its row has room; each line ending in a storage container (`data-model.md` StarterLine.container); the site's production placed on the far side of its outpost from its nodes; a burner bank sized for the site fed from a fuel box, with fuel per hour (`data-model.md` SitePower.fuelPerHour); no belts between sites
 - [ ] T016 [P] [US3] Write failing tests in `mcp/tests/unit/start/plan.test.ts`: the next step's sites as one builder request and one layout, refusals and shortfalls passed through, and the notes (what outposts gain later, fuel per box)
 
 ### Implementation for User Story 3
 
-- [ ] T017 [US3] Implement `mcp/src/start/sites.ts` until T015 passes, using the builder's goal lines, rows, banks and walkways: `data-model.md` StarterLine.ratePerMin, StarterLine.container and SitePower.fuelPerHour; lines side by side on one storey (storeys only from a floor request the user makes)
+- [X] T017 [US3] Implement `mcp/src/start/sites.ts` until T015 passes, using the builder's goal lines, rows, banks and walkways: `data-model.md` StarterLine.ratePerMin, StarterLine.container and SitePower.fuelPerHour; lines side by side on one storey (storeys only from a floor request the user makes)
 - [ ] T018 [US3] Implement `mcp/src/start/plan.ts` until T016 passes
 - [ ] T019 [US3] Implement the `plan_next_step` tool in `mcp/src/tools/start.ts` (contract in `contracts/mcp-tools.md`), with a tool test that plans a step on the new-run and Tier 1 fixtures in under 30 s, builds it into a temporary folder and reads its production back, and the read-only pass
 - [ ] T020 [US3] Manual: the user loads a step's copy and confirms the lines run into their containers, the walkways are clear and the burners run once the fuel box is filled

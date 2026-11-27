@@ -192,6 +192,8 @@ export interface Layout {
   wires: PlannedWire[];
   /** The power grid the layout is strung to, when it asks for power. */
   power: PowerReport | null;
+  /** Every grid strung to, when the request names several sources. */
+  powers: PowerReport[];
   /** The resource of each node an extractor of the layout sits on. */
   nodeResources: Map<string, string>;
   /** Generators added beside the grid's own to cover its shortfall. */
@@ -215,7 +217,8 @@ export interface PlanContext {
 /** Belts between buildings and power for them. */
 export interface ConnectionsRequest {
   links?: LinkRequest[] | undefined;
-  power?: PowerRequest | undefined;
+  /** Power for the machines: one source, or several each stringing the buildings it names. */
+  power?: PowerRequest | PowerRequest[] | undefined;
   rows?: RowRequest[] | undefined;
   banks?: BankRequest[] | undefined;
   /** Foundations, walls and roofs to place as given, beside any floor (an outpost's own shell). */
@@ -656,7 +659,7 @@ export function planPlacements(
 
   // A grid that falls short gets generators beside its own, until a power plant exists.
   let powerNote: string | null = null;
-  const power = connections.power;
+  const power = Array.isArray(connections.power) ? undefined : connections.power;
   if (
     power !== undefined &&
     power.addGenerators !== false &&
@@ -779,6 +782,7 @@ export function planPlacements(
     poles: connected.poles,
     wires: connected.wires,
     power: connected.power,
+    powers: connected.powers,
     addedGenerators: null,
     powerNote,
     groundNote,

@@ -40,6 +40,8 @@ export interface PowerRequest {
    * dedicated power plant exists, power comes from it instead.
    */
   addGenerators?: boolean | undefined;
+  /** Only these buildings of the request (by ref) are strung to this source; default every one. */
+  only?: string[] | undefined;
 }
 
 /** A building of the layout, as connections see it. */
@@ -112,7 +114,9 @@ export interface Connections {
   joints: Map<string, string>;
   /** Wires to list: a power connection's object path → the wires it gains. */
   wiresOf: Map<string, string[]>;
+  /** The first grid strung to, and every one. */
   power: PowerReport | null;
+  powers: PowerReport[];
   refusals: string[];
 }
 
@@ -154,7 +158,7 @@ export function planConnections(
   ctx: ConnectContext,
   planned: Endpoint[],
   links: LinkRequest[],
-  power: PowerRequest | undefined,
+  power: PowerRequest | PowerRequest[] | undefined,
 ): Connections {
   const { save, world, catalog } = ctx;
   const refusals: string[] = [];
@@ -307,16 +311,27 @@ export function planConnections(
     belts.push({ ref: label, className, name, shape: route, from: fromPath, to: toPath });
   }
 
-  const wiring = power === undefined ? undefined : planPower(ctx, planned, power, resolve);
-  if (wiring !== undefined) refusals.push(...wiring.refusals);
+  const requests = power === undefined ? [] : Array.isArray(power) ? power : [power];
+  const wirings = requests.map((r) =>
+    planPower(
+      ctx,
+      r.only === undefined
+        ? planned
+        : planned.filter((e) => r.only?.includes(e.ref) === true || e.ref === r.from),
+      r,
+      resolve,
+    ),
+  );
+  for (const w of wirings) refusals.push(...w.refusals);
   return {
     belts,
     lifts,
-    poles: wiring?.poles ?? [],
-    wires: wiring?.wires ?? [],
+    poles: wirings.flatMap((w) => w.poles),
+    wires: wirings.flatMap((w) => w.wires),
     joints,
-    wiresOf: wiring?.wiresOf ?? new Map<string, string[]>(),
-    power: wiring?.report ?? null,
+    wiresOf: new Map(wirings.flatMap((w) => [...w.wiresOf])),
+    power: wirings[0]?.report ?? null,
+    powers: wirings.flatMap((w) => (w.report === null ? [] : [w.report])),
     refusals,
   };
 }
