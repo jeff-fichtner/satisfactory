@@ -324,9 +324,9 @@ describe('power', () => {
     ]);
   });
 
-  it('strings wires no longer than 25 m', () => {
-    expect(wireBetween({ x: 0, y: 0, z: 0 }, { x: 3000, y: 0, z: 0 })).toBe(
-      'the wire would be 30.0 m long; the builder strings wires up to 25 m',
+  it("strings wires no longer than 100 m, the game's own limit", () => {
+    expect(wireBetween({ x: 0, y: 0, z: 0 }, { x: 12000, y: 0, z: 0 })).toBe(
+      'the wire would be 120.0 m long; the builder strings wires up to 100 m',
     );
     const wire = wireBetween({ x: 100, y: 0, z: 700 }, { x: 0, y: 0, z: 480 });
     expect(wire).toMatchObject({

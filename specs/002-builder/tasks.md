@@ -140,7 +140,7 @@ advisor's rates on the copy match the plan. Once, the user loads it and sees ite
 
 ### Implementation for User Story 3
 
-- [ ] T038 [US3] (in part: belts.ts and links in plan_placements) Implement `mcp/src/build/belts.ts` and accept `links` in `plan_placements` until T035 passes
+- [X] T038 [US3] Implement `mcp/src/build/belts.ts` and accept `links` in `plan_placements` until T035 passes
 - [X] T039 [US3] Implement `mcp/src/build/power.ts`, accept `power` in `plan_placements`, and add `plan_power_plant` to `mcp/src/tools/build.ts` until T036 passes
 - [X] T040 [US3] Implement extractors on nodes in `mcp/src/build/layout.ts` until T037 passes
   - Extractors stand 2 m above their node (the user's miners in v12-tier1 stand 1.9 to 2 m above theirs).

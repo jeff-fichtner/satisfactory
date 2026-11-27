@@ -8,6 +8,7 @@ what the work did meanwhile.
 
 | # | Added | What | Meanwhile |
 |---|---|---|---|
+| G6 | 2026-11-27 | Load `bot_test AI 5` (session `bot_test`). About 20 m west of where you last stood: the miner on node 153 turned to face east, away from the mountain; a lift carrying its ore 3 m up onto a slab; a row of two smelters, each fed by a splitter on one belt, their outputs joined through mergers into a storage container; a burner (100 biofuel, for this test) powering everything through poles standing in each row's own line. Does the lift carry ore up? Do ingots reach the container? Does the slab sit sensibly against the ground, and do the poles and wires keep the walkway along the row clear? (The lift's foot hangs about 2 m above the ground at the miner, since the builder doesn't know the ground there.) Only for looking (unlocks treated as bought). | Belts square to the grid and walkways go ahead; they build on these lifts, slabs and poles. |
 
 ## Decisions
 
@@ -42,6 +43,7 @@ Calls made during the autonomous run (from 2026-11-26) that you may want to revi
 | A2 | 2026-11-26 | Where a row's power poles stand | In the row's own line: one 50 cm past each end, and one in a gap between machines only where the end poles cannot reach every machine (a Mk.1 pole feeds two machines and passes the line on). A row short enough for one pole gets it at the end nearer the power. Machines side by side (same facing and height, at most 3 m apart) count as a row | Wall outlets (rows have no walls beside them yet; they come with walled floors); a pole behind every pair of machines |
 | A3 | 2026-11-26 | What stands under a building placed off a floor | A slab of 4 m foundations on the world grid, its top at the building's base, covering the grid cells under it and under its row's splitters and mergers; cells where a foundation already stands are left out. Every 8 m cell costs 5 concrete (all thicknesses cost the same), so a lone 5 × 10 m machine can need 6 cells. Before foundations are unlocked, buildings stand on the ground and the answer says so | Moving machines onto the grid so they need fewer cells (it would move what you asked for by up to 4 m); refusing until foundations are unlocked |
 | A4 | 2026-11-26 | When a belt goes through a lift, and where the lift stands | A link whose ends differ in height by 2 m or more goes through a lift; less, and the belt slopes. The lift stands 4 m out along the output it is fed from, turned to face back at it (a 2 m belt runs straight in), whole metres tall from 2 m to 48 m, its output turned toward the input it feeds. Heights and limits come from your saves (1.5 to 48 m in half-metre steps), since the game files leave them to native code | Half-metre lift heights; sloping every belt regardless of height |
+| A5 | 2026-11-27 | How long a wire the builder strings | Up to 100 m, the game's own limit (your saves have wires between poles up to exactly 100 m; the game files leave the limit to native code). Each 25 m or part costs one wire, as the game charges | The 25 m cap the builder had |
 
 ## Notes (no answer needed)
 

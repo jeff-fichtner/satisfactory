@@ -11,10 +11,11 @@ import type { Vec3, WireInstance } from './props.js';
  */
 
 /**
- * The longest wire the builder strings. The game files do not hold the game's own limit; the
- * user's saves have wires up to 300 m between power towers, so 25 m is well inside it.
+ * The longest wire the builder strings: the game's own limit for wires between poles and
+ * buildings. The game files leave it to native code; the user's saves have such wires up to
+ * exactly 100 m (and up to 300 m between power towers, which the builder does not place).
  */
-export const maxWireLength = 2500;
+export const maxWireLength = 10000;
 
 export interface WireShape {
   /** The wire's position: its target end. */
