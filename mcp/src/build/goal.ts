@@ -5,7 +5,7 @@ import type { World } from '../world/world.js';
 import type { LinkRequest } from './connect.js';
 import { footprint } from './geometry.js';
 import type { FloorPoint, FloorRequest, PlacementRequest, Point } from './layout.js';
-import type { RowRequest } from './rows.js';
+import { rowShape, type RowRequest } from './rows.js';
 import type { Unlocks } from './unlocks.js';
 
 /**
@@ -150,26 +150,108 @@ export function planProduction(catalog: Catalog, unlocks: Unlocks, goal: GoalReq
   return { stages, raw, refusals };
 }
 
-/** The rows, container and belts of a plan laid out as one line, and the floor under it. */
+/** Where a raw resource feeds a line: the row and splitter that take it, and the splitter's input (metres from the location). */
+export interface RawFeed {
+  row: string;
+  splitter: string;
+  item: string;
+  at: { x: number; y: number; z: number };
+}
+
+/** The rows, container and belts of a plan laid out as a tree of rows, and the floor under it. */
 export interface GoalLayout {
   rows: RowRequest[];
   placements: PlacementRequest[];
   links: LinkRequest[];
   floor: FloorRequest | undefined;
-  /** Where the first row's feed starts, for the raw input: metres from the location. */
+  /** Where raw resources feed in, one for each ingredient a row takes straight from a resource. */
+  rawFeeds: RawFeed[];
+  /** The first raw feed's point, for lines of one resource. */
   feedAt: { x: number; y: number } | null;
   refusals: string[];
 }
 
-/** Metres between one row's last machine and the next row's first, for the square belt between them. */
+/** Metres between the rows feeding a row and the row itself, for the belts between them. */
 const rowGap = 14;
-/** How far in from the floor's north-west edge the line starts: far enough south for the walkway along its splitters. */
-const margin = { x: 6, y: 15 };
+/** Metres between a second ingredient's rows and the first's. */
+const blockGap = 2;
+/** How far in from the floor's north-west edge the line stands, past its walkways. */
+const margin = { x: 6, y: 3 };
+/** A walkway runs 0.5 m past a row's splitters and is 4 m wide; a splitter reaches 2 m. */
+const laneReach = 2 + 0.5 + 4;
+
+/** A stage of the tree: one row making one item for the row it feeds. */
+interface TreeNode {
+  item: string;
+  recipe: string;
+  machine: string;
+  machines: number;
+  clockSpeed: number;
+  children: (TreeNode | { raw: string })[];
+}
+
+/** The plan as a tree from the target down, each branch with its own rows at its own rate. */
+function treeOf(plan: ProductionPlan, catalog: Catalog): TreeNode | undefined {
+  const stageOf = new Map(plan.stages.map((s) => [s.item, s]));
+  const build = (item: string, rate: number): TreeNode | { raw: string } => {
+    const stage = stageOf.get(item);
+    const recipe = stage === undefined ? undefined : catalog.recipes.get(stage.recipe.className);
+    if (stage === undefined || recipe === undefined) return { raw: item };
+    const rates = perMinute(recipe);
+    const each = rates.products.find((p) => p.item === item)?.amount ?? 0;
+    const machines = Math.ceil(rate / each - 1e-9);
+    const clockSpeed = rate / (machines * each);
+    return {
+      item,
+      recipe: recipe.className,
+      machine: stage.machine,
+      machines,
+      clockSpeed,
+      children: rates.ingredients.map((g) => build(g.item, g.amount * machines * clockSpeed)),
+    };
+  };
+  const target = plan.stages[0];
+  if (target === undefined) return undefined;
+  const root = build(target.item, target.perMinute);
+  return 'raw' in root ? undefined : root;
+}
+
+/** A laid-out part of the tree, in metres in its own frame. */
+interface Block {
+  rows: { row: RowRequest; x: number; y: number }[];
+  raw: RawFeed[];
+  west: number;
+  east: number;
+  north: number;
+  south: number;
+  output: string;
+  /** The y of its last row, which the row it feeds stands level with. */
+  rowY: number;
+  /** The y of its last row's output line. */
+  outY: number;
+}
+
+function shift(block: Block, dx: number, dy: number): Block {
+  return {
+    rows: block.rows.map((r) => ({ ...r, x: r.x + dx, y: r.y + dy })),
+    raw: block.raw.map((f) => ({ ...f, at: { ...f.at, x: f.at.x + dx, y: f.at.y + dy } })),
+    west: block.west + dx,
+    east: block.east + dx,
+    north: block.north + dy,
+    south: block.south + dy,
+    output: block.output,
+    rowY: block.rowY + dy,
+    outY: block.outY + dy,
+  };
+}
 
 /**
- * Lays out a plan as rows side by side from west to east, the stage nearest the raw resources
- * first, each row's output belt curving north into the next row's feed, and the target's output
- * into a storage container. On a floor, the line stands on one slab sized to it.
+ * Lays out a plan as a tree of rows, the target's row last: the rows making a row's first
+ * ingredient stand to its west, level with it, their output belt turning square into its first feed; the rows
+ * making a second ingredient stand north of those, ending level with them, their belt rising
+ * through a lift to the row's second feed. Each branch has its own rows, so every row feeds one
+ * row. The target's output goes into a storage container east of its row; ingredients taken
+ * straight from a resource are left open as raw feeds. On a floor, it all stands on one slab.
  */
 export function layOutGoal(
   plan: ProductionPlan,
@@ -178,85 +260,143 @@ export function layOutGoal(
   location: Point,
   options: { floor: boolean; mark: number },
 ): GoalLayout {
-  const refusals: string[] = [];
-  const stages = [...plan.stages].reverse();
-  for (const [i, s] of stages.entries()) {
-    const recipe = catalog.recipes.get(s.recipe.className);
-    if (recipe === undefined) continue;
-    if (recipe.ingredients.length !== 1) {
-      refusals.push(
-        `the builder lays out lines whose machines take one ingredient; ${recipe.displayName} takes ${String(recipe.ingredients.length)}.`,
-      );
-    }
-    const next = stages[i + 1];
-    if (
-      next !== undefined &&
-      !catalog.recipes.get(next.recipe.className)?.ingredients.some((g) => g.item === s.item)
-    ) {
-      refusals.push(
-        `the builder lays out one line, each stage feeding the next; ${s.recipe.displayName} does not feed ${next.recipe.displayName}.`,
-      );
-    }
-  }
-  if (stages.length === 0) refusals.push('the plan has no stages to lay out.');
-  if (refusals.length > 0)
-    return { rows: [], placements: [], links: [], floor: undefined, feedAt: null, refusals };
+  const empty = (refusals: string[]): GoalLayout => ({
+    rows: [],
+    placements: [],
+    links: [],
+    floor: undefined,
+    rawFeeds: [],
+    feedAt: null,
+    refusals,
+  });
+  const root = treeOf(plan, catalog);
+  if (root === undefined) return empty(['the plan has no stages to lay out.']);
 
-  const at = (x: number, y: number): Point | FloorPoint => {
-    if (options.floor) return { onFloor: 1, x, y };
-    if ('near' in location) {
-      const o = location.offset ?? { x: 0, y: 0 };
-      return { near: location.near, offset: { x: o.x + x, y: o.y + y, z: o.z ?? 0 } };
-    }
-    return { x: location.x + x, y: location.y + y, z: location.z ?? 0 };
+  const refusals: string[] = [];
+  const used = new Map<string, number>();
+  const refFor = (item: string): string => {
+    const base = `${catalog.displayName(item)} line`;
+    const n = (used.get(base) ?? 0) + 1;
+    used.set(base, n);
+    return n === 1 ? base : `${base} ${String(n)}`;
   };
 
-  const rows: RowRequest[] = [];
-  let x = margin.x;
-  let east = x;
-  for (const [i, s] of stages.entries()) {
-    const machine = world.buildable(s.machine);
-    const box = machine === undefined ? undefined : footprint(machine);
-    const spacing = box === undefined ? 6 : (Math.max(box.max.x - box.min.x, 400) + 100) / 100;
+  const layout = (node: TreeNode): Block | undefined => {
+    const shape = rowShape(node.machine, node.recipe, catalog, world);
+    if (typeof shape === 'string') {
+      refusals.push(`${catalog.displayName(node.item)}: ${shape}`);
+      return undefined;
+    }
+    const ref = refFor(node.item);
+    const children = node.children.map((c) => ('raw' in c ? undefined : layout(c)));
+    let first = children[0];
+    let second = children[1];
+    const span = (node.machines - 1) * shape.spacing;
+    const north = Math.min(
+      shape.splitterY - laneReach,
+      shape.secondY === null ? Infinity : shape.secondY - 2,
+    );
+    const south = shape.mergerY + 2;
+    if (second !== undefined) {
+      // Both ingredients' rows end level, the second's just north of the first's.
+      const east = Math.max(first?.east ?? -Infinity, second.east);
+      if (first !== undefined) first = shift(first, east - first.east, 0);
+      const ceiling = first?.north ?? north;
+      second = shift(second, east - second.east, ceiling - blockGap - second.south);
+    }
+    const childEast = Math.max(first?.east ?? -Infinity, second?.east ?? -Infinity);
+    const x = (Number.isFinite(childEast) ? childEast + rowGap : 0) - shape.box.minX;
+    const y = first?.rowY ?? 0;
+    if (second !== undefined && shape.secondY !== null) {
+      // Room for the belt from the lift to turn square into the second feed: 4 m across.
+      const across = y + shape.secondY - second.outY;
+      if (across > 0 && across < 4) second = shift(second, 0, across - 4);
+    }
+
     const row: RowRequest = {
-      ref: `${catalog.displayName(s.item)} line`,
-      type: s.machine,
-      count: s.machines,
-      recipe: s.recipe.className,
-      at: at(x, margin.y),
+      ref,
+      type: shape.machine.className,
+      count: node.machines,
+      recipe: node.recipe,
+      at: { x: 0, y: 0 },
       mark: options.mark,
     };
-    if (Math.abs(s.clockSpeed - 1) > 1e-9) row.clockPercent = Math.round(s.clockSpeed * 100 * 10000) / 10000;
-    if (i > 0) row.feed = `${rows[i - 1]?.ref ?? ''} ${String(stages[i - 1]?.machines ?? 0)} merger`;
-    rows.push(row);
-    east = x + (s.machines - 1) * spacing;
-    x = east + rowGap;
-  }
+    if (Math.abs(node.clockSpeed - 1) > 1e-9)
+      row.clockPercent = Math.round(node.clockSpeed * 100 * 10000) / 10000;
+    const feeds = [first?.output, second?.output];
+    if (feeds.some((f) => f !== undefined)) row.feeds = feeds;
+    const raw: RawFeed[] = [];
+    node.children.forEach((c, i) => {
+      if (!('raw' in c)) return;
+      const input = shape.inputs[i];
+      if (input === undefined) return;
+      const secondFeed = i === 1 && shape.secondY !== null;
+      raw.push({
+        row: ref,
+        splitter: secondFeed ? `${ref} 1 splitter 2` : `${ref} 1 splitter`,
+        item: c.raw,
+        at: {
+          x: x + input.x - 1,
+          y: y + (secondFeed ? (shape.secondY ?? 0) : shape.splitterY),
+          z: secondFeed ? input.z + shape.secondRise : shape.portHeight,
+        },
+      });
+    });
+    const blocks = [first, second].filter((b): b is Block => b !== undefined);
+    return {
+      rows: [...blocks.flatMap((b) => b.rows), { row, x, y }],
+      raw: [...blocks.flatMap((b) => b.raw), ...raw],
+      west: Math.min(x + shape.box.minX, ...blocks.map((b) => b.west)),
+      east: Math.max(x + span + shape.box.maxX, ...blocks.map((b) => b.east)),
+      north: Math.min(y + north, ...blocks.map((b) => b.north)),
+      south: Math.max(y + south, ...blocks.map((b) => b.south)),
+      output: `${ref} ${String(node.machines)} merger`,
+      rowY: y,
+      outY: y + shape.mergerY,
+    };
+  };
 
-  // The product goes into a storage container east of the last merger, its input facing west.
-  const last = rows[rows.length - 1];
-  const lastStage = stages[stages.length - 1];
-  // Clear of the last machine's footprint by a metre; turned to face west, the container's long
-  // side (and its clearance) runs east-west.
-  const lastBox = lastStage === undefined ? undefined : world.buildable(lastStage.machine);
-  const lastReach = lastBox === undefined ? 4 : (footprint(lastBox)?.max.x ?? 400) / 100;
+  const tree = layout(root);
+  if (tree === undefined || refusals.length > 0) return empty(refusals);
+
+  // The product goes into a storage container east of the target row's last merger, its input
+  // facing west, clear of the row by a metre.
   const containerBox = world.buildable('Build_StorageContainerMk1_C');
   const containerHalf = containerBox === undefined ? 5.5 : -(footprint(containerBox)?.min.y ?? -550) / 100;
-  const containerX = east + lastReach + 1 + containerHalf;
+  const containerX = tree.east + 1 + containerHalf;
+  const east = containerX + containerHalf;
+  const ox = margin.x - tree.west;
+  const oy = margin.y - tree.north;
+  const at = (x: number, y: number): Point | FloorPoint => {
+    if (options.floor) return { onFloor: 1, x: x + ox, y: y + oy };
+    if ('near' in location) {
+      const o = location.offset ?? { x: 0, y: 0 };
+      return { near: location.near, offset: { x: o.x + x + ox, y: o.y + y + oy, z: o.z ?? 0 } };
+    }
+    return { x: location.x + x + ox, y: location.y + y + oy, z: location.z ?? 0 };
+  };
+  const rows = tree.rows.map(({ row, x, y }) => ({ ...row, at: at(x, y) }));
   const placements: PlacementRequest[] = [
-    { ref: 'output box', type: 'Build_StorageContainerMk1_C', at: at(containerX, margin.y + 7), yaw: 270 },
+    { ref: 'output box', type: 'Build_StorageContainerMk1_C', at: at(containerX, tree.outY), yaw: 270 },
   ];
-  const links: LinkRequest[] = [];
-  if (last !== undefined && lastStage !== undefined) {
-    links.push({
-      from: `${last.ref} ${String(lastStage.machines)} merger`,
-      to: 'output box',
-      fromPort: 'Output1',
-      mark: options.mark,
-    });
-  }
+  const links: LinkRequest[] = [
+    { from: tree.output, to: 'output box', fromPort: 'Output1', mark: options.mark },
+  ];
+  const rawFeeds = tree.raw.map((f) => ({ ...f, at: { x: f.at.x + ox, y: f.at.y + oy, z: f.at.z } }));
   const floor: FloorRequest | undefined = options.floor
-    ? { corner: location, size: { x: Math.ceil((containerX + 7) / 8), y: Math.ceil((margin.y + 7 + 4) / 8) } }
+    ? {
+        corner: location,
+        size: { x: Math.ceil((east + ox + margin.x) / 8), y: Math.ceil((tree.south + oy + margin.y) / 8) },
+      }
     : undefined;
-  return { rows, placements, links, floor, feedAt: { x: margin.x - 1, y: margin.y - 7 }, refusals };
+  const firstFeed = rawFeeds[0];
+  return {
+    rows,
+    placements,
+    links,
+    floor,
+    rawFeeds,
+    feedAt: firstFeed === undefined ? null : { x: firstFeed.at.x, y: firstFeed.at.y },
+    refusals: [],
+  };
 }

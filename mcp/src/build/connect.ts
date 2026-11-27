@@ -229,7 +229,11 @@ export function planConnections(
     }
     const start = portAt(from, out);
     const end = portAt(to, into);
-    const lifted = Math.abs(end.position.z - start.position.z) >= liftFrom;
+    // A straight belt slopes up to the game's limit; otherwise ends 2 m or more apart in height
+    // are joined through a lift.
+    const belt = beltBetween(start, end);
+    const slopesStraight = typeof belt !== 'string' && belt.straight;
+    const lifted = !slopesStraight && Math.abs(end.position.z - start.position.z) >= liftFrom;
     const liftClass = `Build_ConveyorLiftMk${String(mark)}_C`;
     const liftType = catalog.buildings.get(liftClass);
     if (lifted) {
@@ -246,7 +250,7 @@ export function planConnections(
         continue;
       }
     }
-    const route = lifted ? liftBetween(start, end) : beltBetween(start, end);
+    const route = lifted ? liftBetween(start, end) : belt;
     if (typeof route === 'string') {
       refusals.push(`${label}: ${route}.`);
       continue;

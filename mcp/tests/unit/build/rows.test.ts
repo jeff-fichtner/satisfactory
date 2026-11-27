@@ -129,14 +129,53 @@ describe('a row of machines', () => {
     ]);
   });
 
-  it('refuses a recipe with more than one ingredient, since one belt feeds the row', () => {
-    const { refusals } = expandRow(
-      { ...row, type: 'Assembler', recipe: 'Reinforced Iron Plate' },
-      sampleCatalog(),
-      sampleWorld(),
+  // An assembler's two inputs are 6 m in front of it, 4 m apart; its clearance reaches 8.5 m
+  // forward. Reinforced iron plates take 30 plates and 60 screws a minute to make 5.
+  const plates: RowRequest = {
+    ref: 'plates',
+    type: 'Assembler',
+    count: 2,
+    recipe: 'Reinforced Iron Plate',
+    at: { near: 'player', offset: { x: 40, y: 40 } },
+    clockPercent: 50,
+  };
+
+  it('feeds a second ingredient on its own belt 4 m up and further out, dropping into the other inputs', () => {
+    const { placements, links, refusals } = expandRow(plates, sampleCatalog(), sampleWorld());
+    expect(refusals).toEqual([]);
+    expect(placements.filter((p) => p.ref?.startsWith('plates 1 ')).map((p) => [p.ref, p.at])).toEqual([
+      ['plates 1 splitter', { near: 'player', offset: { x: 42, y: 29.5, z: 1 } }],
+      ['plates 1 merger', { near: 'player', offset: { x: 40, y: 49.5, z: 1 } }],
+      ['plates 1 splitter 2', { near: 'player', offset: { x: 38, y: 26, z: 5 } }],
+    ]);
+    expect(links.filter((l) => l.from === 'plates 1 splitter 2')).toEqual([
+      { from: 'plates 1 splitter 2', to: 'plates 1', fromPort: 'Output2', toPort: 'Input1', mark: 1 },
+      {
+        from: 'plates 1 splitter 2',
+        to: 'plates 2 splitter 2',
+        fromPort: 'Output1',
+        toPort: 'Input1',
+        mark: 1,
+      },
+    ]);
+  });
+
+  it('plans the drop belts straight and no steeper than 30°, clear of the walkway', () => {
+    const layout = plan([plates]);
+    expect(layout.refusals).toEqual([]);
+    const drops = layout.belts.filter((b) => b.ref.startsWith('belt plates 1 splitter 2 → plates 1'));
+    expect(drops.map((b) => b.shape.straight)).toEqual([true]);
+    const [start, end] = drops[0]?.shape.points ?? [];
+    const run = Math.hypot(
+      (end?.location.x ?? 0) - (start?.location.x ?? 0),
+      (end?.location.y ?? 0) - (start?.location.y ?? 0),
     );
-    expect(refusals).toEqual([
-      'ingots: a row is fed by one belt and joins one output, but Reinforced Iron Plate takes 2 ingredients and makes 1 products.',
+    expect((Math.atan2(400, run) * 180) / Math.PI).toBeLessThanOrEqual(30);
+  });
+
+  it('refuses a recipe of two ingredients for a machine with one input, and one of more than two', () => {
+    expect(expandRow({ ...plates, type: 'Constructor' }, sampleCatalog(), sampleWorld()).refusals).toEqual([
+      'plates: a Constructor has one input, but Reinforced Iron Plate takes two ingredients.',
     ]);
   });
 });
