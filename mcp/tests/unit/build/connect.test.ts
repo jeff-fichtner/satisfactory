@@ -6,7 +6,11 @@ import { planPlacements, type PlacementRequest } from '../../../src/build/layout
 import { wireBetween } from '../../../src/build/power.js';
 import { fixtureSave, sampleCatalog } from '../helpers/data.js';
 import { fixturesDir } from '../helpers/env.js';
+import { gameObjects, shapeOf } from '../helpers/game-objects.js';
 import { sampleWorld } from '../helpers/world.js';
+import type { Unlocks } from '../../../src/build/unlocks.js';
+
+const everything: Unlocks = { recipes: new Set(), building: () => true, recipe: () => true };
 
 // v12-tier1.sav: Tier 1 (miners, smelters, belts Mk.1, poles and wires unlocked). Its pole
 // Build_PowerPoleMk1_C_2147376392 has 3 of its 4 wires, on a grid with one biomass burner (30 MW)
@@ -142,6 +146,71 @@ describe('belts between buildings', () => {
     expect(first?.to).toBe(`${smelter?.name ?? ''}.Input0`);
     expect(layout.counts.find((c) => c.className === 'Build_ConveyorBeltMk1_C')?.count).toBe(2);
     expect(layout.cost).toContainEqual({ item: 'Desc_IronPlate_C', amount: 10 + 10 + 2 });
+  });
+
+  it('run a link between ports 2 m or more apart in height through a lift, joined end to end', () => {
+    // The smelter stands 4 m higher than in the line above and 5 m further south: the lift stands
+    // 4 m out from the miner's output, rises 4 m, and a 5 m belt runs on into the smelter.
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+      [
+        { ref: 'miner', type: 'Miner Mk.1', node: 'BP_ResourceNode496' },
+        {
+          ref: 'smelter',
+          type: 'Smelter',
+          at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 20, z: 5 } },
+        },
+      ],
+      undefined,
+      { links: [{ from: 'miner', to: 'smelter' }] },
+    );
+    expect(layout.refusals).toEqual([]);
+    expect(layout.lifts.map((l) => [l.shape.height, l.shape.yaw, l.shape.topYaw])).toEqual([[400, 270, 180]]);
+    expect(layout.belts.map((b) => [b.ref, b.shape.straight, Math.round(b.shape.length)])).toEqual([
+      ['belt miner → smelter (into the lift)', true, 200],
+      ['belt miner → smelter (from the lift)', true, 500],
+    ]);
+    const lift = layout.lifts[0]?.name ?? '';
+    const [into, onward] = layout.belts;
+    expect([into?.to, onward?.from]).toEqual([`${lift}.ConveyorAny0`, `${lift}.ConveyorAny1`]);
+    expect(layout.counts.find((c) => c.className === 'Build_ConveyorLiftMk1_C')?.count).toBe(1);
+
+    const copy = Parser.ParseSave(
+      'copy',
+      new Uint8Array(readFileSync(join(fixturesDir, 'v12-tier1.sav'))).buffer,
+    );
+    const added = layout.apply(copy).objects;
+    const entity = added.find((o) => o.instanceName === lift);
+    const game = gameObjects().objects.Build_ConveyorLiftMk1_C?.entity;
+    for (const name of ['mTopTransform', 'mSnappedPassthroughs']) {
+      expect(shapeOf(entity?.properties[name])).toEqual(shapeOf(game?.properties[name]));
+    }
+    const joined = (path: string): unknown =>
+      (
+        added.find((o) => o.instanceName === path)?.properties.mConnectedComponent as
+          { value?: { pathName: string } } | undefined
+      )?.value?.pathName;
+    expect([joined(`${lift}.ConveyorAny0`), joined(`${lift}.ConveyorAny1`)]).toEqual([
+      `${into?.name ?? ''}.ConveyorAny1`,
+      `${onward?.name ?? ''}.ConveyorAny0`,
+    ]);
+  });
+
+  it('refuse a link that needs a lift where lifts are not unlocked', () => {
+    const layout = plan(
+      [
+        { ref: 'miner', type: 'Miner Mk.1', node: 'BP_ResourceNode496' },
+        {
+          ref: 'smelter',
+          type: 'Smelter',
+          at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 20, z: 5 } },
+        },
+      ],
+      [{ from: 'miner', to: 'smelter' }],
+    );
+    expect(layout.refusals).toEqual([
+      'belt miner → smelter: its ends are 4 m apart in height and Conveyor Lift Mk.1 is not unlocked in this save.',
+    ]);
   });
 
   it('refuse a flow faster than the belt carries, naming both', () => {

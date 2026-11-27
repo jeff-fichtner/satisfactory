@@ -201,6 +201,7 @@ function describeLayout(id: string, layout: Layout): Record<string, unknown> {
       length: round(b.shape.length / 100),
       straight: b.shape.straight,
     })),
+    lifts: layout.lifts.length,
     poles: layout.poles.length,
     wires: layout.wires.length,
     power:

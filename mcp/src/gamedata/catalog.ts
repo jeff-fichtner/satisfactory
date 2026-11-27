@@ -212,7 +212,10 @@ export function parseDocs(groups: NativeGroup[]): Catalog {
         fuels,
         supplementalToPowerRatio: num(cls, 'mSupplementalToPowerRatio', 0),
         // The export stores belt speed in half-items per minute.
-        beltItemsPerMinute: native === 'FGBuildableConveyorBelt' ? num(cls, 'mSpeed', 0) / 2 : null,
+        beltItemsPerMinute:
+          native === 'FGBuildableConveyorBelt' || native === 'FGBuildableConveyorLift'
+            ? num(cls, 'mSpeed', 0) / 2
+            : null,
         extractor:
           'mExtractCycleTime' in cls
             ? { itemsPerCycle: num(cls, 'mItemsPerCycle', 1), cycleSeconds: num(cls, 'mExtractCycleTime', 1) }

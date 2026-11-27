@@ -5,6 +5,7 @@ import { classOf, type RawSave } from '../save/parse.js';
 import { refPath } from '../save/props.js';
 import type { BuildablePart, World } from '../world/world.js';
 import { beltBetween, facingOf, type BeltShape, type PortAt } from './belts.js';
+import { liftBetween, liftFrom, type LiftShape } from './lifts.js';
 import { add, boxAt, footprint, rotate } from './geometry.js';
 import { poleSlots, rowsOf, type PoleSlot, type PoweredMachine } from './poles.js';
 import { gridOf, gridPower, wireBetween, wiresOn, type WireShape } from './power.js';
@@ -69,6 +70,13 @@ export interface PlannedBelt {
   to: string;
 }
 
+export interface PlannedLift {
+  ref: string;
+  className: string;
+  name: string;
+  shape: LiftShape;
+}
+
 export interface PlannedWire {
   name: string;
   source: string;
@@ -97,6 +105,7 @@ export interface PowerReport {
 
 export interface Connections {
   belts: PlannedBelt[];
+  lifts: PlannedLift[];
   poles: PlannedPole[];
   wires: PlannedWire[];
   /** Joints to set: a port's object path → the port it joins. */
@@ -150,6 +159,7 @@ export function planConnections(
   const { save, world, catalog } = ctx;
   const refusals: string[] = [];
   const belts: PlannedBelt[] = [];
+  const lifts: PlannedLift[] = [];
   const joints = new Map<string, string>();
   const used = new Set<string>();
   const byRef = new Map(planned.map((e) => [e.ref, e]));
@@ -217,33 +227,87 @@ export function planConnections(
       refusals.push(`${label}: ${reason}.`);
       continue;
     }
-    const shape = beltBetween(portAt(from, out), portAt(to, into));
-    if (typeof shape === 'string') {
-      refusals.push(`${label}: ${shape}.`);
+    const start = portAt(from, out);
+    const end = portAt(to, into);
+    const lifted = Math.abs(end.position.z - start.position.z) >= liftFrom;
+    const liftClass = `Build_ConveyorLiftMk${String(mark)}_C`;
+    const liftType = catalog.buildings.get(liftClass);
+    if (lifted) {
+      const missing =
+        liftType === undefined
+          ? `there is no lift mark ${String(mark)}`
+          : !ctx.unlocked(liftClass)
+            ? `its ends are ${String(Math.round(Math.abs(end.position.z - start.position.z)) / 100)} m apart in height and ${liftType.displayName} is not unlocked in this save`
+            : world.buildable(liftClass) === undefined
+              ? `the world data has no parts for ${liftType.displayName}`
+              : undefined;
+      if (missing !== undefined) {
+        refusals.push(`${label}: ${missing}.`);
+        continue;
+      }
+    }
+    const route = lifted ? liftBetween(start, end) : beltBetween(start, end);
+    if (typeof route === 'string') {
+      refusals.push(`${label}: ${route}.`);
       continue;
     }
-    const speed = beltType.beltItemsPerMinute ?? 0;
-    if (from.outputPerMinute !== undefined && from.outputPerMinute > speed + 1e-9) {
-      refusals.push(
-        `${label}: ${String(Math.round(from.outputPerMinute * 100) / 100)} items a minute is more than a ${beltType.displayName} carries (${String(speed)}); use a faster belt or split the flow.`,
-      );
+    const carriers = lifted && liftType !== undefined ? [beltType, liftType] : [beltType];
+    for (const carrier of carriers) {
+      const speed = carrier.beltItemsPerMinute ?? 0;
+      if (from.outputPerMinute !== undefined && from.outputPerMinute > speed + 1e-9) {
+        refusals.push(
+          `${label}: ${String(Math.round(from.outputPerMinute * 100) / 100)} items a minute is more than a ${carrier.displayName} carries (${String(speed)}); use a faster belt or split the flow.`,
+        );
+      }
     }
-    const name = ctx.allocate(className);
     const fromPath = `${from.name}.${out.name}`;
     const toPath = `${to.name}.${into.name}`;
     used.add(fromPath);
     used.add(toPath);
-    joints.set(fromPath, `${name}.ConveyorAny0`);
-    joints.set(`${name}.ConveyorAny0`, fromPath);
-    joints.set(`${name}.ConveyorAny1`, toPath);
-    joints.set(toPath, `${name}.ConveyorAny1`);
-    belts.push({ ref: label, className, name, shape, from: fromPath, to: toPath });
+    const join = (a: string, b: string): void => {
+      joints.set(a, b);
+      joints.set(b, a);
+    };
+    if ('lift' in route) {
+      const intoLift = ctx.allocate(className);
+      const lift = ctx.allocate(liftClass);
+      const onward = ctx.allocate(className);
+      join(fromPath, `${intoLift}.ConveyorAny0`);
+      join(`${intoLift}.ConveyorAny1`, `${lift}.ConveyorAny0`);
+      join(`${lift}.ConveyorAny1`, `${onward}.ConveyorAny0`);
+      join(`${onward}.ConveyorAny1`, toPath);
+      belts.push(
+        {
+          ref: `${label} (into the lift)`,
+          className,
+          name: intoLift,
+          shape: route.into,
+          from: fromPath,
+          to: `${lift}.ConveyorAny0`,
+        },
+        {
+          ref: `${label} (from the lift)`,
+          className,
+          name: onward,
+          shape: route.out,
+          from: `${lift}.ConveyorAny1`,
+          to: toPath,
+        },
+      );
+      lifts.push({ ref: `lift on ${label}`, className: liftClass, name: lift, shape: route.lift });
+      continue;
+    }
+    const name = ctx.allocate(className);
+    join(fromPath, `${name}.ConveyorAny0`);
+    join(`${name}.ConveyorAny1`, toPath);
+    belts.push({ ref: label, className, name, shape: route, from: fromPath, to: toPath });
   }
 
   const wiring = power === undefined ? undefined : planPower(ctx, planned, power, resolve);
   if (wiring !== undefined) refusals.push(...wiring.refusals);
   return {
     belts,
+    lifts,
     poles: wiring?.poles ?? [],
     wires: wiring?.wires ?? [],
     joints,

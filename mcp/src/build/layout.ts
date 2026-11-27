@@ -10,6 +10,7 @@ import {
   type Endpoint,
   type LinkRequest,
   type PlannedBelt,
+  type PlannedLift,
   type PlannedPole,
   type PlannedWire,
   type PowerReport,
@@ -45,12 +46,14 @@ import {
 import { makeBuilding, nameAllocator } from './objects.js';
 import { expandBank, expandRow, type BankRequest, type RowRequest } from './rows.js';
 import {
+  assetRef,
   feetOffsetProperty,
   floatProperty,
   levelRef,
   objectArrayProperty,
   objectProperty,
   splineDataProperty,
+  transformProperty,
   wireInstancesProperty,
   type ObjectRef,
   type Property,
@@ -181,6 +184,7 @@ export interface Layout {
   shortfalls: Shortfall[];
   refusals: string[];
   belts: PlannedBelt[];
+  lifts: PlannedLift[];
   poles: PlannedPole[];
   wires: PlannedWire[];
   /** The power grid the layout is strung to, when it asks for power. */
@@ -661,6 +665,7 @@ export function planPlacements(
     ...buildings.map((b) => b.className),
     ...pieces.map((p) => p.className),
     ...connected.belts.map((b) => b.className),
+    ...connected.lifts.map((l) => l.className),
     ...connected.poles.map((p) => p.className),
   ];
   const cost = costOf([...builtClasses, ...wireUnits], catalog);
@@ -684,6 +689,7 @@ export function planPlacements(
     shortfalls: taking.shortfalls,
     refusals,
     belts: connected.belts,
+    lifts: connected.lifts,
     poles: connected.poles,
     wires: connected.wires,
     power: connected.power,
@@ -817,6 +823,27 @@ function applyLayout(
       saveVersion: copy.header.saveVersion,
       properties: [splineDataProperty('mSplineData', belt.shape.points)],
       componentProperties: componentProperties(belt.name, buildable),
+      specialProperties: { type: 'ConveyorSpecialProperties' },
+    });
+  }
+  for (const lift of connected.lifts) {
+    const buildable = buildableOf(lift.className);
+    add({
+      buildable,
+      name: lift.name,
+      position: lift.shape.position,
+      yaw: lift.shape.yaw,
+      builtWith: builtWith(lift.className),
+      saveVersion: copy.header.saveVersion,
+      properties: [
+        transformProperty('mTopTransform', yawRotation(lift.shape.topYaw), {
+          x: 0,
+          y: 0,
+          z: lift.shape.height,
+        }),
+        objectArrayProperty('mSnappedPassthroughs', [assetRef(''), assetRef('')]),
+      ],
+      componentProperties: componentProperties(lift.name, buildable),
       specialProperties: { type: 'ConveyorSpecialProperties' },
     });
   }
