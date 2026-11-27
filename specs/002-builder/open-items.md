@@ -8,7 +8,6 @@ what the work did meanwhile.
 
 | # | Added | What | Meanwhile |
 |---|---|---|---|
-| G5 | 2026-11-26 | Load `bot_test AI 4` (session `bot_test`). The AI 3 line again, with the miner fixed: it stands 1 m above node 153 with each leg reaching 1.5 m down, the way your own miners stand on their legs. Its power pole stands at the node's height. The smelter, container and burner stand on a 4 m slab of 12 foundations level with the miner, rather than on the bare ground. Do the miner's legs reach the ground, does anything float, and do items still reach the container? | Rows, power plants and goals go ahead; they use the same miners. |
 
 ## Decisions
 
@@ -21,6 +20,7 @@ what the work did meanwhile.
 
 | # | Asked | What | Result |
 |---|---|---|---|
+| G5 | 2026-11-26 | `bot_test AI 4`: the AI 3 line with the miner on legs and the other machines on a foundation slab | 2026-11-26: the miner is good. The storage container still clips into the mountain: the line runs south from the node, as in AI 3, because the test script chose south. The builder cannot see hills or rocks, so which way a line runs has to come from the request. |
 | G4 | 2026-11-26 | `bot_test AI 3`: a miner on node 153 belted to a smelter and a container, powered by a burner, all made by the builder | 2026-11-26: good, except the miner stood well clear of the ground, and the machines and belts after it floated and clipped into the rocks. The builder wrote no leg lengths, so the game drew the miner on folded legs 2 m up, and the other machines were placed at its height. Fixed: miners now stand 1 m up with legs reaching 1.5 m down, and their poles stand at node height. Rechecked in G5. |
 | G3 | 2026-11-26 | `bot_test AI 2`: a two-storey walled slab with a roof and a machine on each floor | 2026-11-26: good, the right direction. The look is to be expanded later, with ideas from known designers. |
 | G2 | 2026-11-26 | `bot_test AI 1`: five machines made from the game's own data, in a row west of where you last stood | 2026-11-26: looks fine. Machines the builder makes survive the game's load. |
