@@ -37,7 +37,7 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
    - 7a. ~~Specify, plan and write its tasks~~ done on branch `003-bare-minimum-start` (cut
      from `002-builder`): `specs/003-bare-minimum-start/` there holds spec, plan, research, data
      model, contract, quickstart and tasks (T001–T025), clarified and analyzed.
-   - 7b. Implement it on `003-bare-minimum-start`, after item 8 (phase 1 needs Smart Plating,
+   - 7b. In progress on `003-bare-minimum-start` (done: T001–T013 — unlock_path, structure pieces, nodes, outposts; next: T015–T019 sites and plan_next_step). Implement it on `003-bare-minimum-start`, after item 8 (phase 1 needs Smart Plating,
      made from two-ingredient parts): merge `002-builder` into it first (its T001), then its US1
      (the unlock path) can start, then the rest in task order. Keep this queue and the open items
      on `002-builder`; carry them to the 003 branch by checking the files out from `002-builder`.
