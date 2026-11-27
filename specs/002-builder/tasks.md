@@ -117,6 +117,7 @@ every foundation on the grid, every machine flush with its floor. Once, the user
 - [X] T032 [US2] Implement `mcp/src/build/floors.ts` and accept `floors` in `plan_placements` in `mcp/src/tools/build.ts` until T029 passes
 - [X] T033 [US2] Extend `mcp/tests/unit/tools/build.test.ts`: plan and build a two-floor slab with machines into a copy of `new-run.sav`; check grid positions and flush placement (within 1 cm) on read-back
 - [ ] T034 [US2] Manual: the user loads a copy with a two-floor slab and machines and confirms it looks right
+  - 2026-11-26: `bot_test AI 2` (written by script) is good and the right direction, per the user. Building one from a description and checking against the preview is still to do.
 
 **Checkpoint**: User Stories 1 and 2 work on their own.
 

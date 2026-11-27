@@ -8,7 +8,6 @@ what the work did meanwhile.
 
 | # | Added | What | Meanwhile |
 |---|---|---|---|
-| G3 | 2026-11-26 | Load `bot_test AI 2` (session `bot_test`). About 10 m south-east of where you last stood: a 16 × 16 m slab, two storeys, walls with a gap on the west side downstairs, a flat roof, a smelter downstairs and a constructor upstairs. Do the foundations, walls and roof show, line up, and look as you'd build them? Do the machines stand on the floors, not above or in them? Also only for looking (unlocks treated as bought). | Belts and power are next; they stand on these floors. |
 | G4 | 2026-11-26 | Load `bot_test AI 3` (session `bot_test`). On iron node 153, about 20 m from where you last stood: a miner, a 4 m belt to a smelter (iron ingots), a 5 m belt to a storage container, and a new biomass burner with 100 solid biofuel (put in for this test only), strung to the miner and smelter through two poles. Is everything made by the builder this time (not cloned). Do ore and ingots move along the belts, the machines run, and ingots pile up in the container? Do the wires meet the machines' sockets? Only for looking (unlocks treated as bought). | Rows, power plants and goals are built on these belts and wires. |
 
 ## Decisions
@@ -22,6 +21,7 @@ what the work did meanwhile.
 
 | # | Asked | What | Result |
 |---|---|---|---|
+| G3 | 2026-11-26 | `bot_test AI 2`: a two-storey walled slab with a roof and a machine on each floor | 2026-11-26: good, the right direction. The look is to be expanded later, with ideas from known designers. |
 | G2 | 2026-11-26 | `bot_test AI 1`: five machines made from the game's own data, in a row west of where you last stood | 2026-11-26: looks fine. Machines the builder makes survive the game's load. |
 | G1 | 2026-11-25 | `bot_test AI test 2`: the earlier session's hand-made miner → smelter → container line on 16 foundations | 2026-11-26: no machines seen where you stand. They are in the save, about 150 m south and 30 m west of where you last stood, with the floor about 3 m below your feet, so likely out of view and partly underground. Dropped rather than hunted: G4 (`bot_test AI 3`) checks the same line, made by the builder, about 20 m from you. |
 
