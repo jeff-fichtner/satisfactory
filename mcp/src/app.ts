@@ -6,6 +6,7 @@ import { SaveStore } from './save/saves.js';
 import { LayoutStore, registerBuildTools } from './tools/build.js';
 import type { ToolContext } from './tools/context.js';
 import { registerFactoryTools } from './tools/factory.js';
+import { registerFindTools } from './tools/finds.js';
 import { registerProgressionTools } from './tools/progression.js';
 import { registerSaveTools } from './tools/saves.js';
 import { WorldStore } from './world/world.js';
@@ -26,6 +27,7 @@ export function createServer(env: Record<string, string | undefined> = process.e
   registerSaveTools(server, ctx);
   registerFactoryTools(server, ctx);
   registerProgressionTools(server, ctx);
+  registerFindTools(server, ctx);
   registerBuildTools(server, ctx);
   return server;
 }

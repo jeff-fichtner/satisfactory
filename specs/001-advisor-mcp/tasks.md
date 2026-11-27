@@ -150,17 +150,17 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T050 [P] [US3] Write failing tests for crash-site state in `mcp/tests/unit/save/crash-sites.test.ts`: opened and looted from the save's present objects and taken lists, nearest unopened first with distance in metres, exact loot where the save holds each pool's roll (`mDismantleRefundsIndex`) and the possible bundles with odds where it does not, a site with an unknown requirement still listed with that part marked unknown (`data-model.md` CrashSiteState)
-- [ ] T051 [P] [US3] Write failing tests for sink advice in `mcp/tests/unit/save/sink.test.ts`: points and coupons from the save, held items and nearby unlooted loot ranked by points, shop items with prices marked bought (`data-model.md` SinkStanding)
-- [ ] T052 [P] [US3] Write failing tests for node and collectible state in `mcp/tests/unit/save/finds.test.ts`: a node is tapped when an extractor references it; collectibles collected when on a taken list; nearest by kind with `data-model.md` ResourceNode.purity filtering and Collectible.kind
+- [x] T050 [P] [US3] Write failing tests for crash-site state in `mcp/tests/unit/save/crash-sites.test.ts`: opened and looted from the save's present objects and taken lists, nearest unopened first with distance in metres, exact loot where the save holds each pool's roll (`mDismantleRefundsIndex`) and the possible bundles with odds where it does not, a site with an unknown requirement still listed with that part marked unknown (`data-model.md` CrashSiteState)
+- [x] T051 [P] [US3] Write failing tests for sink advice in `mcp/tests/unit/save/sink.test.ts`: points and coupons from the save, held items and nearby unlooted loot ranked by points, shop items with prices marked bought (`data-model.md` SinkStanding)
+- [x] T052 [P] [US3] Write failing tests for node and collectible state in `mcp/tests/unit/save/finds.test.ts`: a node is tapped when an extractor references it; collectibles collected when on a taken list; nearest by kind with `data-model.md` ResourceNode.purity filtering and Collectible.kind
 
 ### Implementation for User Story 3
 
-- [ ] T053 [US3] Implement crash-site state in `mcp/src/save/crash-sites.ts` until T050 passes
-- [ ] T054 [P] [US3] Implement sink advice and the shop in `mcp/src/save/sink.ts` until T051 passes
-- [ ] T055 [P] [US3] Implement node and collectible state in `mcp/src/save/finds.ts` until T052 passes
-- [ ] T056 [US3] Implement tools `crash_sites`, `sink_advice`, `coupon_shop`, `nearest_nodes`, `nearest_collectibles` in `mcp/src/tools/finds.ts`, registered in `mcp/src/server.ts`
-- [ ] T057 [US3] Write the real-data test `mcp/tests/real/finds.real.test.ts`: on the earliest `grass_1.11` save, the nearest crash sites, their loot and requirements, and the coupon count match what the game shows (the user confirms the values in game once; the test pins them)
+- [x] T053 [US3] Implement crash-site state in `mcp/src/save/crash-sites.ts` until T050 passes
+- [x] T054 [P] [US3] Implement sink advice and the shop in `mcp/src/save/sink.ts` until T051 passes
+- [x] T055 [P] [US3] Implement node and collectible state in `mcp/src/save/finds.ts` until T052 passes
+- [x] T056 [US3] Implement tools `crash_sites`, `sink_advice`, `coupon_shop`, `nearest_nodes`, `nearest_collectibles` in `mcp/src/tools/finds.ts`, registered in `mcp/src/server.ts`
+- [x] T057 [US3] (on the new run's manual save, since `grass_1.11` is on a build without world data here; values pinned, your check in game is open item G10) Write the real-data test `mcp/tests/real/finds.real.test.ts`: on the earliest `grass_1.11` save, the nearest crash sites, their loot and requirements, and the coupon count match what the game shows (the user confirms the values in game once; the test pins them)
 
 **Checkpoint**: Stories 1–3 work; the early-game opening is covered.
 
