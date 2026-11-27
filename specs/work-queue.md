@@ -46,8 +46,8 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
     `002-builder`.
 11. ~~Sites with faster belts and miners once unlocked~~ done (Mk.2 belts at Tier 2 raise what one miner
     and its belt carry). Branch `003-bare-minimum-start`, where the site and goal code is newest.
-12. Sites for parts from two resources (steel needs iron and coal, from phase 2 on), when one
-    node group holds both; otherwise the craft bench, as now. Branch `003-bare-minimum-start`.
+12. Sites for parts from two resources (steel needs iron and coal, from phase 2 on): blocked on
+    Jeff (open item D1). Branch `003-bare-minimum-start`.
 13. 002 T046 remainder: goal lines faster than one belt (split into parallel rows), on
     `003-bare-minimum-start` for the same reason as 11.
 14. The advisor's later stories (001 US3 to US10: finds, grid and belt health, blueprint search,

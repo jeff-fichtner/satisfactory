@@ -17,6 +17,7 @@ what the work did meanwhile.
 
 | # | Added | Question | Options | Pick | Meanwhile |
 |---|---|---|---|---|---|
+| D1 | 2026-11-27 | Parts made from two resources (steel needs iron ore and coal, from phase 2): where do they get made? | (1) Only where iron and coal nodes lie within 40 m of each other: one outpost with both miners and the production beside it, no belts over ground the builder can't see. (2) Belt one resource in from its own outpost across the terrain. (3) Leave them to you by hand, as now | (1), with a deferred review | The advisor's remaining stories (finds, grid and belt health, blueprint search, the planner, maps) |
 
 ## Answered in the game
 
