@@ -310,7 +310,7 @@ interface Transformed {
 }
 
 /** The ground under the player: where the game last loaded them safely, when that is where they stand. */
-function playerGround(save: RawSave): { position: Vec3; heightFrom: string } | undefined {
+export function playerGround(save: RawSave): { position: Vec3; heightFrom: string } | undefined {
   const player = save.byClass('Char_Player_C')[0] as (SaveObject & Transformed) | undefined;
   const at = player?.transform?.translation;
   if (at === undefined) return undefined;
@@ -795,7 +795,7 @@ export function planPlacements(
 type Purity = 'impure' | 'normal' | 'pure';
 
 /** The nodes extractors in the save already sit on, with what sits there. */
-function takenNodes(save: RawSave): Map<string, string> {
+export function takenNodes(save: RawSave): Map<string, string> {
   const taken = new Map<string, string>();
   for (const object of save.objects) {
     const node = (object.properties as Record<string, { value?: { pathName?: string } } | undefined>)

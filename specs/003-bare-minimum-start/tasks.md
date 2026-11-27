@@ -70,12 +70,12 @@ The MCP server lives in `mcp/` (`mcp/src/…`, `mcp/tests/…`); the new module 
 
 ### Tests for User Story 2
 
-- [ ] T010 [P] [US2] Write failing tests in `mcp/tests/unit/start/nodes.test.ts`: the base is the HUB, else the player; free nodes of a resource within the reach, nearest first and purer first within 10 m (research R4); single-link groups within the grouping distance (`data-model.md` SiteChoice.groupedWith)
+- [X] T010 [P] [US2] Write failing tests in `mcp/tests/unit/start/nodes.test.ts`: the base is the HUB, else the player; free nodes of a resource within the reach, nearest first and purer first within 10 m (research R4); single-link groups within the grouping distance (`data-model.md` SiteChoice.groupedWith)
 - [ ] T011 [P] [US2] Write failing tests in `mcp/tests/unit/start/outposts.test.ts`: miners on their nodes; a floor of grid cells round them plus a 4 m walkway ring, its top 1 m below the lowest miner's base; walls round the outer edge with an opening at each exit and one walk-in opening, only once walls are unlocked; a flat roof clearing the tallest miner by 1 m, only once roofs are unlocked; one exit per resource (`data-model.md` Outpost.exits) and what the outpost gains later when walls or roof are locked (`data-model.md` Outpost.gainsLater)
 
 ### Implementation for User Story 2
 
-- [ ] T012 [US2] Implement `mcp/src/start/nodes.ts` until T010 passes, grouping per `data-model.md` SiteChoice.groupedWith
+- [X] T012 [US2] Implement `mcp/src/start/nodes.ts` until T010 passes, grouping per `data-model.md` SiteChoice.groupedWith
 - [ ] T013 [US2] Implement `mcp/src/start/outposts.ts` until T011 passes, as builder placements, structure pieces and links, with `data-model.md` Outpost.exits and Outpost.gainsLater
 - [ ] T014 [US2] Manual: the user loads a copy with an outpost and confirms the miners, floor, walls, roof and exit look right in the game
 
