@@ -24,6 +24,8 @@ export interface Item {
   /** Energy per item in MJ (per m³ for fluids); 0 when it is not a fuel. */
   energyValue: number;
   stackSize: string;
+  /** A raw resource the world gives (ores, water, crude oil, gases). */
+  resource: boolean;
 }
 
 export interface Recipe {
@@ -180,6 +182,7 @@ export function parseDocs(groups: NativeGroup[]): Catalog {
             sink === '' || sink === '0' ? null : parseNumber(sink, `${className}.mResourceSinkPoints`),
           energyValue: num(cls, 'mEnergyValue', 0) * energyScale,
           stackSize: str(cls, 'mStackSize'),
+          resource: native === 'FGResourceDescriptor',
         });
       }
     } else if (native === 'FGBuildingDescriptor' || native === 'FGVehicleDescriptor') {

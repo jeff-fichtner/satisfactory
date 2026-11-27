@@ -39,7 +39,9 @@ carries), `search_blueprints` (your blueprints by a word in the name or descript
 machines make, ranked by output per foundation, unused capacity or cost per output),
 `blueprint_details` (what one holds, makes and takes a minute, its cost and scores, where it is and
 where it is missing, how its copies differ) and `can_build_blueprint` (its cost against your inventory
-and depot) read saves and the game data and never change anything.
+and depot) and `plan_production` (how to make items at rates, recipes chosen as a whole for the
+fewest raw resources, machines or power; every recipe, or only a save's unlocks) read saves and the
+game data and never change anything.
 
 ## Building
 

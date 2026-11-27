@@ -68,6 +68,7 @@ const calls: [string, Record<string, unknown>][] = [
   ['search_blueprints', { text: 'rotor', sortBy: 'costPerOutput' }],
   ['blueprint_details', { blueprint: '120 Iron Rod-Plate' }],
   ['can_build_blueprint', { save: tier1, blueprint: 'Bus 1' }],
+  ['plan_production', { targets: [{ item: 'Iron Plate', ratePerMin: 10 }], unlockedIn: tier1 }],
   [
     'plan_stamp',
     {

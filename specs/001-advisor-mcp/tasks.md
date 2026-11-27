@@ -220,13 +220,13 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T072 [P] [US6] Write failing tests for the planner in `mcp/tests/unit/planner/planner.test.ts`: reference targets (hand-checked) for machines, clock speeds, raw inputs and power; each `data-model.md` PlanRequest.goal (raw, machines, power) picks the expected recipes; PlanRequest.recipeSet `unlocked` uses only a save's unlocks; use/avoid honoured; blocked target names the item and the unlocking schematic; two targets share intermediates; a quantity over a time window plans the equivalent per-minute rate
+- [x] T072 [P] [US6] Write failing tests for the planner in `mcp/tests/unit/planner/planner.test.ts`: reference targets (hand-checked) for machines, clock speeds, raw inputs and power; each `data-model.md` PlanRequest.goal (raw, machines, power) picks the expected recipes; PlanRequest.recipeSet `unlocked` uses only a save's unlocks; use/avoid honoured; blocked target names the item and the unlocking schematic; two targets share intermediates; a quantity over a time window plans the equivalent per-minute rate
 
 ### Implementation for User Story 6
 
-- [ ] T073 [US6] Implement the recipe graph and HiGHS linear program, honouring `data-model.md` PlanRequest.goal and PlanRequest.recipeSet, in `mcp/src/planner/planner.ts` until T072 passes
-- [ ] T074 [US6] Implement tool `plan_production` in `mcp/src/tools/planner.ts`, registered in `mcp/src/server.ts`
-- [ ] T075 [US6] Write the real-data test `mcp/tests/real/planner.real.test.ts`: planning everything the latest save's current phase still needs, over two hours, returns a plan using the install's full game data
+- [x] T073 [US6] Implement the recipe graph and HiGHS linear program, honouring `data-model.md` PlanRequest.goal and PlanRequest.recipeSet, in `mcp/src/planner/planner.ts` until T072 passes
+- [x] T074 [US6] Implement tool `plan_production` in `mcp/src/tools/planner.ts`, registered in `mcp/src/server.ts`
+- [x] T075 [US6] Write the real-data test `mcp/tests/real/planner.real.test.ts`: planning everything the latest save's current phase still needs, over two hours, returns a plan using the install's full game data
 
 **Checkpoint**: Stories 1–6 work.
 
