@@ -34,8 +34,13 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 7. The bare-minimum design as its own feature, 003: the shortest unlock path to the basics and
    in what order, then building just enough with what is unlocked, with a building for each node
    or group of nodes, and its heights and roofs. Spec Kit, in two parts:
-   - 7a. Specify, plan and write its tasks (no code). Branch `003-…` cut from `002-builder`.
-   - 7b. Implement it, after item 8 (phase 1 needs Smart Plating, made from two-ingredient parts).
+   - 7a. ~~Specify, plan and write its tasks~~ done on branch `003-bare-minimum-start` (cut
+     from `002-builder`): `specs/003-bare-minimum-start/` there holds spec, plan, research, data
+     model, contract, quickstart and tasks (T001–T025), clarified and analyzed.
+   - 7b. Implement it on `003-bare-minimum-start`, after item 8 (phase 1 needs Smart Plating,
+     made from two-ingredient parts): merge `002-builder` into it first (its T001), then its US1
+     (the unlock path) can start, then the rest in task order. Keep this queue and the open items
+     on `002-builder`; carry them to the 003 branch by checking the files out from `002-builder`.
 8. Goal lines with more than one ingredient, lines faster than one belt, miners for goal lines
    (002 T046 remainder). Branch `002-builder`; merge `002-builder` into the 003 branch after.
 9. Blueprint stamping (002 T050, T051). Branch `002-builder`.
@@ -50,3 +55,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: belts square to the grid (T060): L and S routes with the game's 2 m bends, sloped straights up to 35°.
 - 2026-11-27: walkways (T057, T058): a clear 4 m lane per row and bank, on the slab, refused when blocked; previews draw belts along their shape and walkways as lanes.
 - 2026-11-27: progression, what_to_unlock and game_info (001 T043–T049).
+- 2026-11-27: the 003 bare-minimum start specified, clarified, planned, tasked and analyzed (branch `003-bare-minimum-start`).
