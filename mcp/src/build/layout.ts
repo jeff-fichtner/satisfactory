@@ -45,6 +45,7 @@ import {
 } from './geometry.js';
 import { makeBuilding, nameAllocator } from './objects.js';
 import { expandBank, expandRow, type BankRequest, type RowRequest } from './rows.js';
+import { walkwayOf, walkwayProblems, type Walkway } from './walkways.js';
 import {
   assetRef,
   feetOffsetProperty,
@@ -185,6 +186,8 @@ export interface Layout {
   refusals: string[];
   belts: PlannedBelt[];
   lifts: PlannedLift[];
+  /** Each row's walkway, kept clear. */
+  walkways: Walkway[];
   poles: PlannedPole[];
   wires: PlannedWire[];
   /** The power grid the layout is strung to, when it asks for power. */
@@ -269,6 +272,9 @@ const foundationByThickness = new Map([
   [200, 'Build_Foundation_8x2_01_C'],
   [400, 'Build_Foundation_8x4_01_C'],
 ]);
+const thicknessOf = new Map(
+  [...foundationByThickness].map(([thickness, className]) => [className, thickness]),
+);
 const wallClass = 'Build_Wall_8x4_01_C';
 const roofClass = 'Build_Foundation_8x1_01_C';
 const roofThickness = 100;
@@ -418,17 +424,21 @@ export function planPlacements(
   // Rows become machines, splitters and mergers, and banks generators and splitters, with the
   // belts between them.
   const links = [...(connections.links ?? [])];
+  const lanes: { row: string; side: 'front' | 'back' }[] = [];
   for (const bank of connections.banks ?? []) {
     const expanded = expandBank(bank, catalog, world);
     requests = [...requests, ...expanded.placements];
     links.push(...expanded.links);
     refusals.push(...expanded.refusals);
+    if ((bank.walkway ?? 'front') !== 'none') lanes.push({ row: bank.ref, side: 'front' });
   }
   for (const row of connections.rows ?? []) {
     const expanded = expandRow(row, catalog, world);
     requests = [...requests, ...expanded.placements];
     links.push(...expanded.links);
     refusals.push(...expanded.refusals);
+    const side = row.walkway ?? 'front';
+    if (side !== 'none') lanes.push({ row: row.ref, side });
   }
   const allocate = nameAllocator((name) => save.byInstance(name) !== undefined);
   const typeCounts = new Map<string, number>();
@@ -560,8 +570,14 @@ export function planPlacements(
     }
   }
 
-  // Everything placed off a floor stands on a slab of its own once foundations are unlocked;
-  // before that it stands on the ground, and the answer says so.
+  // Each row's walkway, along the side it keeps clear.
+  const walkways = lanes.flatMap(({ row, side }) => {
+    const walkway = walkwayOf(row, side, buildings);
+    return walkway === undefined ? [] : [walkway];
+  });
+
+  // Everything placed off a floor stands on a slab of its own once foundations are unlocked,
+  // reaching under its row's walkway; before that it stands on the ground, and the answer says so.
   let groundNote: string | null = null;
   if (offFloor.length > 0) {
     if (unlocks.building(slabClass)) {
@@ -575,6 +591,16 @@ export function planPlacements(
           attachment,
         };
       });
+      for (const { row } of lanes) {
+        const walkway = walkways.find((w) => w.ref === `walkway of ${row}`);
+        if (walkway === undefined || !offFloor.some((b) => b.ref === `${row} 1`)) continue;
+        const { min, max } = walkway.box;
+        standing.push({
+          position: { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: min.z },
+          boxes: [{ min, max: { ...max, z: min.z + 1 } }],
+          attachment: false,
+        });
+      }
       pieces.push(
         ...slabsUnder(standing, slabClass, slabThickness, (box) =>
           existingPieces.some((e) => overlaps(box, e.box)),
@@ -657,6 +683,47 @@ export function planPlacements(
     );
   }
 
+  // Each walkway is kept clear, and stands on floor.
+  refusals.push(
+    ...walkwayProblems(walkways, {
+      buildings,
+      poles: connected.poles,
+      lifts: connected.lifts,
+      belts: connected.belts,
+      existing: existing
+        .filter((e) => !e.piece)
+        .map((e) => ({ name: `${catalog.displayName(e.className)} ${shortName(e.name)}`, box: e.box })),
+    }),
+  );
+  if (unlocks.building(slabClass)) {
+    for (const { ref, box } of walkways) {
+      const corners = [
+        { x: box.min.x + 1, y: box.min.y + 1 },
+        { x: box.max.x - 1, y: box.min.y + 1 },
+        { x: box.min.x + 1, y: box.max.y - 1 },
+        { x: box.max.x - 1, y: box.max.y - 1 },
+      ];
+      const floored = (c: { x: number; y: number }): boolean =>
+        pieces.some(
+          (p) =>
+            Math.abs(c.x - p.position.x) <= 400 &&
+            Math.abs(c.y - p.position.y) <= 400 &&
+            Math.abs(p.position.z + (thicknessOf.get(p.className) ?? Infinity) / 2 - box.min.z) < 1,
+        ) ||
+        existing.some(
+          (e) =>
+            e.piece &&
+            thicknessOf.has(e.className) &&
+            c.x >= e.box.min.x &&
+            c.x <= e.box.max.x &&
+            c.y >= e.box.min.y &&
+            c.y <= e.box.max.y &&
+            Math.abs(e.box.max.z - box.min.z) < 1,
+        );
+      if (!corners.every(floored)) refusals.push(`the ${ref} runs off the floor; make the floor larger.`);
+    }
+  }
+
   // Each wire costs its type's build cost for every 25 m or part of it.
   const wireUnits = connected.wires.flatMap((w) =>
     Array.from({ length: Math.max(1, Math.ceil(w.shape.length / 2500)) }, () => 'Build_PowerLine_C'),
@@ -690,6 +757,7 @@ export function planPlacements(
     refusals,
     belts: connected.belts,
     lifts: connected.lifts,
+    walkways,
     poles: connected.poles,
     wires: connected.wires,
     power: connected.power,

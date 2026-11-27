@@ -217,3 +217,23 @@ export function beltBetween(from: PortAt, to: PortAt): BeltShape | string {
     straight: false,
   };
 }
+
+/** Points along a belt in world space, `steps` to each segment of its spline. */
+export function beltSamples(shape: BeltShape, steps = 24): Vec3[] {
+  const samples: Vec3[] = [];
+  shape.points.forEach((p, i) => {
+    const q = shape.points[i + 1];
+    if (q === undefined) return;
+    for (let s = i === 0 ? 0 : 1; s <= steps; s++) {
+      const t = s / steps;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const point = add(
+        add(scale(p.location, 2 * t3 - 3 * t2 + 1), scale(p.leaveTangent, t3 - 2 * t2 + t)),
+        add(scale(q.location, -2 * t3 + 3 * t2), scale(q.arriveTangent, t3 - t2)),
+      );
+      samples.push(add(shape.position, point));
+    }
+  });
+  return samples;
+}

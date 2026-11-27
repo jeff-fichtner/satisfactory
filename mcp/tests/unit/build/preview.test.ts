@@ -28,7 +28,15 @@ const input: PreviewInput = {
   ],
   existing: [box(-1500, 0)],
   structures: [{ min: { x: -400, y: -400, z: -400 }, max: { x: 1200, y: 400, z: 0 } }],
-  belts: [{ from: { x: 0, y: 200, z: 100 }, to: { x: 700, y: 200, z: 100 }, straight: false }],
+  belts: [
+    {
+      points: [
+        { x: 0, y: 200, z: 100 },
+        { x: 700, y: 200, z: 100 },
+      ],
+      curved: true,
+    },
+  ],
 };
 
 describe('preview', () => {

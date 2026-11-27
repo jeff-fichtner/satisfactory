@@ -161,10 +161,10 @@ export interface GoalLayout {
   refusals: string[];
 }
 
-/** Metres between one row's last machine and the next row's first, for the belt that curves between them. */
+/** Metres between one row's last machine and the next row's first, for the square belt between them. */
 const rowGap = 14;
-/** How far in from the floor's north-west edge the line starts. */
-const margin = { x: 6, y: 10 };
+/** How far in from the floor's north-west edge the line starts: far enough south for the walkway along its splitters. */
+const margin = { x: 6, y: 15 };
 
 /**
  * Lays out a plan as rows side by side from west to east, the stage nearest the raw resources

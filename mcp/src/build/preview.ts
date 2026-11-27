@@ -24,8 +24,10 @@ export interface PreviewInput {
   existing: Box[];
   /** Boxes of the layout's foundations, walls and roof. */
   structures: Box[];
-  /** Belts, from start to end; curved ones are drawn dashed. */
-  belts: { from: Vec3; to: Vec3; straight: boolean }[];
+  /** Belts, as points along them; ones that curve freely rather than turning square are drawn dashed. */
+  belts: { points: Vec3[]; curved: boolean }[];
+  /** Walkways kept clear, drawn as dashed green lanes. */
+  walkways?: Box[];
 }
 
 const width = 900;
@@ -104,11 +106,13 @@ function view(
 
   for (const box of input.existing) parts.push(rect(f, box, '#d9d9d9', '#a6a6a6'));
   for (const box of input.structures) parts.push(rect(f, box, '#efe6d8', '#b7a58a'));
+  for (const box of input.walkways ?? []) {
+    parts.push(rect(f, box, '#e6f4ea', '#34a853').replace('/>', ' stroke-dasharray="4 3"/>'));
+  }
   for (const belt of input.belts) {
-    const dash = belt.straight ? '' : ' stroke-dasharray="6 4"';
-    parts.push(
-      `<line x1="${fixed(f.u(belt.from))}" y1="${fixed(f.v(belt.from))}" x2="${fixed(f.u(belt.to))}" y2="${fixed(f.v(belt.to))}" stroke="#4a5568" stroke-width="3"${dash}/>`,
-    );
+    const dash = belt.curved ? ' stroke-dasharray="6 4"' : '';
+    const points = belt.points.map((p) => `${fixed(f.u(p))},${fixed(f.v(p))}`).join(' ');
+    parts.push(`<polyline points="${points}" fill="none" stroke="#4a5568" stroke-width="3"${dash}/>`);
   }
   for (const b of input.buildings) {
     for (const box of b.boxes) parts.push(rect(f, box, '#cfe2f3', '#2b6cb0'));

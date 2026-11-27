@@ -112,7 +112,7 @@ describe('a large layout', () => {
       count: 10,
       recipe: 'Iron Ingot',
       clockPercent: 10,
-      at: { near: 'player', offset: { x: 100, y: 100 + i * 20 } },
+      at: { near: 'player', offset: { x: 100, y: 100 + i * 24 } },
     }));
     const started = Date.now();
     const layout = planPlacements(

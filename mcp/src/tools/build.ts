@@ -1,6 +1,7 @@
 import { dirname } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { beltSamples } from '../build/belts.js';
 import { rateDifferences } from '../build/checks.js';
 import { writeCopy } from '../build/copy.js';
 import { boxAt, footprint, overlaps, placeBox, solidBoxes, type Box } from '../build/geometry.js';
@@ -111,7 +112,7 @@ const link = z
 
 const power = z
   .object({ from: z.string().describe('The object name of a pole or generator in the save.') })
-  .describe('Power for the machines: a pole beside each, strung to this building.');
+  .describe("Power for the machines: poles in each row's own line, strung to this building.");
 
 const row = z
   .object({
@@ -124,6 +125,12 @@ const row = z
     feed: z.string().optional().describe('What feeds the row: a building ref or object name.'),
     output: z.string().optional().describe("Where the row's output goes: a building ref or object name."),
     mark: z.number().int().optional().describe('Belt mark for the row; default 1.'),
+    walkway: z
+      .enum(['front', 'back', 'none'])
+      .optional()
+      .describe(
+        'Which side keeps a 4 m walkway clear: its feed (front, the default), its output (back), or none.',
+      ),
   })
   .describe(
     'A row of machines facing north, fed by one belt running past them with a splitter at each input, outputs joined on one belt through mergers.',
@@ -202,6 +209,11 @@ function describeLayout(id: string, layout: Layout): Record<string, unknown> {
       straight: b.shape.straight,
     })),
     lifts: layout.lifts.length,
+    walkways: layout.walkways.map((w) => ({
+      ref: w.ref,
+      from: { x: round(w.box.min.x / 100), y: round(w.box.min.y / 100) },
+      to: { x: round(w.box.max.x / 100), y: round(w.box.max.y / 100) },
+    })),
     poles: layout.poles.length,
     wires: layout.wires.length,
     power:
@@ -250,14 +262,10 @@ function layoutAnswer(
     })),
     existing: nearbyBoxes(raw, world, layout),
     belts: layout.belts.map((b) => ({
-      from: b.shape.position,
-      to: {
-        x: b.shape.position.x + (b.shape.points.at(-1)?.location.x ?? 0),
-        y: b.shape.position.y + (b.shape.points.at(-1)?.location.y ?? 0),
-        z: b.shape.position.z + (b.shape.points.at(-1)?.location.z ?? 0),
-      },
-      straight: b.shape.straight,
+      points: beltSamples(b.shape, 8),
+      curved: !b.shape.straight && b.shape.points.length === 2,
     })),
+    walkways: layout.walkways.map((w) => w.box),
     structures: layout.pieces.flatMap((p) =>
       (world.buildable(p.className)?.clearance ?? []).map((b) => placeBox(p.position, p.yaw, b)),
     ),

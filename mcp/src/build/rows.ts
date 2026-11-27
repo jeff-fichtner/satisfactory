@@ -4,6 +4,7 @@ import type { World } from '../world/world.js';
 import type { LinkRequest } from './connect.js';
 import { footprint } from './geometry.js';
 import type { FloorPoint, Offset, PlacementRequest, Point } from './layout.js';
+import type { WalkwaySide } from './walkways.js';
 
 /**
  * A row of machines fed by one belt running past them: the machines stand side by side facing
@@ -36,6 +37,8 @@ export interface RowRequest {
   output?: string | undefined;
   /** Belt mark for the row's belts; default 1. */
   mark?: number | undefined;
+  /** Which side keeps its 4 m walkway clear: its feed (front, the default), its output (back), or none. */
+  walkway?: WalkwaySide | undefined;
 }
 
 export interface ExpandedRow {
@@ -181,6 +184,8 @@ export interface BankRequest {
   /** What feeds the bank its fuel: a building's ref or object name. */
   feed?: string | undefined;
   mark?: number | undefined;
+  /** Which side keeps its 4 m walkway clear: its feed (front, the default), or none. */
+  walkway?: 'front' | 'none' | undefined;
 }
 
 /**

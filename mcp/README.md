@@ -41,6 +41,19 @@ save with the build added, and you load the copy.
   floors on the world grid in storeys with walls and a roof, belts between ports, and power
   strung from a pole or generator in the save. When the grid falls short it adds burners beside
   the grid's own and says what they burn.
+
+Layouts put walking room and tidiness first:
+
+- Every row keeps a 4 m walkway clear along one side (its feed side unless asked otherwise):
+  nothing stands, runs or hangs in it below 3 m, and a layout that would block one is refused.
+- Anything placed off a floor stands on a slab of foundations on the world grid, which reaches
+  under its row's walkway. Before foundations are unlocked it stands on the ground, and the
+  answer says so.
+- Power poles stand in each row's own line, at its ends, with wires overhead; wires run up to
+  the game's 100 m.
+- Belts run straight or turn square with the game's own 2 m bends, slope up to 35°, and go
+  through a lift where their ends differ in height by 2 m or more.
+- Miners stand on legs that reach down past their node.
 - `plan_goal` works out the machines for an item at a rate from the game's recipes and lays them
   out as a line of rows on one floor.
 - `plan_power_plant` sizes a bank of the best generator the builder can feed by belt for a load.
@@ -65,8 +78,9 @@ view. A layout with refusals or shortfalls cannot be built. Planning again gives
 
 ### What the builder does not do yet
 
-Pipes and fluids (so no coal generators), lifts, stamping blueprints, lines whose machines take
-more than one ingredient, lines faster than one belt, and miners for `plan_goal` lines. It adds;
+Pipes and fluids (so no coal generators), stamping blueprints, lines whose machines take more
+than one ingredient, lines faster than one belt, miners for `plan_goal` lines, raised walkways,
+and lifting a belt over a walkway rather than refusing it. It adds;
 it never removes or moves what is already built. It does not know the terrain: heights come from
 the ground under you, a node, a building or the height you give, and the answer says which.
 
