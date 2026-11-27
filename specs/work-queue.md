@@ -69,3 +69,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: walkways (002 T063): belts that would cross a walkway go over it through two lifts; requests can place middle and raised walkways.
 - 2026-11-27: sites use the best miner and the fastest belt unlocked (with world data), so a pure node's miner gives 120 a minute once Mk.2 belts are unlocked.
 - 2026-11-27: advisor US3 (001 T050–T057): crash_sites, sink_advice, coupon_shop, nearest_nodes, nearest_collectibles; real values on the new run wait on Jeff (G10).
+- 2026-11-27: advisor US4 (001 T058–T063): power_grids (circuits joined by switches that are on) and bottlenecks (belt runs over their slowest belt's capacity).

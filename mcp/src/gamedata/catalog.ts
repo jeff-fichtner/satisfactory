@@ -59,6 +59,8 @@ export interface BuildingType {
   powerConsumptionExponent: number;
   manufacturingSpeed: number;
   powerProduction: number;
+  /** MWh a power storage holds; 0 for anything else. */
+  powerStoreCapacity: number;
   fuels: Fuel[];
   /** Litres per second of supplemental fluid per MW produced. */
   supplementalToPowerRatio: number;
@@ -209,6 +211,7 @@ export function parseDocs(groups: NativeGroup[]): Catalog {
         powerConsumptionExponent: num(cls, 'mPowerConsumptionExponent', 1),
         manufacturingSpeed: num(cls, 'mManufacturingSpeed', 1),
         powerProduction: num(cls, 'mPowerProduction', 0),
+        powerStoreCapacity: num(cls, 'mPowerStoreCapacity', 0),
         fuels,
         supplementalToPowerRatio: num(cls, 'mSupplementalToPowerRatio', 0),
         // The export stores belt speed in half-items per minute.

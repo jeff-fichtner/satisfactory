@@ -174,15 +174,15 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T058 [P] [US4] Add a real save with an overloaded power grid to `mcp/tests/fixtures/manifest.json` and rebuild fixtures; write failing tests for power grids in `mcp/tests/unit/save/power.test.ts`: grids split by unconnected wiring and open switches, generators and capacity, consumption, batteries, headroom, totals (`data-model.md` PowerGrid)
-- [ ] T059 [P] [US4] Add a real save with an overloaded belt to `mcp/tests/fixtures/manifest.json` and rebuild fixtures; write failing tests for belt flow in `mcp/tests/unit/save/logistics.test.ts`: planned flow follows splitters (even split unless filtered or programmed), mergers and storage; overloaded belts flagged with tier, capacity, flow and position; loops reported as unknown (`data-model.md` LogisticsLine.kind `belt`, LogisticsLine.plannedFlowPerMin)
+- [x] T058 [P] [US4] (the mid fixture already has one: no new fixture) Add a real save with an overloaded power grid to `mcp/tests/fixtures/manifest.json` and rebuild fixtures; write failing tests for power grids in `mcp/tests/unit/save/power.test.ts`: grids split by unconnected wiring and open switches, generators and capacity, consumption, batteries, headroom, totals (`data-model.md` PowerGrid)
+- [x] T059 [P] [US4] (v12-tier1 and mid already have them: no new fixture) Add a real save with an overloaded belt to `mcp/tests/fixtures/manifest.json` and rebuild fixtures; write failing tests for belt flow in `mcp/tests/unit/save/logistics.test.ts`: planned flow follows splitters (even split unless filtered or programmed), mergers and storage; overloaded belts flagged with tier, capacity, flow and position; loops reported as unknown (`data-model.md` LogisticsLine.kind `belt`, LogisticsLine.plannedFlowPerMin)
 
 ### Implementation for User Story 4
 
-- [ ] T060 [P] [US4] Implement power grids in `mcp/src/save/power.ts` until T058 passes
-- [ ] T061 [P] [US4] Implement the belt graph and capacity check (`data-model.md` LogisticsLine.kind `belt`, LogisticsLine.plannedFlowPerMin) in `mcp/src/save/logistics.ts` until T059 passes
-- [ ] T062 [US4] Implement tools `power_grids` and `bottlenecks` in `mcp/src/tools/health.ts`, registered in `mcp/src/server.ts`
-- [ ] T063 [US4] Write the real-data test `mcp/tests/real/health.real.test.ts`: every real save's grids and belts compute without error; one known overloaded belt in a real save is flagged
+- [x] T060 [P] [US4] Implement power grids in `mcp/src/save/power.ts` until T058 passes
+- [x] T061 [P] [US4] Implement the belt graph and capacity check (`data-model.md` LogisticsLine.kind `belt`, LogisticsLine.plannedFlowPerMin) in `mcp/src/save/logistics.ts` until T059 passes
+- [x] T062 [US4] Implement tools `power_grids` and `bottlenecks` in `mcp/src/tools/health.ts`, registered in `mcp/src/server.ts`
+- [x] T063 [US4] Write the real-data test `mcp/tests/real/health.real.test.ts`: every real save's grids and belts compute without error; one known overloaded belt in a real save is flagged
 
 **Checkpoint**: Stories 1–4 work.
 

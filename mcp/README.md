@@ -32,8 +32,10 @@ unlocked now, costs and prerequisites) and `game_info` (anything in the game dat
 needed), `crash_sites` (nearest unlooted crash sites, what opening each needs, and their loot: the
 exact roll where the save holds it, otherwise the odds), `sink_advice` (points and coupons, and what
 to sink for the most points), `coupon_shop`, `nearest_nodes` (untapped, by resource and purity) and
-`nearest_collectibles` (somersloops, Mercer spheres, power slugs not yet taken) read saves and the
-game data and never change anything.
+`nearest_collectibles` (somersloops, Mercer spheres, power slugs not yet taken), `power_grids`
+(each grid as the game runs it, circuits joined by switches that are on: supply, draw at full clock,
+batteries, headroom) and `bottlenecks` (belt runs whose planned flow is more than their slowest belt
+carries) read saves and the game data and never change anything.
 
 ## Building
 

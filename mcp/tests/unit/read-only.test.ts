@@ -63,6 +63,8 @@ const calls: [string, Record<string, unknown>][] = [
   ['coupon_shop', { save: 'mid' }],
   ['nearest_nodes', { save: tier1, resource: 'Iron Ore' }],
   ['nearest_collectibles', { save: tier1 }],
+  ['power_grids', { save: 'mid' }],
+  ['bottlenecks', { save: 'mid' }],
   [
     'plan_stamp',
     {
