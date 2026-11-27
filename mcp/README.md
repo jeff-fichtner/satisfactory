@@ -35,7 +35,11 @@ to sink for the most points), `coupon_shop`, `nearest_nodes` (untapped, by resou
 `nearest_collectibles` (somersloops, Mercer spheres, power slugs not yet taken), `power_grids`
 (each grid as the game runs it, circuits joined by switches that are on: supply, draw at full clock,
 batteries, headroom) and `bottlenecks` (belt runs whose planned flow is more than their slowest belt
-carries) read saves and the game data and never change anything.
+carries), `search_blueprints` (your blueprints by a word in the name or description, or by what their
+machines make, ranked by output per foundation, unused capacity or cost per output),
+`blueprint_details` (what one holds, makes and takes a minute, its cost and scores, where it is and
+where it is missing, how its copies differ) and `can_build_blueprint` (its cost against your inventory
+and depot) read saves and the game data and never change anything.
 
 ## Building
 

@@ -196,17 +196,17 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T064 [P] [US5] Write failing tests for the blueprint index in `mcp/tests/unit/blueprints/index.test.ts`: game session folders and repo sections indexed, text and produced-item search, missing pair file reported incomplete, locations per blueprint (`data-model.md` Blueprint.locations, Blueprint.complete)
-- [ ] T065 [P] [US5] Write failing tests for blueprint contents and scores in `mcp/tests/unit/blueprints/scores.test.ts`: buildings, recipes, per-minute inputs and outputs, build cost, and the three scores (`data-model.md` BlueprintScores), with search results sortable by each score
-- [ ] T066 [P] [US5] Write failing tests for copies and buildable-now in `mcp/tests/unit/blueprints/copies.test.ts`: identical vs differing copies and how; covered or short per item against inventory and depot
+- [x] T064 [P] [US5] Write failing tests for the blueprint index in `mcp/tests/unit/blueprints/index.test.ts`: game session folders and repo sections indexed, text and produced-item search, missing pair file reported incomplete, locations per blueprint (`data-model.md` Blueprint.locations, Blueprint.complete)
+- [x] T065 [P] [US5] Write failing tests for blueprint contents and scores in `mcp/tests/unit/blueprints/scores.test.ts`: buildings, recipes, per-minute inputs and outputs, build cost, and the three scores (`data-model.md` BlueprintScores), with search results sortable by each score
+- [x] T066 [P] [US5] Write failing tests for copies and buildable-now in `mcp/tests/unit/blueprints/copies.test.ts`: identical vs differing copies and how; covered or short per item against inventory and depot
 
 ### Implementation for User Story 5
 
-- [ ] T067 [US5] Implement the index in `mcp/src/blueprints/index.ts` until T064 passes
-- [ ] T068 [US5] Implement contents and scores in `mcp/src/blueprints/scores.ts` until T065 passes
-- [ ] T069 [P] [US5] Implement copies and buildable-now in `mcp/src/blueprints/copies.ts` until T066 passes
-- [ ] T070 [US5] Implement tools `search_blueprints`, `blueprint_details`, `can_build_blueprint` in `mcp/src/tools/blueprints.ts`, registered in `mcp/src/server.ts`
-- [ ] T071 [US5] Write the real-data test `mcp/tests/real/blueprints.real.test.ts`: all real blueprints index in under 60 s, each readable or incomplete
+- [x] T067 [US5] Implement the index in `mcp/src/blueprints/index.ts` until T064 passes
+- [x] T068 [US5] Implement contents and scores in `mcp/src/blueprints/scores.ts` until T065 passes
+- [x] T069 [P] [US5] Implement copies and buildable-now in `mcp/src/blueprints/copies.ts` until T066 passes
+- [x] T070 [US5] Implement tools `search_blueprints`, `blueprint_details`, `can_build_blueprint` in `mcp/src/tools/blueprints.ts`, registered in `mcp/src/server.ts`
+- [x] T071 [US5] Write the real-data test `mcp/tests/real/blueprints.real.test.ts`: all real blueprints index in under 60 s, each readable or incomplete
 
 **Checkpoint**: Stories 1–5 work.
 

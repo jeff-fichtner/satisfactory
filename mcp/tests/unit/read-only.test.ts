@@ -65,6 +65,9 @@ const calls: [string, Record<string, unknown>][] = [
   ['nearest_collectibles', { save: tier1 }],
   ['power_grids', { save: 'mid' }],
   ['bottlenecks', { save: 'mid' }],
+  ['search_blueprints', { text: 'rotor', sortBy: 'costPerOutput' }],
+  ['blueprint_details', { blueprint: '120 Iron Rod-Plate' }],
+  ['can_build_blueprint', { save: tier1, blueprint: 'Bus 1' }],
   [
     'plan_stamp',
     {
