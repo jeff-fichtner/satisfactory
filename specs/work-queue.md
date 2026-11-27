@@ -1,0 +1,43 @@
+# Work queue (autonomous run)
+
+Jeff asked on 2026-11-26 for the work to run on its own: build as much as possible, make every
+decision that can be made, log the ones only he can make in
+[002-builder/open-items.md](002-builder/open-items.md) and keep working around them, and restart
+after each usage reset until nothing buildable is left.
+
+## How each run works
+
+- Take the first item below that is not done and not blocked; mark it done here when it is.
+- Tests first; `npm run check` green at every commit; `npm run test:real` before each push.
+- Commit on the feature branch the item names; push to `origin` (private) after each item. No
+  pull requests, no merging to `main`: Jeff reviews first.
+- A decision Jeff could want to revisit goes in open-items' "Decided without you" table with
+  what was chosen and what was passed over. A decision only he can make goes in "Decisions"
+  and the work moves to the next item.
+- An in-game check is written as a test copy in session `bot_test` and listed in open-items'
+  "Waiting on you in the game".
+- Restarts: this session's cron job fires hourly while idle (job id below). When nothing
+  buildable is left, delete it with CronDelete and stop.
+
+Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, expires after 30 days).
+
+## Queue
+
+1. Power along rows (002 T059): wires overhead along each row from poles at row ends, no pole
+   in a walkway. Branch `002-builder`.
+2. Machines on foundations (002 T061). Branch `002-builder`.
+3. Conveyor lifts (002 T035). Branch `002-builder`.
+4. Belts square to the grid, lifted over or under walkways (002 T060). Branch `002-builder`.
+5. Walkways in rows, banks and goal lines (002 T057, T058). Branch `002-builder`.
+6. Progression, what to unlock, game lookups (001 T043–T049, the advisor's User Story 2). Branch
+   `002-builder` (it holds 001).
+7. The bare-minimum design as its own feature, 003: the shortest unlock path to the basics and
+   in what order, then building just enough with what is unlocked, with a building for each node
+   or group of nodes, and its heights and roofs. Spec Kit: specify, plan, tasks, implement. Branch
+   `003-…` cut from `002-builder`.
+8. Goal lines with more than one ingredient, lines faster than one belt, miners for goal lines
+   (002 T046 remainder). Branch `002-builder`.
+9. Blueprint stamping (002 T050, T051). Branch `002-builder`.
+
+## Done
+
