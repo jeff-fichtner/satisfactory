@@ -63,6 +63,7 @@ describe('the map picture', () => {
         category: 'machines',
         area: { minX: 100, minY: 100, maxX: 600, maxY: 1100 },
         z: 0,
+        top: 900,
         highlight: true,
       },
       {
@@ -71,6 +72,7 @@ describe('the map picture', () => {
         category: 'nodes',
         area: { minX: 2000, minY: 900, maxX: 2600, maxY: 1500 },
         z: 0,
+        top: 600,
         highlight: false,
         state: 'free',
       },
@@ -96,6 +98,26 @@ describe('the map picture', () => {
     expect(svg).toMatch(/>\d+ m<\/text>/);
     expect(svg).toContain('>N</text>');
     expect(svg).toContain('<polyline');
+  });
+
+  it('draws the scene from each side, looking the way asked, the far side mirrored', () => {
+    const south = renderMapSvg(fixed, { view: 'side-south' });
+    const north = renderMapSvg(fixed, { view: 'side-north' });
+    expect(south).toContain('seen from the south');
+    expect(north).toContain('seen from the north');
+    expect(south).not.toBe(north);
+    expect(renderMapSvg(fixed, { view: 'side-east' })).toContain('seen from the east');
+    expect(south).not.toContain('>N</text>');
+  });
+
+  it('shows the floors of a multi-floor base stacked in a side view', () => {
+    const save = fixtureSave('mid');
+    const all = buildScene(save, sampleCatalog(), sampleWorld());
+    const [low, high] = all.floors;
+    if (low === undefined || high === undefined) throw new Error('fewer than two floors');
+    const svg = renderMapSvg(all, { view: 'side-west', width: 600 });
+    const tops = [...svg.matchAll(/<rect x="[^"]+" y="([^"]+)"/g)].map((m) => Number(m[1]));
+    expect(new Set(tops.map((t) => Math.round(t / 10))).size).toBeGreaterThan(2);
   });
 
   it('renders to a PNG', () => {

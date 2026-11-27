@@ -59,6 +59,8 @@ export interface MapItem {
   area: Area;
   /** Its base height (cm). */
   z: number;
+  /** Its top (cm). */
+  top: number;
   highlight: boolean;
   /** For nodes, crash sites and collectibles. */
   state?: 'taken' | 'free';
@@ -203,12 +205,14 @@ export function buildScene(
         });
       continue;
     }
+    const box = boxOf(className, transform.translation, transform.rotation);
     items.push({
       id: object.instanceName,
       className,
       category,
-      area: areaOf(boxOf(className, transform.translation, transform.rotation)),
+      area: areaOf(box),
       z: transform.translation.z,
+      top: box.max.z,
       highlight: highlighted(object, className),
     });
   }
@@ -221,6 +225,7 @@ export function buildScene(
       category: 'structures',
       area: areaOf(box),
       z: piece.transform.translation.z,
+      top: box.max.z,
       highlight: matches(piece.className, highlightType),
     });
     if (piece.className.includes('Foundation')) tops.push({ z: box.max.z, area: areaOf(box) });
@@ -238,6 +243,7 @@ export function buildScene(
         category,
         area: { minX: at.x - 300, minY: at.y - 300, maxX: at.x + 300, maxY: at.y + 300 },
         z: at.z,
+        top: at.z + 600,
         highlight: matches(className, highlightItem),
         state: taken ? 'taken' : 'free',
       });
