@@ -33,8 +33,8 @@ The MCP server lives in `mcp/` (`mcp/src/…`, `mcp/tests/…`); the new module 
 
 **⚠️ No user story's build work begins until this phase is complete; US1 (the unlock path) needs none of it and may start at once.**
 
-- [ ] T002 [P] Write failing tests in `mcp/tests/unit/build/structures.test.ts`: a plan given extra structure pieces (foundations, walls, roofs at given places) places them, checks them against what is built and against each other, and counts their cost; a plan with several floor slabs places each with its own buildings
-- [ ] T003 Implement structure pieces and several slabs in one request in `mcp/src/build/layout.ts` until T002 passes, keeping every existing builder test green
+- [X] T002 [P] Write failing tests in `mcp/tests/unit/build/structures.test.ts`: a plan given extra structure pieces (foundations, walls, roofs at given places) places them, checks them against what is built and against the plan's buildings, refuses locked ones, and counts their cost (several slabs per request dropped: production gets its slab automatically, so only outposts need pieces — decision A13)
+- [X] T003 Implement structure pieces in one request in `mcp/src/build/layout.ts` until T002 passes, keeping every existing builder test green
 
 **Checkpoint**: one builder request can hold a whole site (an outpost's structure, its production slab, its power).
 

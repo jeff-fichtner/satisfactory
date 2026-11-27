@@ -218,6 +218,8 @@ export interface ConnectionsRequest {
   power?: PowerRequest | undefined;
   rows?: RowRequest[] | undefined;
   banks?: BankRequest[] | undefined;
+  /** Foundations, walls and roofs to place as given, beside any floor (an outpost's own shell). */
+  structures?: Piece[] | undefined;
 }
 
 /** Building categories (the game's native classes) the builder places as standalone buildings. */
@@ -568,6 +570,22 @@ export function planPlacements(
     for (const { checked: c, position } of planned.placed) {
       place(c, position, `floor ${String((c.request.at as FloorPoint).onFloor)}`);
     }
+  }
+  for (const piece of connections.structures ?? []) {
+    if (!unlocks.building(piece.className)) {
+      refusals.push(`structure: ${catalog.displayName(piece.className)} is not unlocked in this save.`);
+      continue;
+    }
+    const buildable = world.buildable(piece.className);
+    const boxes = (buildable?.clearance ?? []).map((b) => placeBox(piece.position, piece.yaw, b));
+    const hit = buildings.find((b) => b.boxes.some((a) => boxes.some((c) => overlaps(a, c))));
+    if (hit !== undefined) {
+      refusals.push(
+        `structure: a ${catalog.displayName(piece.className)} at ${at(piece.position)} overlaps ${hit.ref}.`,
+      );
+      continue;
+    }
+    pieces.push(piece);
   }
 
   // Each row's walkway, along the side it keeps clear.
