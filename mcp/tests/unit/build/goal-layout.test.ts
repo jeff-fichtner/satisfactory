@@ -43,9 +43,12 @@ describe('a goal laid out as a line', () => {
   it('stands a row per stage west to east, each feeding the next, into a container, on one floor', () => {
     const { line, layout } = lineFor(30);
     expect(line.refusals).toEqual([]);
-    expect(line.rows.map((r) => [r.ref, r.count, r.clockPercent, r.feed])).toEqual([
+    expect(line.rows.map((r) => [r.ref, r.count, r.clockPercent, r.feeds])).toEqual([
       ['Iron Ingot line', 2, 75, undefined],
-      ['Iron Plate line', 2, 75, 'Iron Ingot line 2 merger'],
+      ['Iron Plate line', 2, 75, ['Iron Ingot line 2 merger', undefined]],
+    ]);
+    expect(line.rawFeeds.map((f) => [f.row, f.splitter, f.item])).toEqual([
+      ['Iron Ingot line', 'Iron Ingot line 1 splitter', 'Desc_OreIron_C'],
     ]);
     expect(layout.refusals).toEqual([]);
     expect(layout.floors).toHaveLength(1);
@@ -59,24 +62,72 @@ describe('a goal laid out as a line', () => {
     const between = layout.belts.find(
       (b) => b.ref === 'belt Iron Ingot line 2 merger → Iron Plate line 1 splitter',
     );
-    expect(between?.shape.straight).toBe(false);
+    expect(between?.shape.points.length).toBe(6);
     const into = layout.belts.find((b) => b.ref === 'belt Iron Plate line 2 merger → output box');
     expect(into?.shape.straight).toBe(true);
   });
 
-  it('refuses a line faster than its belts carry, and a stage of more than one ingredient', () => {
+  it('refuses a line faster than its belts carry', () => {
     expect(lineFor(60).layout.refusals).toContain(
       'Iron Ingot line: its feed is 90 items a minute, more than a Conveyor Belt Mk.1 carries (60); use a faster belt or fewer machines.',
     );
-    const plates = planProduction(sampleCatalog(), everything, {
+  });
+
+  it('gives each ingredient of a two-ingredient stage its own branch of rows, the second rising to the overhead feed', () => {
+    const plan = planProduction(sampleCatalog(), everything, {
       item: 'Reinforced Iron Plate',
       ratePerMin: 5,
     });
-    expect(
-      layOutGoal(plates, sampleCatalog(), sampleWorld(), location, { floor: true, mark: 1 }).refusals,
-    ).toContain(
-      'the builder lays out lines whose machines take one ingredient; Reinforced Iron Plate takes 2.',
+    const line = layOutGoal(plan, sampleCatalog(), sampleWorld(), location, { floor: true, mark: 1 });
+    expect(line.refusals).toEqual([]);
+    const target = line.rows.at(-1);
+    expect(target?.ref).toBe('Reinforced Iron Plate line');
+    expect(target?.feeds?.map((f) => f?.replace(/ \d+ merger$/, ''))).toEqual([
+      'Iron Plate line',
+      'Screws line',
+    ]);
+    expect(new Set(line.rawFeeds.map((f) => f.item))).toEqual(new Set(['Desc_OreIron_C']));
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+      line.placements,
+      line.floor,
+      { rows: line.rows, links: line.links },
     );
+    expect(layout.refusals).toEqual([]);
+    expect(layout.lifts).toHaveLength(1);
+  });
+
+  it('lays out smart plating, both of whose ingredients take two, with every belt straight or square, and builds it into a copy that makes what the plan says', () => {
+    const plan = planProduction(sampleCatalog(), everything, { item: 'Smart Plating', ratePerMin: 1 });
+    const line = layOutGoal(plan, sampleCatalog(), sampleWorld(), location, { floor: false, mark: 1 });
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+      line.placements,
+      line.floor,
+      { rows: line.rows, links: line.links },
+    );
+    expect(layout.refusals).toEqual([]);
+    expect(layout.lifts).toHaveLength(3);
+    expect(layout.belts.filter((b) => !b.shape.straight && b.shape.points.length === 2)).toEqual([]);
+    const bytes = new Uint8Array(readFileSync(join(fixturesDir, 'v12-tier1.sav'))).buffer;
+    const copy = writeCopy({
+      baseBytes: bytes,
+      folder,
+      session: 'space elevator next day air',
+      baseSaveName: 'base',
+      baseSaveTime: new Date(0),
+      saveNamesInFolder: [],
+      apply: (save) => layout.apply(save),
+    });
+    expect(
+      rateDifferences(
+        parseSaveBytes('base', bytes.slice(0)),
+        readSave(copy.path),
+        layout,
+        sampleCatalog(),
+        undefined,
+      ),
+    ).toEqual({ produced: [], consumed: [] });
   });
 
   it('builds into a copy whose production beyond its base save matches the plan', () => {

@@ -1,4 +1,4 @@
-import type { Catalog, Recipe } from '../gamedata/catalog.js';
+import type { BuildingType, Catalog, Recipe } from '../gamedata/catalog.js';
 import { perMinute } from '../gamedata/catalog.js';
 import type { World } from '../world/world.js';
 import type { LinkRequest } from './connect.js';
@@ -34,7 +34,7 @@ export interface RowRequest {
   /** What feeds the row: a building's ref or object name, from its first free output. */
   feed?: string | undefined;
   /** For a recipe of two ingredients, what feeds each, in the recipe's order (in place of `feed`). */
-  feeds?: string[] | undefined;
+  feeds?: (string | undefined)[] | undefined;
   /** Where the row's output goes: a building's ref or object name, into its first free input. */
   output?: string | undefined;
   /** Belt mark for the row's belts; default 1. */
@@ -71,6 +71,97 @@ function moved(at: Point | FloorPoint, dx: number, dy: number, dz: number): Poin
   return { x: round(at.x + dx), y: round(at.y + dy), z: round((at.z ?? 0) + dz) };
 }
 
+/** A port's place on a machine, in metres from its centre. */
+interface PortSpot {
+  name: string;
+  x: number;
+  y: number;
+  z: number;
+}
+
+/**
+ * The shape of a row of one machine type running one recipe, in metres from the westmost
+ * machine's centre (x east, y south): how far apart the machines stand, where the feed lines and
+ * the output line run, and the machine's footprint and ports.
+ */
+export interface RowShape {
+  machine: BuildingType;
+  recipe: Recipe;
+  spacing: number;
+  /** The first feed line, at port height in front; the second, 4 m up and further out, for a second ingredient. */
+  splitterY: number;
+  secondY: number | null;
+  mergerY: number;
+  portHeight: number;
+  /** How far the second feed line stands above the first. */
+  secondRise: number;
+  inputs: PortSpot[];
+  output: PortSpot;
+  /** The machine's footprint around its centre. */
+  box: { minX: number; maxX: number; minY: number; maxY: number };
+}
+
+/** The shape of a row for a machine type and recipe, or why such a row cannot be built. */
+export function rowShape(
+  type: string,
+  recipeName: string,
+  catalog: Catalog,
+  world: World,
+): RowShape | string {
+  const machine = [...catalog.buildings.values()].find(
+    (b) =>
+      b.className.toLowerCase() === type.toLowerCase() || b.displayName.toLowerCase() === type.toLowerCase(),
+  );
+  const buildable = machine === undefined ? undefined : world.buildable(machine.className);
+  if (machine === undefined || buildable === undefined) return `"${type}" is not a machine with parts data.`;
+  const recipe = findRecipe(catalog, recipeName);
+  if (recipe === undefined) return `"${recipeName}" is not a recipe in the game data.`;
+  if (recipe.ingredients.length > 2 || recipe.products.length !== 1) {
+    return `a row takes one or two ingredients on its feed belts and joins one output, but ${recipe.displayName} takes ${String(recipe.ingredients.length)} ingredients and makes ${String(recipe.products.length)} products.`;
+  }
+  const spot = (name: string, p: { x: number; y: number; z: number }): PortSpot => ({
+    name,
+    x: p.x / 100,
+    y: p.y / 100,
+    z: p.z / 100,
+  });
+  const inputs = buildable.components
+    .filter((c) => c.kind === 'port' && c.direction === 'in' && c.position !== null)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((c) => spot(c.name, c.position ?? { x: 0, y: 0, z: 0 }));
+  const outputPart = buildable.components.find((c) => c.kind === 'port' && c.direction === 'out');
+  const box = footprint(buildable);
+  const first = inputs[0];
+  if (first === undefined || outputPart?.position == null || box === undefined) {
+    return `a ${machine.displayName} has no input and output port to feed in a row.`;
+  }
+  if (recipe.ingredients.length === 2 && inputs[1] === undefined) {
+    return `a ${machine.displayName} has one input, but ${recipe.displayName} takes two ingredients.`;
+  }
+  const output = spot(outputPart.name, outputPart.position);
+  if (inputs.some((i) => i.y >= 0) || output.y <= 0) {
+    return `a ${machine.displayName}'s inputs are not at its front and output at its back.`;
+  }
+  const reach = attachmentReach / 100;
+  const front = Math.min(...inputs.map((i) => i.y), box.min.y / 100);
+  const second = recipe.ingredients.length === 2 ? inputs[1] : undefined;
+  const secondRise = 4;
+  return {
+    machine,
+    recipe,
+    spacing: (Math.max(box.max.x - box.min.x, 4 * attachmentReach) + gapBetweenMachines) / 100,
+    splitterY: front - reach - 1,
+    // Far enough out that each drop belt falls no steeper than 30°.
+    secondY: second === undefined ? null : second.y - reach - Math.ceil(secondRise / Math.tan(Math.PI / 6)),
+    mergerY: Math.max(output.y, box.max.y / 100) + reach + 1,
+    portHeight: first.z,
+    secondRise,
+    inputs,
+    output,
+    box: { minX: box.min.x / 100, maxX: box.max.x / 100, minY: box.min.y / 100, maxY: box.max.y / 100 },
+  };
+}
+
 /**
  * The machines, splitters, mergers and belts of a row, and why it cannot be built if it cannot.
  * A second ingredient runs on its own feed belt 4 m above the first and further out, each of its
@@ -83,39 +174,11 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
     links: [],
     refusals: [`${row.ref}: ${reason}`],
   });
-  const machine = [...catalog.buildings.values()].find(
-    (b) =>
-      b.className.toLowerCase() === row.type.toLowerCase() ||
-      b.displayName.toLowerCase() === row.type.toLowerCase(),
-  );
-  const buildable = machine === undefined ? undefined : world.buildable(machine.className);
-  if (machine === undefined || buildable === undefined)
-    return fail(`"${row.type}" is not a machine with parts data.`);
+  const shape = rowShape(row.type, row.recipe, catalog, world);
+  if (typeof shape === 'string') return fail(shape);
   if (!Number.isInteger(row.count) || row.count < 1)
     return fail(`a row has a whole number of machines from 1, not ${String(row.count)}.`);
-  const recipe = findRecipe(catalog, row.recipe);
-  if (recipe === undefined) return fail(`"${row.recipe}" is not a recipe in the game data.`);
-  if (recipe.ingredients.length > 2 || recipe.products.length !== 1) {
-    return fail(
-      `a row takes one or two ingredients on its feed belts and joins one output, but ${recipe.displayName} takes ${String(recipe.ingredients.length)} ingredients and makes ${String(recipe.products.length)} products.`,
-    );
-  }
-  const inputs = buildable.components
-    .filter((c) => c.kind === 'port' && c.direction === 'in')
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const output = buildable.components.find((c) => c.kind === 'port' && c.direction === 'out');
-  const box = footprint(buildable);
-  const firstInput = inputs[0];
-  const secondInput = inputs[1];
-  if (firstInput?.position == null || output?.position == null || box === undefined) {
-    return fail(`a ${machine.displayName} has no input and output port to feed in a row.`);
-  }
-  if (recipe.ingredients.length === 2 && secondInput?.position == null) {
-    return fail(`a ${machine.displayName} has one input, but ${recipe.displayName} takes two ingredients.`);
-  }
-  if (inputs.some((i) => (i.position?.y ?? 0) >= 0) || output.position.y <= 0) {
-    return fail(`a ${machine.displayName}'s inputs are not at its front and output at its back.`);
-  }
+  const { machine, recipe, output } = shape;
 
   // Belt load: each feed carries every machine's share of its ingredient, the output belt every
   // machine's output.
@@ -142,26 +205,13 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
     }
   }
 
-  const metres = (cm: number): number => cm / 100;
-  const spacing = metres(Math.max(box.max.x - box.min.x, 2 * attachmentReach * 2) + gapBetweenMachines);
   const placements: PlacementRequest[] = [];
   const links: LinkRequest[] = [];
-  const front = Math.min(...inputs.map((i) => i.position?.y ?? 0), box.min.y);
-  const splitterY = metres(front - attachmentReach - 100);
-  const mergerY = metres(Math.max(output.position.y, box.max.y) + attachmentReach + 100);
-  const portHeight = metres(firstInput.position.z);
-  // The second feed: 4 m up, far enough out that its drop belts fall no steeper than 30°.
-  const rise = 400;
-  const secondY =
-    secondInput?.position == null
-      ? 0
-      : metres(
-          secondInput.position.y - attachmentReach - Math.ceil(rise / Math.tan(Math.PI / 6) / 100) * 100,
-        );
-  const twoFeeds = recipe.ingredients.length === 2 && secondInput?.position != null;
+  const [firstInput, secondInput] = shape.inputs;
+  const twoFeeds = shape.secondY !== null && secondInput !== undefined;
   for (let i = 0; i < row.count; i++) {
     const name = `${row.ref} ${String(i + 1)}`;
-    const dx = i * spacing;
+    const dx = i * shape.spacing;
     const unit: PlacementRequest = {
       ref: name,
       type: machine.className,
@@ -174,28 +224,23 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
       {
         ref: `${name} splitter`,
         type: splitterClass,
-        at: moved(row.at, dx + metres(firstInput.position.x), splitterY, portHeight),
+        at: moved(row.at, dx + (firstInput?.x ?? 0), shape.splitterY, shape.portHeight),
       },
       {
         ref: `${name} merger`,
         type: mergerClass,
-        at: moved(row.at, dx + metres(output.position.x), mergerY, metres(output.position.z)),
+        at: moved(row.at, dx + output.x, shape.mergerY, output.z),
       },
     );
     links.push(
-      { from: `${name} splitter`, to: name, fromPort: 'Output2', toPort: firstInput.name, mark },
+      { from: `${name} splitter`, to: name, fromPort: 'Output2', toPort: firstInput?.name, mark },
       { from: name, to: `${name} merger`, fromPort: output.name, toPort: 'Input3', mark },
     );
-    if (twoFeeds && secondInput.position != null) {
+    if (twoFeeds && shape.secondY !== null) {
       placements.push({
         ref: `${name} splitter 2`,
         type: splitterClass,
-        at: moved(
-          row.at,
-          dx + metres(secondInput.position.x),
-          secondY,
-          metres(secondInput.position.z + rise),
-        ),
+        at: moved(row.at, dx + secondInput.x, shape.secondY, secondInput.z + shape.secondRise),
       });
       links.push({
         from: `${name} splitter 2`,

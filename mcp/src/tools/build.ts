@@ -373,7 +373,7 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Plan goal',
       description:
-        "Works out the machines for an item at a rate with the game's own recipes (one recipe per item: its standard recipe unless named, only unlocked ones; equal clock speeds in each line), and lays them out as rows side by side, each feeding the next, into a storage container, on one floor by default. Nothing is written; returns the production math, the raw inputs and where they feed in, and a layout id with pictures, as plan_placements does.",
+        "Works out the machines for an item at a rate with the game's own recipes (one recipe per item: its standard recipe unless named, only unlocked ones; equal clock speeds in each line), and lays them out as a tree of rows: each row's first ingredient made by rows to its west, a second ingredient by rows just north of those rising to its overhead feed, each branch with its own rows, into a storage container, on one floor by default. Nothing is written; returns the production math, the raw inputs and where each feeds in, and a layout id with pictures, as plan_placements does.",
       inputSchema: {
         save: saveArg,
         item: z.string().describe('The item to make: class or display name.'),
@@ -437,13 +437,14 @@ export function registerBuildTools(server: McpServer, ctx: ToolContext): void {
         const id = ctx.layouts.add(layout, ref, bytes);
         return layoutAnswer(ctx, id, layout, raw, world, ref, {
           math,
-          feed:
-            line.feedAt === null
-              ? null
-              : {
-                  at: line.feedAt,
-                  note: 'metres east and south of the location; the raw input feeds the first splitter there',
-                },
+          feeds: line.rawFeeds.map((f) => ({
+            item: ctx.catalog.displayName(f.item),
+            row: f.row,
+            splitter: f.splitter,
+            at: f.at,
+          })),
+          feedsNote:
+            'metres east and south of the location (and up); each raw input feeds its splitter there',
         });
       } catch (error) {
         return fail(error);

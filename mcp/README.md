@@ -57,7 +57,8 @@ Layouts put walking room and tidiness first:
   through a lift where their ends differ in height by 2 m or more.
 - Miners stand on legs that reach down past their node.
 - `plan_goal` works out the machines for an item at a rate from the game's recipes and lays them
-  out as a line of rows on one floor.
+  out on one floor as a tree of rows: a row's first ingredient made by rows to its west, a second
+  by rows just north of those feeding its overhead second feed, each branch with its own rows.
 - `plan_power_plant` sizes a bank of the best generator the builder can feed by belt for a load.
 - `build` writes a planned layout into a copy.
 
@@ -80,9 +81,9 @@ view. A layout with refusals or shortfalls cannot be built. Planning again gives
 
 ### What the builder does not do yet
 
-Pipes and fluids (so no coal generators), stamping blueprints, lines whose machines take more
-than one ingredient, lines faster than one belt, miners for `plan_goal` lines, raised walkways,
-and lifting a belt over a walkway rather than refusing it. It adds;
+Pipes and fluids (so no coal generators), stamping blueprints, machines that take three or more
+ingredients, lines faster than one belt, miners for `plan_goal` lines, raised walkways, and
+lifting a belt over a walkway rather than refusing it. It adds;
 it never removes or moves what is already built. It does not know the terrain: heights come from
 the ground under you, a node, a building or the height you give, and the answer says which.
 

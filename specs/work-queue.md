@@ -41,7 +41,7 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
      made from two-ingredient parts): merge `002-builder` into it first (its T001), then its US1
      (the unlock path) can start, then the rest in task order. Keep this queue and the open items
      on `002-builder`; carry them to the 003 branch by checking the files out from `002-builder`.
-8. Goal lines with more than one ingredient, lines faster than one belt, miners for goal lines
+8. ~~Goal lines with more than one ingredient~~ done; lines faster than one belt and miners for goal lines left (miners come with 003's outposts)
    (002 T046 remainder). Branch `002-builder`; merge `002-builder` into the 003 branch after.
 9. Blueprint stamping (002 T050, T051). Branch `002-builder`.
 10. Raised and middle walkways; a belt across a walkway lifted over it (002 T063). Branch
@@ -56,3 +56,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: walkways (T057, T058): a clear 4 m lane per row and bank, on the slab, refused when blocked; previews draw belts along their shape and walkways as lanes.
 - 2026-11-27: progression, what_to_unlock and game_info (001 T043–T049).
 - 2026-11-27: the 003 bare-minimum start specified, clarified, planned, tasked and analyzed (branch `003-bare-minimum-start`).
+- 2026-11-27: two-ingredient rows (second feed overhead) and goal trees: smart plating lays out with every belt straight or square and builds into a copy matching the plan.
