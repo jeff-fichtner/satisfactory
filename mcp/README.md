@@ -50,7 +50,10 @@ save with the build added, and you load the copy.
 Layouts put walking room and tidiness first:
 
 - Every row keeps a 4 m walkway clear along one side (its feed side unless asked otherwise):
-  nothing stands, runs or hangs in it below 3 m, and a layout that would block one is refused.
+  nothing stands, runs or hangs in it below 3 m, and a layout that would block one is refused. A
+  request may also place walkways itself: down the middle between rows, on the slab, or raised on a
+  deck of thin foundations (no stairs to it). A belt that would cross a walkway goes over it: up a
+  lift by its output, across 1 m above head height, down a lift by its input.
 - Anything placed off a floor stands on a slab of foundations on the world grid, which reaches
   under its row's walkway. Before foundations are unlocked it stands on the ground, and the
   answer says so.
@@ -103,8 +106,8 @@ view. A layout with refusals or shortfalls cannot be built. Planning again gives
 
 Pipes and fluids (so no coal generators), blueprint signs, beams, conveyor poles and lift floor
 holes, machines that take three or more
-ingredients, lines faster than one belt, miners for `plan_goal` lines, raised walkways, and
-lifting a belt over a walkway rather than refusing it. It adds;
+ingredients, lines faster than one belt, miners for `plan_goal` lines, and stairs to a raised
+walkway. It adds;
 it never removes or moves what is already built. It does not know the terrain: heights come from
 the ground under you, a node, a building or the height you give, and the answer says which.
 

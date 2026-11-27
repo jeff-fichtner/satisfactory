@@ -42,7 +42,7 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 8. ~~Goal lines with more than one ingredient~~ done; lines faster than one belt and miners for goal lines left (miners come with 003's outposts)
    (002 T046 remainder). Branch `002-builder`; merge `002-builder` into the 003 branch after.
 9. ~~Blueprint stamping (002 T050, T051)~~ done on `002-builder`; copy AI 9 waits on Jeff (G9).
-10. Raised and middle walkways; a belt across a walkway lifted over it (002 T063). Branch
+10. ~~Raised and middle walkways; a belt across a walkway lifted over it (002 T063)~~ done on
     `002-builder`.
 
 ## Done
@@ -57,3 +57,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: two-ingredient rows (second feed overhead) and goal trees: smart plating lays out with every belt straight or square and builds into a copy matching the plan.
 - 2026-11-27: 003 built: unlock_path, outposts, sites and plan_next_step; plans carry on across saves (standing sites grow on their intake, outposts gain what is unlocked, hand-built buildings count). Copies AI 6, AI 7 and AI 8 wait on Jeff.
 - 2026-11-27: blueprint stamping (002 T050, T051): plan_stamp and list_blueprints; blueprints rebuilt with the builder's own makers, old reversed lifts turned end for end; the advisor's on/off reader works round a parser bug. Copy AI 9 waits on Jeff.
+- 2026-11-27: walkways (002 T063): belts that would cross a walkway go over it through two lifts; requests can place middle and raised walkways.

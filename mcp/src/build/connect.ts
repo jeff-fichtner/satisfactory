@@ -5,11 +5,12 @@ import { classOf, type RawSave } from '../save/parse.js';
 import { refPath } from '../save/props.js';
 import type { BuildablePart, World } from '../world/world.js';
 import { beltBetween, facingOf, type BeltShape, type PortAt } from './belts.js';
-import { liftBetween, liftFrom, type LiftShape } from './lifts.js';
-import { add, boxAt, footprint, rotate } from './geometry.js';
+import { liftBetween, liftFrom, overBetween, type LiftShape } from './lifts.js';
+import { add, boxAt, footprint, rotate, type Box } from './geometry.js';
 import { poleSlots, rowsOf, type PoleSlot, type PoweredMachine } from './poles.js';
 import { gridOf, gridPower, wireBetween, wiresOn, type WireShape } from './power.js';
 import type { Quat, Vec3 } from './props.js';
+import { crossesLane } from './walkways.js';
 
 /**
  * Belts and power for a layout: a belt for each link between an output port and an input port,
@@ -140,6 +141,8 @@ export interface ConnectContext {
   world: World;
   allocate: (className: string) => string;
   unlocked: (className: string) => boolean;
+  /** The layout's walkways, which belts go over rather than across. */
+  lanes?: { ref: string; box: Box }[];
 }
 
 /** A port's world position and facing on a building at any stored rotation. */
@@ -272,6 +275,74 @@ export function planConnections(
     const route = lifted ? liftBetween(start, end) : belt;
     if (typeof route === 'string') {
       refusals.push(`${label}: ${route}.`);
+      continue;
+    }
+    // A belt that would cross a walkway at walking height goes over it, through two lifts.
+    const shapes = 'lift' in route ? [route.into, route.out] : [route];
+    const crossed = (ctx.lanes ?? []).filter((lane) => shapes.some((s) => crossesLane(s, lane.box)));
+    const canLift =
+      liftType !== undefined && ctx.unlocked(liftClass) && world.buildable(liftClass) !== undefined;
+    if (crossed.length > 0 && canLift) {
+      const over = overBetween(start, end, Math.max(...crossed.map((l) => l.box.max.z)) + 100);
+      if (typeof over === 'string') {
+        refusals.push(
+          `${label}: it would cross the ${crossed[0]?.ref ?? 'walkway'} and cannot go over it: ${over}.`,
+        );
+        continue;
+      }
+      const fromPath = `${from.name}.${out.name}`;
+      const toPath = `${to.name}.${into.name}`;
+      used.add(fromPath);
+      used.add(toPath);
+      const names = {
+        into: ctx.allocate(className),
+        up: ctx.allocate(liftClass),
+        across: ctx.allocate(className),
+        down: ctx.allocate(liftClass),
+        out: ctx.allocate(className),
+      };
+      const chain: [string, string][] = [
+        [fromPath, `${names.into}.ConveyorAny0`],
+        [`${names.into}.ConveyorAny1`, `${names.up}.ConveyorAny0`],
+        [`${names.up}.ConveyorAny1`, `${names.across}.ConveyorAny0`],
+        [`${names.across}.ConveyorAny1`, `${names.down}.ConveyorAny0`],
+        [`${names.down}.ConveyorAny1`, `${names.out}.ConveyorAny0`],
+        [`${names.out}.ConveyorAny1`, toPath],
+      ];
+      for (const [a, b] of chain) {
+        joints.set(a, b);
+        joints.set(b, a);
+      }
+      belts.push(
+        {
+          ref: `${label} (up)`,
+          className,
+          name: names.into,
+          shape: over.into,
+          from: fromPath,
+          to: `${names.up}.ConveyorAny0`,
+        },
+        {
+          ref: `${label} (over the ${crossed[0]?.ref ?? 'walkway'})`,
+          className,
+          name: names.across,
+          shape: over.across,
+          from: `${names.up}.ConveyorAny1`,
+          to: `${names.down}.ConveyorAny0`,
+        },
+        {
+          ref: `${label} (down)`,
+          className,
+          name: names.out,
+          shape: over.out,
+          from: `${names.down}.ConveyorAny1`,
+          to: toPath,
+        },
+      );
+      lifts.push(
+        { ref: `lift up on ${label}`, className: liftClass, name: names.up, shape: over.up },
+        { ref: `lift down on ${label}`, className: liftClass, name: names.down, shape: over.down },
+      );
       continue;
     }
     const carriers = lifted && liftType !== undefined ? [beltType, liftType] : [beltType];
