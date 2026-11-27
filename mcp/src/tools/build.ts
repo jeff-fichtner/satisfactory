@@ -241,7 +241,7 @@ function describeLayout(id: string, layout: Layout): Record<string, unknown> {
 }
 
 /** The answer for a planned layout: its summary, its data with any extra, and top and side views. */
-function layoutAnswer(
+export function layoutAnswer(
   ctx: ToolContext,
   id: string,
   layout: Layout,

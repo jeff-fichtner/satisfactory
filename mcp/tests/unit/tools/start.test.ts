@@ -52,3 +52,24 @@ describe('start tools', () => {
     expect(missing.text).toContain('"Unobtainium" is not an item in the game data.');
   });
 });
+
+describe('plan_next_step', () => {
+  it('says there is nothing to build when the factory already makes what the next step costs', async () => {
+    const answer = await server.call('plan_next_step', { save: tier1 });
+    expect(answer.isError, answer.text).toBe(false);
+    expect(answer.text).toContain('Next: Logistics.');
+    expect((answer.data as { sites: unknown[] }).sites).toEqual([]);
+  });
+
+  it('plans a site with a layout id for build, in under 30 s', async () => {
+    const started = Date.now();
+    const answer = await server.call('plan_next_step', { save: tier1, minutes: 1, reach: 10000 });
+    expect(answer.isError, answer.text).toBe(false);
+    const data = answer.data as { layout: string; sites: { site: string; lines: { item: string }[] }[] };
+    expect(data.layout).toMatch(/^layout-\d+$/);
+    expect(data.sites.map((s) => [s.site, s.lines.map((l) => l.item)])).toEqual([
+      ['iron ore site', ['Iron Plate']],
+    ]);
+    expect(Date.now() - started).toBeLessThan(30_000);
+  });
+});

@@ -139,7 +139,31 @@ export function planSite(
   const direct = !unlocks.building(splitterClass);
   const feeds: { y: number; z: number; splitter: string; port: string }[] = [];
   let drawMW = catalog.buildings.get(request.minerClass)?.powerConsumption ?? 0;
-  for (const part of request.parts) {
+
+  // One miner and one belt carry so much ore: the lines are scaled to it, and the miner turned
+  // down to what they use.
+  const extractor = catalog.buildings.get(request.minerClass)?.extractor;
+  const purity = { impure: 0.5, normal: 1, pure: 2 }[node.purity];
+  const minerRate =
+    extractor === null || extractor === undefined
+      ? 0
+      : (extractor.itemsPerCycle / extractor.cycleSeconds) * 60 * purity;
+  const beltRate =
+    catalog.buildings.get(`Build_ConveyorBeltMk${String(request.mark)}_C`)?.beltItemsPerMinute ?? 0;
+  const supply = Math.min(minerRate, beltRate);
+  const oreFor = (item: string, rate: number): number =>
+    planProduction(catalog, unlocks, { item, ratePerMin: rate, resources })
+      .raw.filter((r) => r.item === request.resource)
+      .reduce((s, r) => s + r.amount, 0);
+  const wanted = request.parts.reduce((s, p) => s + oreFor(p.item, p.amount), 0);
+  const scale = !direct && wanted > supply && wanted > 0 ? supply / wanted : 1;
+  if (scale < 1) {
+    plan.notes.push(
+      `${catalog.displayName(request.resource)}: one miner and its belt carry ${String(Math.round(supply))} a minute, so the lines make ${String(Math.round(scale * 100))}% of what the step wants and it takes about ${String(Math.round((1 / scale) * 10) / 10)} times as long.`,
+    );
+  }
+  for (const wantedPart of request.parts) {
+    const part = { item: wantedPart.item, amount: wantedPart.amount * scale };
     if (direct && plan.lines.length > 0) {
       plan.notes.push(
         `${catalog.displayName(part.item)}: one miner feeds one line until splitters are unlocked (Logistics); make it at the craft bench until then.`,
@@ -204,6 +228,11 @@ export function planSite(
     y += trial.extent.south - trial.extent.north + between;
   }
   if (plan.lines.length === 0) return plan;
+  const used = plan.lines.reduce((s, l) => s + oreFor(l.item, l.ratePerMin), 0);
+  const miner = plan.placements.find((p) => p.ref === minerRef);
+  if (miner !== undefined && minerRate > 0 && used < minerRate - 1e-9) {
+    miner.clockPercent = Math.round((used / minerRate) * 100 * 10000) / 10000;
+  }
 
   // The intake: a splitter level with each raw feed, the miner's belt entering the first; a
   // direct line's one feed takes the miner's belt itself.

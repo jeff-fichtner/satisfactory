@@ -62,6 +62,12 @@ Layouts put walking room and tidiness first:
   out on one floor as a tree of rows: a row's first ingredient made by rows to its west, a second
   by rows just north of those feeding its overhead second feed, each branch with its own rows.
 - `plan_power_plant` sizes a bank of the best generator the builder can feed by belt for a load.
+- `plan_next_step` plans the build for the next step of the unlock path: for each resource the step's
+  parts come from, a site at the nearest free node or group of nodes, an outpost with the lines
+  making those parts beside it, each into its own storage container, and biomass burners fed from a
+  fuel box. Lines are scaled to what one miner and its belt carry, and are single machines fed
+  straight until splitters are unlocked. Parts nothing unlocked can make are listed for the craft
+  bench.
 - `build` writes a planned layout into a copy.
 
 Planning writes nothing; it returns the layout (every building, belts, power drawn and supplied,
