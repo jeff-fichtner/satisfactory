@@ -50,9 +50,11 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
     Jeff (open item D1). Branch `003-bare-minimum-start`.
 13. 002 T046 remainder: goal lines faster than one belt (split into parallel rows), on
     `003-bare-minimum-start` for the same reason as 11.
-14. The advisor's later stories (001 US3 to US10: finds, grid and belt health, blueprint search,
-    the production planner, maps, pipes and transport, trains and nuclear, mods), in order. Branch
-    `002-builder`, which holds 001.
+14. The advisor's later stories (001 US3 to US10), in order, on `002-builder`, which holds 001.
+    Done: US3 (finds), US4 (grid and belt health), US5 (blueprint library), US6 (production
+    planner), US7 (maps), and from US8 pipes and side views. Waiting: US8 truck and drone routes
+    (no save checked has trucks or drones). Left: US9 trains (grass_1.11 has them) and nuclear,
+    US10 mods (its real-data test needs Jeff's mod profile installed).
 
 ## Done
 
