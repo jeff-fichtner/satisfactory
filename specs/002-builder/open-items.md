@@ -8,7 +8,7 @@ what the work did meanwhile.
 
 | # | Added | What | Meanwhile |
 |---|---|---|---|
-| G4 | 2026-11-26 | Load `bot_test AI 3` (session `bot_test`). On iron node 153, about 20 m from where you last stood: a miner, a 4 m belt to a smelter (iron ingots), a 5 m belt to a storage container, and a new biomass burner with 100 solid biofuel (put in for this test only), strung to the miner and smelter through two poles. Is everything made by the builder this time (not cloned). Do ore and ingots move along the belts, the machines run, and ingots pile up in the container? Do the wires meet the machines' sockets? Only for looking (unlocks treated as bought). | Rows, power plants and goals are built on these belts and wires. |
+| G5 | 2026-11-26 | Load `bot_test AI 4` (session `bot_test`). The AI 3 line again, with the miner fixed: it stands 1 m above node 153 with each leg reaching 1.5 m down, the way your own miners stand on their legs. Its power pole stands at the node's height. The smelter, container and burner stand on a 4 m slab of 12 foundations level with the miner, rather than on the bare ground. Do the miner's legs reach the ground, does anything float, and do items still reach the container? | Rows, power plants and goals go ahead; they use the same miners. |
 
 ## Decisions
 
@@ -21,6 +21,7 @@ what the work did meanwhile.
 
 | # | Asked | What | Result |
 |---|---|---|---|
+| G4 | 2026-11-26 | `bot_test AI 3`: a miner on node 153 belted to a smelter and a container, powered by a burner, all made by the builder | 2026-11-26: good, except the miner stood well clear of the ground, and the machines and belts after it floated and clipped into the rocks. The builder wrote no leg lengths, so the game drew the miner on folded legs 2 m up, and the other machines were placed at its height. Fixed: miners now stand 1 m up with legs reaching 1.5 m down, and their poles stand at node height. Rechecked in G5. |
 | G3 | 2026-11-26 | `bot_test AI 2`: a two-storey walled slab with a roof and a machine on each floor | 2026-11-26: good, the right direction. The look is to be expanded later, with ideas from known designers. |
 | G2 | 2026-11-26 | `bot_test AI 1`: five machines made from the game's own data, in a row west of where you last stood | 2026-11-26: looks fine. Machines the builder makes survive the game's load. |
 | G1 | 2026-11-25 | `bot_test AI test 2`: the earlier session's hand-made miner → smelter → container line on 16 foundations | 2026-11-26: no machines seen where you stand. They are in the save, about 150 m south and 30 m west of where you last stood, with the floor about 3 m below your feet, so likely out of view and partly underground. Dropped rather than hunted: G4 (`bot_test AI 3`) checks the same line, made by the builder, about 20 m from you. |

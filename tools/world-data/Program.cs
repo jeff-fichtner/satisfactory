@@ -67,7 +67,8 @@ static int Extract(string install, string worldData)
     var source = new MapReader(provider, ini).Read();
     var world = WorldMapper.Map(source, build.Changelist, build.GameVersion, DateTimeOffset.UtcNow);
     var buildableProblems = new List<string>();
-    var buildables = BuildablesMapper.Map(new BuildablesReader(provider).Read(), buildableProblems);
+    var reader = new BuildablesReader(provider);
+    var buildables = BuildablesMapper.Map(reader.Read(), buildableProblems, reader.MaxFeetLength());
     world = world with { Buildables = buildables, Problems = [.. world.Problems, .. buildableProblems] };
     var path = WorldWriter.Write(worldData, world);
     Console.WriteLine($"Wrote {path} in {(DateTime.UtcNow - started).TotalSeconds:F0} s (game {build.GameVersion}, build {build.Changelist}):");

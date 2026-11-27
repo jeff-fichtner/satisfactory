@@ -77,6 +77,10 @@ const buildablePart = z.object({
   direction: z.enum(['in', 'out', 'any', 'snap']).nullable(),
   /** How many wires a power connection takes, where the game files set it. */
   maxLinks: z.number().int().nullable(),
+  /** Legs only: each leg's foot number (socket `foot_04` is 4), as saves record them. */
+  feet: z.array(z.number().int()).nullable(),
+  /** Legs only: how far (cm) a leg can reach down from its socket. */
+  maxLegLength: z.number().nullable(),
 });
 
 /** Space a buildable takes, relative to its origin (cm). Other buildings may overlap a soft box, not a solid one. */
@@ -264,6 +268,10 @@ function buildableProblem(b: Buildable): string | undefined {
     (c) => !c.native && c.position === null && c.kind !== 'inventory' && c.kind !== 'power info',
   );
   if (placeless !== undefined) return `has a ${placeless.kind} ${placeless.name} without a position`;
+  const footless = b.components.find(
+    (c) => c.kind === 'legs' && (c.feet === null || c.maxLegLength === null),
+  );
+  if (footless !== undefined) return `has legs ${footless.name} without foot numbers or reach`;
   const inverted = b.clearance.some(
     (box) => box.min.x > box.max.x || box.min.y > box.max.y || box.min.z > box.max.z,
   );

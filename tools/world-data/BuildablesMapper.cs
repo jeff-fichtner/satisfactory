@@ -11,15 +11,16 @@ public static class BuildablesMapper
 {
     private const double Rounding = 100;
 
-    public static IReadOnlyList<Buildable> Map(IEnumerable<BuildableSource> sources, List<string> problems)
+    /// <param name="maxFeetLength">The game's factory settings' leg reach (cm), for legs that do not set their own.</param>
+    public static IReadOnlyList<Buildable> Map(IEnumerable<BuildableSource> sources, List<string> problems, double maxFeetLength)
     {
         return sources
             .OrderBy(s => s.ClassName, StringComparer.Ordinal)
-            .Select(s => MapOne(s, problems))
+            .Select(s => MapOne(s, problems, maxFeetLength))
             .ToList();
     }
 
-    private static Buildable MapOne(BuildableSource source, List<string> problems)
+    private static Buildable MapOne(BuildableSource source, List<string> problems, double maxFeetLength)
     {
         var byName = source.Components
             .GroupBy(c => c.Name, StringComparer.Ordinal)
@@ -50,7 +51,7 @@ public static class BuildablesMapper
                 }
             }
 
-            parts.Add(new BuildablePart(
+            var part = new BuildablePart(
                 component.Name,
                 kind,
                 component.ComponentClass,
@@ -58,10 +59,44 @@ public static class BuildablesMapper
                 position,
                 yaw,
                 kind == "port" ? DirectionOf(component) : null,
-                kind == "power" ? WorldMapper.Find(component.Properties, "mMaxNumConnectionLinks")?.Value<int>() : null));
+                kind == "power" ? WorldMapper.Find(component.Properties, "mMaxNumConnectionLinks")?.Value<int>() : null);
+            if (kind == "legs")
+            {
+                var reach = WorldMapper.Find(component.Properties, "mMaxLegLengthOverride")?.Value<double>() ?? 0;
+                part = part with
+                {
+                    Feet = FeetOf(source.ClassName, component, problems),
+                    MaxLegLength = reach > 0 ? reach : maxFeetLength,
+                };
+            }
+
+            parts.Add(part);
         }
 
         return new Buildable(source.ClassName, source.ClassPath, parts, Clearance(source, problems));
+    }
+
+    /// <summary>
+    /// Foot numbers from the legs' socket names (<c>Foot_04</c> → 4); empty for legs that name no
+    /// sockets (the game draws none), null with a problem when a socket's name has no number.
+    /// </summary>
+    private static List<int>? FeetOf(string className, ComponentSource legs, List<string> problems)
+    {
+        var sockets = WorldMapper.Find(legs.Properties, "mLegSocketNames")?.Values<string>().ToList() ?? [];
+        var feet = new List<int>();
+        foreach (var socket in sockets)
+        {
+            var digits = new string((socket ?? "").Reverse().TakeWhile(char.IsAsciiDigit).Reverse().ToArray());
+            if (digits.Length == 0)
+            {
+                problems.Add($"{className}: leg socket \"{socket}\" has no foot number.");
+                return null;
+            }
+
+            feet.Add(int.Parse(digits, System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        return feet;
     }
 
     /// <summary>The kind of part a component class is, or null for components the save does not carry.</summary>

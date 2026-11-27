@@ -1,7 +1,7 @@
 {
   "build": 520140,
   "gameVersion": "1.2.5.1",
-  "extractedAt": "2026-11-26T20:27:36.3033895+00:00",
+  "extractedAt": "2026-11-27T06:45:32.3716418+00:00",
   "nodes": [
     {
       "id": "Persistent_Level:PersistentLevel.BP_FrackingCore2",
@@ -1711,7 +1711,14 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "maxLegLength": 300
         },
         {
           "name": "Input0",
@@ -1725,7 +1732,9 @@
           },
           "yaw": -90,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "InputInventory",
@@ -1735,7 +1744,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "InventoryPotential",
@@ -1745,7 +1756,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output2",
@@ -1759,7 +1772,9 @@
           },
           "yaw": 90,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "OutputInventory",
@@ -1769,7 +1784,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerConnection",
@@ -1783,7 +1800,9 @@
           },
           "yaw": -180,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInfo",
@@ -1793,7 +1812,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [
@@ -1867,7 +1888,14 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "maxLegLength": 300
         },
         {
           "name": "Input0",
@@ -1881,7 +1909,9 @@
           },
           "yaw": -90,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "InputInventory",
@@ -1891,7 +1921,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "InventoryPotential",
@@ -1901,7 +1933,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output0",
@@ -1915,7 +1949,9 @@
           },
           "yaw": 90,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "OutputInventory",
@@ -1925,7 +1961,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInfo",
@@ -1935,7 +1973,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInput",
@@ -1949,7 +1989,9 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [
@@ -2010,7 +2052,16 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "maxLegLength": 300
         },
         {
           "name": "Input0",
@@ -2024,7 +2075,9 @@
           },
           "yaw": -90,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Input1",
@@ -2038,7 +2091,9 @@
           },
           "yaw": -90,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "InputInventory",
@@ -2048,7 +2103,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "InventoryPotential",
@@ -2058,7 +2115,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output0",
@@ -2072,7 +2131,9 @@
           },
           "yaw": 90,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "OutputInventory",
@@ -2082,7 +2143,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInfo",
@@ -2092,7 +2155,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInput",
@@ -2106,7 +2171,9 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [
@@ -2167,7 +2234,14 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "maxLegLength": 300
         },
         {
           "name": "InventoryPotential",
@@ -2177,7 +2251,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output0",
@@ -2191,7 +2267,9 @@
           },
           "yaw": 90,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "OutputInventory",
@@ -2201,7 +2279,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInfo",
@@ -2211,7 +2291,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInput",
@@ -2225,7 +2307,9 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [
@@ -2286,7 +2370,14 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "maxLegLength": 300
         },
         {
           "name": "Input0",
@@ -2300,7 +2391,9 @@
           },
           "yaw": -90,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "InventoryPotential",
@@ -2310,7 +2403,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output1",
@@ -2324,7 +2419,9 @@
           },
           "yaw": 90,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInfo",
@@ -2334,7 +2431,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "StorageInventory",
@@ -2344,7 +2443,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [
@@ -2379,7 +2480,13 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": [
+            1,
+            2,
+            3
+          ],
+          "maxLegLength": 300
         },
         {
           "name": "FuelInventory",
@@ -2389,7 +2496,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Input0",
@@ -2403,7 +2512,9 @@
           },
           "yaw": 90,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "InventoryPotential",
@@ -2413,7 +2524,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerConnection",
@@ -2427,7 +2540,9 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "PowerInfo",
@@ -2437,7 +2552,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [
@@ -2472,7 +2589,9 @@
           },
           "yaw": 0,
           "direction": null,
-          "maxLinks": 4
+          "maxLinks": 4,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [
@@ -2509,7 +2628,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "ConveyorAny1",
@@ -2519,7 +2640,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": []
@@ -2536,7 +2659,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "ConveyorAny1",
@@ -2546,7 +2671,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": []
@@ -2567,7 +2694,9 @@
           },
           "yaw": 180,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output1",
@@ -2581,7 +2710,9 @@
           },
           "yaw": 0,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output2",
@@ -2595,7 +2726,9 @@
           },
           "yaw": 90,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output3",
@@ -2609,7 +2742,9 @@
           },
           "yaw": -90,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "StorageInventory",
@@ -2619,7 +2754,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [
@@ -2654,7 +2791,9 @@
           },
           "yaw": 180,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Input2",
@@ -2668,7 +2807,9 @@
           },
           "yaw": 90,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Input3",
@@ -2682,7 +2823,9 @@
           },
           "yaw": -90,
           "direction": "in",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "Output1",
@@ -2696,7 +2839,9 @@
           },
           "yaw": 0,
           "direction": "out",
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         },
         {
           "name": "StorageInventory",
@@ -2706,7 +2851,9 @@
           "position": null,
           "yaw": null,
           "direction": null,
-          "maxLinks": null
+          "maxLinks": null,
+          "feet": null,
+          "maxLegLength": null
         }
       ],
       "clearance": [

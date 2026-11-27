@@ -44,6 +44,16 @@ public sealed class BuildablesReader(IFileProvider provider)
         return sources;
     }
 
+    /// <summary>How far (cm) a factory leg can reach, from the game's factory settings; throws when the setting is missing.</summary>
+    public double MaxFeetLength()
+    {
+        const string settings = "/Game/FactoryGame/Buildable/Factory/BP_FactorySettings";
+        var defaults = provider.LoadPackage(settings).GetExports().FirstOrDefault(e => e.Name == "Default__BP_FactorySettings_C")
+            ?? throw new InvalidOperationException($"{settings} has no class defaults.");
+        return WorldMapper.Find(chains.Of(defaults), "mMaxFeetLength")?.Value<double>()
+            ?? throw new InvalidOperationException($"{settings} does not set mMaxFeetLength.");
+    }
+
     private BuildableSource? ReadClass(string gamePath, string className)
     {
         var classPackage = Load(gamePath, className);

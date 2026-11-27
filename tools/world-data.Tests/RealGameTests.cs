@@ -13,8 +13,12 @@ public sealed class RealWorld
         var provider = GameFiles.Open(install);
         var ini = Encoding.UTF8.GetString(provider.SaveAsset("FactoryGame/Config/DefaultGame.ini"));
         World = WorldMapper.Map(new MapReader(provider, ini).Read(), build.Changelist, build.GameVersion, DateTimeOffset.UtcNow);
-        Buildables = BuildablesMapper.Map(new BuildablesReader(provider).Read(), BuildableProblems).ToDictionary(b => b.ClassName);
+        var reader = new BuildablesReader(provider);
+        LegReach = reader.MaxFeetLength();
+        Buildables = BuildablesMapper.Map(reader.Read(), BuildableProblems, LegReach).ToDictionary(b => b.ClassName);
     }
+
+    public double LegReach { get; }
 
     public WorldFile World { get; }
 
@@ -109,6 +113,15 @@ public sealed class RealGameTests(RealWorld real) : IClassFixture<RealWorld>
         Assert.Equal(new Vec(220, -310, 480), smelter["PowerConnection"].Position);
         var miner = real.Buildables["Build_MinerMk1_C"].Components.Single(p => p.Name == "Output0");
         Assert.Equal(new Vec(0, 800, 100), miner.Position);
+    }
+
+    [Fact]
+    public void FactoryLegsReachThreeMetresAndAMinersFeetAreTheOnesItsSaveObjectsRecord()
+    {
+        Assert.Equal(300, real.LegReach);
+        var legs = real.Buildables["Build_MinerMk1_C"].Components.Single(p => p.Kind == "legs");
+        Assert.Equal([1, 2, 4, 5], legs.Feet);
+        Assert.Equal(300, legs.MaxLegLength);
     }
 
     [Fact]

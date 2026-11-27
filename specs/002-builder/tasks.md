@@ -149,6 +149,7 @@ advisor's rates on the copy match the plan. Once, the user loads it and sees ite
 - [X] T042 [US3] Extend `mcp/tests/unit/tools/build.test.ts`: plan and build a powered miner → smelter → constructor line into a copy of `new-run.sav`; `production_rates` on the copy matches the plan
   - Built on v12-tier1 as a powered smelter feeding a storage container: its player cannot pay for a miner, which costs a Portable Miner.
 - [ ] T043 [US3] Manual: the user loads a copy with a connected, powered line and confirms items flow and machines run
+  - 2026-11-26: `bot_test AI 3` is good apart from heights, per the user: the miner hung on folded legs 2 m up, and what followed it floated and clipped into rocks. Miners now carry leg lengths (open item G4); `bot_test AI 4` rechecks it (G5).
 
 **Checkpoint**: User Stories 1–3 work on their own.
 

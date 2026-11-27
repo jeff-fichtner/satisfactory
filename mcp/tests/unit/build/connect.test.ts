@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Parser } from '@etothepii/satisfactory-file-parser';
 import { describe, expect, it } from 'vitest';
 import { planPlacements, type PlacementRequest } from '../../../src/build/layout.js';
 import { wireBetween } from '../../../src/build/power.js';
 import { fixtureSave, sampleCatalog } from '../helpers/data.js';
+import { fixturesDir } from '../helpers/env.js';
 import { sampleWorld } from '../helpers/world.js';
 
 // v12-tier1.sav: Tier 1 (miners, smelters, belts Mk.1, poles and wires unlocked). Its pole
@@ -26,16 +30,62 @@ function plan(
 }
 
 describe('extractors on nodes', () => {
-  it('stand a miner on a free node, 2 m above it, bound to it', () => {
+  it('stand a miner on a free node, 1 m above it, bound to it', () => {
     const layout = plan([{ ref: 'miner', type: 'Miner Mk.1', node: 'BP_ResourceNode496' }]);
     expect(layout.refusals).toEqual([]);
     const node = sampleWorld().node(`${level}BP_ResourceNode496`);
     expect(layout.buildings[0]?.position).toEqual({
       x: node?.position?.x,
       y: node?.position?.y,
-      z: (node?.position?.z ?? 0) + 200,
+      z: (node?.position?.z ?? 0) + 100,
     });
     expect(layout.buildings[0]?.node).toEqual({ id: `${level}BP_ResourceNode496`, purity: 'normal' });
+  });
+
+  it('give a miner legs that reach 1.5 m down, and a machine off a node none', () => {
+    const layout = plan([
+      { ref: 'miner', type: 'Miner Mk.1', node: 'BP_ResourceNode496' },
+      { ref: 'smelter', type: 'Smelter', at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 15, z: 1 } } },
+    ]);
+    const copy = Parser.ParseSave(
+      'copy',
+      new Uint8Array(readFileSync(join(fixturesDir, 'v12-tier1.sav'))).buffer,
+    );
+    const added = layout.apply(copy);
+    const legsOf = (className: string): unknown => {
+      const legs = added.objects.find((o) => o.instanceName === `${level}${className}_1.FGFactoryLegs`);
+      const feet = legs?.properties.mCachedFeetOffset as
+        | {
+            values: { properties: { FeetIndex: { value: { value: number } }; OffsetZ: { value: number } } }[];
+          }
+        | undefined;
+      return feet?.values.map((f) => [f.properties.FeetIndex.value.value, f.properties.OffsetZ.value]);
+    };
+    expect(legsOf('Build_MinerMk1_C')).toEqual([
+      [1, -150],
+      [2, -150],
+      [4, -150],
+      [5, -150],
+    ]);
+    expect(legsOf('Build_SmelterMk1_C')).toBeUndefined();
+  });
+
+  it("stand a miner's pole at its node's height, not the miner's", () => {
+    const layout = plan(
+      [
+        { ref: 'miner', type: 'Miner Mk.1', node: 'BP_ResourceNode496' },
+        {
+          ref: 'burner',
+          type: 'Biomass Burner',
+          at: { near: 'BP_ResourceNode496', offset: { x: 12, y: 0, z: 0 } },
+        },
+      ],
+      [],
+      { from: 'burner', addGenerators: false },
+    );
+    expect(layout.refusals).toEqual([]);
+    const node = sampleWorld().node(`${level}BP_ResourceNode496`);
+    expect(layout.poles.find((p) => p.ref === 'pole for miner')?.position.z).toBe(node?.position?.z);
   });
 
   it('refuse a node already mined, a node the world data lacks, and a miner without a node', () => {
@@ -65,13 +115,13 @@ describe('belts between buildings', () => {
     {
       ref: 'smelter',
       type: 'Smelter',
-      at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 15, z: 2 } },
+      at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 15, z: 1 } },
       recipe: 'Iron Ingot',
     },
     {
       ref: 'box',
       type: 'Storage Container',
-      at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 26, z: 2 } },
+      at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 26, z: 1 } },
     },
   ];
 
@@ -101,7 +151,7 @@ describe('belts between buildings', () => {
         {
           ref: 'smelter',
           type: 'Smelter',
-          at: { near: 'BP_ResourceNode126_6409', offset: { x: 0, y: 15, z: 2 } },
+          at: { near: 'BP_ResourceNode126_6409', offset: { x: 0, y: 15, z: 1 } },
         },
       ],
       [{ from: 'miner', to: 'smelter' }],

@@ -50,7 +50,14 @@ public sealed record BuildablePart(
     Vec? Position,
     double? Yaw,
     string? Direction,
-    int? MaxLinks);
+    int? MaxLinks)
+{
+    /// <summary>For legs: each leg's foot number, from its socket's name (<c>foot_04</c> is 4), as saves record them.</summary>
+    public IReadOnlyList<int>? Feet { get; init; }
+
+    /// <summary>For legs: how far (cm) a leg can reach down from its socket.</summary>
+    public double? MaxLegLength { get; init; }
+}
 
 /// <summary>
 /// A clearance box relative to the building's origin (cm). Kind is "solid" (other buildings may not

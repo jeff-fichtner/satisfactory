@@ -54,6 +54,8 @@ export interface Endpoint {
   drawsMW: number;
   /** MW it supplies, for generators. */
   suppliesMW?: number;
+  /** The height taken as the ground beside it, when that is not its own (an extractor stands above its node). */
+  groundZ?: number;
 }
 
 export interface PlannedBelt {
@@ -341,7 +343,7 @@ function planPower(
     const position = {
       x: machineAt.x + (out.x / reach) * 150,
       y: machineAt.y + (out.y / reach) * 150,
-      z: machine.position.z,
+      z: machine.groundZ ?? machine.position.z,
     };
     const pole: PlannedPole = {
       ref: `pole for ${machine.ref}`,

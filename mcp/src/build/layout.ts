@@ -43,6 +43,7 @@ import {
 import { makeBuilding, nameAllocator } from './objects.js';
 import { expandBank, expandRow, type BankRequest, type RowRequest } from './rows.js';
 import {
+  feetOffsetProperty,
   floatProperty,
   levelRef,
   objectArrayProperty,
@@ -219,8 +220,35 @@ const standaloneCategories = new Set([
   'BuildableAttachmentMerger',
 ]);
 
-/** How far above its node an extractor stands (the user's miners stand 1.9 to 2 m above theirs). */
-const extractorHeight = 200;
+/**
+ * How an extractor stands on its node. The game traces each leg down to the ground and stands the
+ * building on its highest foot; under the user's miners the ground lies from 0.4 m below to 1.8 m
+ * above the node. The builder does not know the ground, so it stands an extractor 1 m above its
+ * node with every leg reaching 1.5 m down: the feet end below that range, and the part of a leg
+ * that reaches past the ground is hidden in it.
+ */
+const extractorHeight = 100;
+const extractorLegReach = 150;
+
+/** An extractor's legs, each reaching the same way down (no further than the leg can). */
+function extractorLegs(buildable: Buildable): Record<string, Property[]> {
+  return Object.fromEntries(
+    buildable.components
+      .filter((part) => part.kind === 'legs' && part.feet !== null && part.feet.length > 0)
+      .map((part) => [
+        part.name,
+        [
+          feetOffsetProperty(
+            'mCachedFeetOffset',
+            (part.feet ?? []).map((foot) => ({
+              foot,
+              offsetZ: -Math.min(extractorLegReach, part.maxLegLength ?? 0),
+            })),
+          ),
+        ],
+      ]),
+  );
+}
 
 /** Foundations by thickness (cm), and the wall the builder puts round floors. */
 const foundationByThickness = new Map([
@@ -531,6 +559,7 @@ export function planPlacements(
     };
     const rate = outputPerMinute(catalog, b.className, b.clockSpeed, b.recipe?.className, b.node?.purity);
     if (rate !== undefined) endpoint.outputPerMinute = rate;
+    if (b.node !== undefined) endpoint.groundZ = b.position.z - extractorHeight;
     return endpoint;
   });
   const connected: Connections = planConnections(
@@ -731,7 +760,10 @@ function applyLayout(
       builtWith: b.builtWith,
       clockSpeed: b.clockSpeed,
       saveVersion: copy.header.saveVersion,
-      componentProperties: componentProperties(b.name, b.buildable),
+      componentProperties: {
+        ...componentProperties(b.name, b.buildable),
+        ...(b.node === undefined ? {} : extractorLegs(b.buildable)),
+      },
     };
     if (b.recipe !== undefined) spec.recipe = b.recipe.path;
     if (b.node !== undefined) spec.node = b.node.id;

@@ -79,6 +79,33 @@ export function intProperty(name: string, value: number): Property {
   return { type: 'IntProperty', name, propertyTagType: tag('IntProperty'), value };
 }
 
+/** A byte that is a plain number, not an enum. */
+export function byteProperty(name: string, value: number): Property {
+  return { type: 'ByteProperty', name, propertyTagType: tag('ByteProperty'), value: { value } };
+}
+
+/** One leg of a building: its foot number and how far (cm) it reaches down from its socket. */
+export interface FootOffset {
+  foot: number;
+  offsetZ: number;
+}
+
+/** A building's legs, as the game stores them after tracing each foot to the ground. */
+export function feetOffsetProperty(name: string, feet: FootOffset[]): Property {
+  return {
+    type: 'ArrayProperty',
+    name,
+    propertyTagType: tag('ArrayProperty', structTag('FeetOffset', '/Script/FactoryGame')),
+    values: feet.map((f) => ({
+      type: 'FeetOffset',
+      properties: {
+        FeetIndex: byteProperty('FeetIndex', f.foot),
+        OffsetZ: floatProperty('OffsetZ', f.offsetZ),
+      },
+    })),
+  };
+}
+
 /** A natively serialized struct property; `index` is its place in a fixed array, when it has one. */
 function nativeStructProperty(
   name: string,

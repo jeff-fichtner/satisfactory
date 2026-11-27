@@ -5,6 +5,7 @@ import type { SaveEntity } from '@etothepii/satisfactory-file-parser';
 import { describe, expect, it } from 'vitest';
 import {
   assetRef,
+  feetOffsetProperty,
   floatProperty,
   intProperty,
   inventoryStacksProperty,
@@ -77,6 +78,13 @@ const made: Record<string, { property: Property; game: () => unknown }> = {
   "a wire's length": {
     property: floatProperty('mCachedLength', 1200),
     game: () => gameEntity('Build_PowerLine_C').properties.mCachedLength,
+  },
+  "a miner's legs": {
+    property: feetOffsetProperty('mCachedFeetOffset', [
+      { foot: 1, offsetZ: -150 },
+      { foot: 2, offsetZ: -150 },
+    ]),
+    game: () => gameComponent('Build_MinerMk1_C', 'FGFactoryLegs').properties.mCachedFeetOffset,
   },
 };
 

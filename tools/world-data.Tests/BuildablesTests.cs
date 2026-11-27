@@ -13,7 +13,7 @@ public sealed class BuildablesOnGameDataTests
 {
     private static readonly List<string> Problems = [];
     private static readonly Dictionary<string, Buildable> ByClass =
-        BuildablesMapper.Map(BuildablesFixture.Sources(), Problems).ToDictionary(b => b.ClassName);
+        BuildablesMapper.Map(BuildablesFixture.Sources(), Problems, BuildablesFixture.LegReach).ToDictionary(b => b.ClassName);
 
     private static BuildablePart Part(string className, string name)
     {
@@ -65,6 +65,16 @@ public sealed class BuildablesOnGameDataTests
         var unplaced = parts.Where(c => c.Kind is "inventory" or "power info").ToList();
         Assert.Equal(["InputInventory", "InventoryPotential", "OutputInventory", "PowerInfo"], unplaced.Select(c => c.Name));
         Assert.All(unplaced, c => Assert.True(c.Native && c.Position is null && c.Yaw is null));
+    }
+
+    [Fact]
+    public void LegsCarryTheirFootNumbersAsSavesRecordThemAndTheGamesReach()
+    {
+        var miner = Part("Build_MinerMk1_C", "FGFactoryLegs");
+        Assert.Equal([1, 2, 4, 5], miner.Feet);
+        Assert.Equal(BuildablesFixture.LegReach, miner.MaxLegLength);
+        Assert.Equal([1, 2, 3, 4], Part("Build_SmelterMk1_C", "FGFactoryLegs").Feet);
+        Assert.Null(Part("Build_SmelterMk1_C", "Input0").Feet);
     }
 
     [Fact]
@@ -122,7 +132,7 @@ public sealed class BuildablesOnGameDataTests
     [Fact]
     public void BuildablesAreListedByClassName()
     {
-        var names = BuildablesMapper.Map(BuildablesFixture.Sources(), []).Select(b => b.ClassName).ToList();
+        var names = BuildablesMapper.Map(BuildablesFixture.Sources(), [], BuildablesFixture.LegReach).Select(b => b.ClassName).ToList();
         Assert.Equal(names.Order(StringComparer.Ordinal), names);
     }
 }
@@ -135,6 +145,54 @@ public sealed class BuildablesMapperTests
         return BuildablesFixture.Sources().Single(s => s.ClassName == "Build_SmelterMk1_C");
     }
 
+    /// <summary>The smelter with its legs' properties changed.</summary>
+    private static BuildableSource SmelterWithLegs(Action<JObject> change)
+    {
+        var source = Smelter();
+        return source with
+        {
+            Components = source.Components
+                .Select(c =>
+                {
+                    if (c.Name != "FGFactoryLegs")
+                    {
+                        return c;
+                    }
+
+                    var own = (JObject)c.Properties[0].DeepClone();
+                    change(own);
+                    return c with { Properties = [own, .. c.Properties.Skip(1)] };
+                })
+                .ToList(),
+        };
+    }
+
+    [Fact]
+    public void LegsThatSetTheirOwnReachKeepIt()
+    {
+        var smelter = Assert.Single(BuildablesMapper.Map([SmelterWithLegs(p => p["mMaxLegLengthOverride"] = 150.0)], [], BuildablesFixture.LegReach));
+        Assert.Equal(150, smelter.Components.Single(c => c.Name == "FGFactoryLegs").MaxLegLength);
+    }
+
+    [Fact]
+    public void LegsThatNameNoSocketsHaveNoFeet()
+    {
+        var problems = new List<string>();
+        var smelter = Assert.Single(BuildablesMapper.Map([SmelterWithLegs(p => p["mLegSocketNames"] = new JArray())], problems, BuildablesFixture.LegReach));
+        Assert.Empty(problems);
+        Assert.Equal([], smelter.Components.Single(c => c.Name == "FGFactoryLegs").Feet);
+    }
+
+    [Fact]
+    public void ALegSocketWithoutAFootNumberIsAProblemAndTheLegsHaveNoFeet()
+    {
+        var problems = new List<string>();
+        var smelter = Assert.Single(BuildablesMapper.Map(
+            [SmelterWithLegs(p => p["mLegSocketNames"] = new JArray("foot_01", "foot"))], problems, BuildablesFixture.LegReach));
+        Assert.Equal(["Build_SmelterMk1_C: leg socket \"foot\" has no foot number."], problems);
+        Assert.Null(smelter.Components.Single(c => c.Name == "FGFactoryLegs").Feet);
+    }
+
     [Fact]
     public void APartAttachedToAMissingComponentIsAProblemNamingTheClass()
     {
@@ -144,7 +202,7 @@ public sealed class BuildablesMapperTests
             Components = source.Components.Where(c => c.Name != "FGColoredInstanceMeshProxy").ToList(),
         };
         var problems = new List<string>();
-        var smelter = Assert.Single(BuildablesMapper.Map([orphaned], problems));
+        var smelter = Assert.Single(BuildablesMapper.Map([orphaned], problems, BuildablesFixture.LegReach));
         Assert.Contains("Build_SmelterMk1_C: PowerConnection is attached to FGColoredInstanceMeshProxy, which the class does not have.", problems);
         Assert.Null(smelter.Components.Single(c => c.Name == "PowerConnection").Position);
     }
@@ -157,7 +215,7 @@ public sealed class BuildablesMapperTests
         var box = defaults["mClearanceData"]![0]!["ClearanceBox"]!;
         (box["Min"], box["Max"]) = (box["Max"]!.DeepClone(), box["Min"]!.DeepClone());
         var problems = new List<string>();
-        var smelter = Assert.Single(BuildablesMapper.Map([source with { Defaults = [defaults] }], problems));
+        var smelter = Assert.Single(BuildablesMapper.Map([source with { Defaults = [defaults] }], problems, BuildablesFixture.LegReach));
         Assert.Equal(["Build_SmelterMk1_C: a clearance box has its minimum above its maximum."], problems);
         Assert.Equal(3, smelter.Clearance.Count);
     }
@@ -179,6 +237,9 @@ public sealed class BuildablesMapperTests
 
 internal static class BuildablesFixture
 {
+    /// <summary>The game's factory settings' leg reach (cm) at build 520140.</summary>
+    public const double LegReach = 300;
+
     public static List<BuildableSource> Sources()
     {
         var text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "buildables-source.json"));
