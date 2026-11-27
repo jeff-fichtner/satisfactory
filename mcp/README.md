@@ -44,7 +44,8 @@ save with the build added, and you load the copy.
   machines fed by one belt past them (a splitter at each input, outputs joined through mergers),
   floors on the world grid in storeys with walls and a roof, belts between ports, and power
   strung from a pole or generator in the save. When the grid falls short it adds burners beside
-  the grid's own and says what they burn.
+  the grid's own and says what they burn. It can also turn a miner already in the save to a new
+  clock speed (1% to 100%).
 
 Layouts put walking room and tidiness first:
 
@@ -65,9 +66,13 @@ Layouts put walking room and tidiness first:
 - `plan_next_step` plans the build for the next step of the unlock path: for each resource the step's
   parts come from, a site at the nearest free node or group of nodes, an outpost with the lines
   making those parts beside it, each into its own storage container, and biomass burners fed from a
-  fuel box. Lines are scaled to what one miner and its belt carry, and are single machines fed
-  straight until splitters are unlocked. Parts nothing unlocked can make are listed for the craft
-  bench.
+  fuel box east of the lines. Lines are scaled to what one miner and its belt carry, and are
+  single machines fed straight until splitters are unlocked. Parts nothing unlocked can make are
+  listed for the craft bench. Each plan starts from the save as it stands, buildings placed by hand
+  counted: a standing site whose miner has ore to spare grows instead of a new one when it gives
+  at least as much (new lines south of it on its intake, its miner turned up, burners added to its
+  bank when its grid falls short), and standing outposts gain the floor, walls or roof they lack
+  once unlocked, unless part was changed by hand or something stands in the way.
 - `build` writes a planned layout into a copy.
 
 Planning writes nothing; it returns the layout (every building, belts, power drawn and supplied,

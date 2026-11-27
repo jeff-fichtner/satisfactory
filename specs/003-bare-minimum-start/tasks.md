@@ -113,14 +113,14 @@ The MCP server lives in `mcp/` (`mcp/src/…`, `mcp/tests/…`); the new module 
 
 - [x] T021 [P] [US4] Write failing tests in `mcp/tests/unit/start/carry-on.test.ts`: buildings the user placed by hand count toward production; existing sites are extended, not duplicated; an outpost built before walls or roofs were unlocked gains them, without anything moving; a delivered phase moves the target to the next phase
 - [x] T022 [US4] Make `mcp/src/start/plan.ts` and `mcp/src/start/sites.ts` find existing sites and lines in the save until T021 passes
-- [ ] T023 [US4] Manual: over a run from the first miner to phase 1 delivered, the user places no mining or production building by hand
+- [ ] T023 [US4] Manual (copies written: `bot_test AI 7` and `AI 8`, open item G8): over a run from the first miner to phase 1 delivered, the user places no mining or production building by hand
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T024 [P] Document `unlock_path` and `plan_next_step` in `mcp/README.md`
-- [ ] T025 Run quickstart steps 1–3 and record the results in `specs/003-bare-minimum-start/quickstart.md`
+- [x] T024 [P] Document `unlock_path` and `plan_next_step` in `mcp/README.md`
+- [x] T025 Run quickstart steps 1–3 and record the results in `specs/003-bare-minimum-start/quickstart.md`
 
 ---
 
