@@ -122,16 +122,17 @@ and unlocks match; `game_info` answers for an item the save never reached.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T043 [P] [US2] Write failing tests for progression in `mcp/tests/unit/save/progression.test.ts`: current phase, items required / delivered / remaining (`data-model.md` Progression.phaseItems), completion, unlocked milestones, research and alternates
-- [ ] T044 [P] [US2] Write failing tests for locked schematics in `mcp/tests/unit/save/locked.test.ts`: every locked milestone, research and alternate with cost, unlocks and prerequisites (`data-model.md` Progression.locked)
-- [ ] T045 [P] [US2] Write failing tests for game lookups in `mcp/tests/unit/gamedata/info.test.ts`: how an item is made, what uses it, what unlocks it, for content no save has reached
+- [X] T043 [P] [US2] Write failing tests for progression in `mcp/tests/unit/save/progression.test.ts`: current phase, items required / delivered / remaining (`data-model.md` Progression.phaseItems), completion, unlocked milestones, research and alternates
+- [X] T044 [P] [US2] Write failing tests for locked schematics in `mcp/tests/unit/save/locked.test.ts`: every locked milestone, research and alternate with cost, unlocks and prerequisites (`data-model.md` Progression.locked)
+- [X] T045 [P] [US2] Write failing tests for game lookups in `mcp/tests/unit/gamedata/info.test.ts`: how an item is made, what uses it, what unlocks it, for content no save has reached
 
 ### Implementation for User Story 2
 
-- [ ] T046 [US2] Implement progression and locked schematics in `mcp/src/save/progression.ts` until T043 and T044 pass
-- [ ] T047 [P] [US2] Implement game lookups in `mcp/src/gamedata/info.ts` until T045 passes
-- [ ] T048 [US2] Implement tools `progression`, `what_to_unlock`, `game_info` in `mcp/src/tools/progression.ts`, registered in `mcp/src/server.ts`
-- [ ] T049 [US2] Write the real-data test `mcp/tests/real/progression.real.test.ts`: the latest save's phase, deliveries and unlocks match what the game shows (the user confirms the values in game once; the test pins them)
+- [X] T046 [US2] Implement progression and locked schematics in `mcp/src/save/progression.ts` until T043 and T044 pass
+- [X] T047 [P] [US2] Implement game lookups in `mcp/src/gamedata/info.ts` until T045 passes
+- [X] T048 [US2] Implement tools `progression`, `what_to_unlock`, `game_info` in `mcp/src/tools/progression.ts`, registered in `mcp/src/server.ts`
+- [X] T049 [US2] Write the real-data test `mcp/tests/real/progression.real.test.ts`: the latest save's phase, deliveries and unlocks match what the game shows (the user confirms the values in game once; the test pins them)
+  - 2026-11-27: pinned from the manual save `bot_test_251126-210940` (a new run: phase 0, nothing unlocked, HUB Upgrade 1 the only thing to unlock), which the game shows the same way; built on the 002-builder branch.
 
 **Checkpoint**: User Stories 1 and 2 work independently.
 

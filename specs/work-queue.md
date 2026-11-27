@@ -29,7 +29,7 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 3. ~~Conveyor lifts (002 T035)~~ done
 4. ~~Belts square to the grid (002 T060)~~ done; crossing walkways moved to item 5
 5. ~~Walkways in rows, banks and goal lines (002 T057, T058)~~ done; raised walkways and lifting belts over them are T063, after item 7
-6. Progression, what to unlock, game lookups (001 T043–T049, the advisor's User Story 2). Branch
+6. ~~Progression, what to unlock, game lookups (001 T043–T049, the advisor's User Story 2)~~ done. Branch
    `002-builder` (it holds 001).
 7. The bare-minimum design as its own feature, 003: the shortest unlock path to the basics and
    in what order, then building just enough with what is unlocked, with a building for each node
@@ -46,3 +46,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: conveyor lifts (T035): links 2 m or more apart in height go through a lift, joined end to end.
 - 2026-11-27: belts square to the grid (T060): L and S routes with the game's 2 m bends, sloped straights up to 35°.
 - 2026-11-27: walkways (T057, T058): a clear 4 m lane per row and bank, on the slab, refused when blocked; previews draw belts along their shape and walkways as lanes.
+- 2026-11-27: progression, what_to_unlock and game_info (001 T043–T049).

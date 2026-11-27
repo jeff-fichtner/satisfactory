@@ -26,8 +26,10 @@ claude mcp add satisfactory --scope user -- node --env-file=C:/dev/games/satisfa
 
 ## Reading
 
-`list_saves`, `choose_save`, `whats_built`, `production_rates`, `stock` and `compare_saves`
-read saves and never change anything.
+`list_saves`, `choose_save`, `whats_built`, `production_rates`, `stock`, `compare_saves`,
+`progression` (phase, tiers open, what is unlocked), `what_to_unlock` (what is locked, what can be
+unlocked now, costs and prerequisites) and `game_info` (anything in the game data by name, no save
+needed) read saves and the game data and never change anything.
 
 ## Building
 
