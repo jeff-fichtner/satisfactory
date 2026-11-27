@@ -34,6 +34,7 @@ the extractor in `tools/world-data/`.
 **Purpose**: confirm the approach in game and add the fixtures every story uses.
 
 - [ ] T001 Record the user's in-game result of spike 2 (the `bot_test AI test 2` copy: a powered miner → smelter → container line on 16 foundations) in `specs/002-builder/research.md` R5, R6 and R7
+  - 2026-11-26: the user saw no machines on loading it; they stand about 150 m from the spawn and about 3 m below it. Replaced by `bot_test AI 3` (open item G4), the same line made by the builder near the spawn; its result goes into R5–R7 instead.
 - [ ] T002 **Gate**: if spike 2 shows belts that do not carry, machines without power or foundations that do not appear, stop and bring the user the finding and the options before any task in Phase 2
 - [X] T003 [P] Add the new run's newest save (build 520140) to `mcp/tests/fixtures/manifest.json` as `new-run.sav` and generate it with `mcp/scripts/make-fixtures.ts` (account identifiers scrubbed and checked); describe it in `mcp/tests/fixtures/README.md`
   - Done 2026-11-26 from the manual save `bot_test_251126-210940` (autosaves are overwritten, so a fixture from one cannot be re-created). The new run has nothing unlocked, so `v12-tier1.sav` (a 1.2 run at Tier 1, save version 60) was added for placing unlocked buildings.
@@ -91,6 +92,7 @@ unchanged. Once, the user loads such a copy of the real save.
 - [X] T027 [US1] Write the real-data test `mcp/tests/real/build.real.test.ts`: build two smelters into a copy of the newest real save in a temporary folder; read back; the save folder's file list, sizes and times are unchanged
   - Done 2026-11-26. The newest real save on a build with world data is the new run, with nothing unlocked: the suite writes a copy of it and reads it back whole, and checks that planning two smelters names the lock; the build path runs once a real save has smelters unlocked.
 - [ ] T028 [US1] Manual: the user loads a copy with standalone machines built from a description and confirms it loads with the machines where the preview showed them
+  - 2026-11-26: `bot_test AI 1` (five machines made from the game's data, written by script) loads and looks fine, per the user. Building from a description and checking against the preview is still to do.
 
 **Checkpoint**: User Story 1 works on its own.
 
