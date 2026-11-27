@@ -11,6 +11,7 @@ import { registerFindTools } from './tools/finds.js';
 import { registerHealthTools } from './tools/health.js';
 import { registerMapTools } from './tools/map.js';
 import { registerPlannerTools } from './tools/planner.js';
+import { registerTransportTools } from './tools/transport.js';
 import { registerProgressionTools } from './tools/progression.js';
 import { registerSaveTools } from './tools/saves.js';
 import { WorldStore } from './world/world.js';
@@ -36,6 +37,7 @@ export function createServer(env: Record<string, string | undefined> = process.e
   registerBlueprintTools(server, ctx);
   registerPlannerTools(server, ctx);
   registerMapTools(server, ctx);
+  registerTransportTools(server, ctx);
   registerBuildTools(server, ctx);
   return server;
 }
