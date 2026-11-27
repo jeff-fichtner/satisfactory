@@ -5,15 +5,16 @@ import { classOf, type RawSave } from '../save/parse.js';
 import { refPath } from '../save/props.js';
 import type { BuildablePart, World } from '../world/world.js';
 import { beltBetween, facingOf, type BeltShape, type PortAt } from './belts.js';
-import { add, rotate } from './geometry.js';
+import { add, boxAt, footprint, rotate } from './geometry.js';
+import { poleSlots, rowsOf, type PoleSlot, type PoweredMachine } from './poles.js';
 import { gridOf, gridPower, wireBetween, wiresOn, type WireShape } from './power.js';
 import type { Quat, Vec3 } from './props.js';
 
 /**
  * Belts and power for a layout: a belt for each link between an output port and an input port,
- * with the flow checked against the belt's speed; and a power pole beside each machine that
- * draws power, the poles strung together and to a power connection already in the save, with the
- * grid's supply checked against what it will draw.
+ * with the flow checked against the belt's speed; and power poles in the line of each row of
+ * machines (see poles.ts), strung together and to a power connection already in the save, with
+ * the grid's supply checked against what it will draw.
  */
 
 const levelPrefix = 'Persistent_Level:PersistentLevel.';
@@ -256,8 +257,8 @@ const poleClass = 'Build_PowerPoleMk1_C';
 const wireClass = 'Build_PowerLine_C';
 
 /**
- * A pole beside each machine that draws power, 1.5 m out from the machine's power connection,
- * strung nearest first from the source, each pole also wired to its machine.
+ * Poles in the line of each row of machines on power, every machine wired from the pole nearest
+ * it, the rows strung nearest first from the source.
  */
 function planPower(
   ctx: ConnectContext,
@@ -326,61 +327,69 @@ function planPower(
     for (const end of [sourceName, targetName]) wiresOf.set(end, [...(wiresOf.get(end) ?? []), name]);
   };
 
-  const stops: {
-    pole: PlannedPole;
-    connection: string;
-    at: Vec3;
-    machine: Endpoint;
-    machineConnection: string;
-    machineAt: Vec3;
-  }[] = [];
+  // The machines on power, grouped into rows, each row with its poles in its own line.
+  const poleLinks = polePart.maxLinks;
+  const poleBox = footprint(poleBuildable);
+  if (poleLinks === null || poleBox === undefined) {
+    refusals.push('power: the world data has no wire count or footprint for the power pole.');
+    return none;
+  }
+  const machines: PoweredMachine[] = [];
   for (const machine of powered) {
     const part = machine.parts.find((p) => p.kind === 'power' && p.position !== null);
-    if (part === undefined) continue;
-    const machineAt = portAt(machine, part).position;
-    const out = { x: machineAt.x - machine.position.x, y: machineAt.y - machine.position.y };
-    const reach = Math.hypot(out.x, out.y) || 1;
-    const position = {
-      x: machineAt.x + (out.x / reach) * 150,
-      y: machineAt.y + (out.y / reach) * 150,
-      z: machine.groundZ ?? machine.position.z,
-    };
-    const pole: PlannedPole = {
-      ref: `pole for ${machine.ref}`,
-      name: ctx.allocate(poleClass),
-      className: poleClass,
-      position,
-    };
-    poles.push(pole);
-    stops.push({
-      pole,
-      connection: `${pole.name}.${polePart.name}`,
-      at: add(position, polePart.position),
-      machine,
-      machineConnection: `${machine.name}.${part.name}`,
-      machineAt,
+    const buildable = world.buildable(machine.className);
+    const box = buildable === undefined ? undefined : footprint(buildable);
+    if (part === undefined || box === undefined) continue;
+    const q = machine.rotation;
+    const yaw = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z));
+    machines.push({
+      ref: machine.ref,
+      connection: `${machine.name}.${part.name}`,
+      socket: portAt(machine, part).position,
+      position: machine.position,
+      groundZ: machine.groundZ ?? machine.position.z,
+      box: boxAt(machine.position, q, box),
+      axis: Math.abs(Math.sin(yaw)) < 0.5 ? 'x' : 'y',
     });
   }
 
-  // String each pole to the nearest pole already strung that has a wire to spare, starting from
-  // the source, so the wires stay short. A new pole has its machine and the wire in, and takes
-  // as many more as its connection allows.
-  // A pole takes the wires its data allows. Other buildings' sockets take one wire from the
-  // builder: machines in the user's saves take up to two (one in, one on to the next), burners
-  // never more than one.
+  // Each pole has a wire in and one on along the line, and feeds machines with the rest.
+  const perPole = poleLinks - 2;
+  const sourceAt = portAt(source, sourcePart).position;
+  const rows: { label: string; slots: PoleSlot[] }[] = [];
+  for (const row of rowsOf(machines)) {
+    const first = row[0]?.ref ?? '';
+    const last = row.at(-1)?.ref ?? '';
+    const label = row.length === 1 ? first : `${first} to ${last}`;
+    const slots = poleSlots(row, perPole, poleBox.max.x - poleBox.min.x, sourceAt);
+    if (typeof slots === 'string') refusals.push(`power: ${slots}.`);
+    else rows.push({ label, slots });
+  }
+
+  // String each row from the nearest pole already strung that has a wire to spare, starting from
+  // the source, entering the row at its nearer end and running along its poles. A building's own
+  // socket takes one wire from the builder, as every machine and generator in the user's saves has.
   const existingOnSource = planned.includes(source) ? 0 : wiresOn(save, sourcePath);
   const sourceLinks = (sourcePart.maxLinks ?? 1) - existingOnSource;
   const strung: { name: string; at: Vec3; linksLeft: number }[] = [
-    { name: sourcePath, at: portAt(source, sourcePart).position, linksLeft: sourceLinks },
+    { name: sourcePath, at: sourceAt, linksLeft: sourceLinks },
   ];
-  const poleLinks = polePart.maxLinks ?? 4;
-  const left = [...stops];
+  const connectionAt = (slot: PoleSlot): Vec3 =>
+    add(slot.position, polePart.position ?? { x: 0, y: 0, z: 0 });
+  const distance = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const left = [...rows];
   while (left.length > 0) {
-    let best: { from: (typeof strung)[number]; stop: (typeof stops)[number]; distance: number } | undefined;
+    let best:
+      | { from: (typeof strung)[number]; row: (typeof rows)[number]; reversed: boolean; distance: number }
+      | undefined;
     for (const from of strung.filter((n) => n.linksLeft > 0)) {
-      for (const stop of left) {
-        const distance = Math.hypot(stop.at.x - from.at.x, stop.at.y - from.at.y, stop.at.z - from.at.z);
-        if (best === undefined || distance < best.distance) best = { from, stop, distance };
+      for (const row of left) {
+        const ends = [row.slots[0], row.slots.at(-1)];
+        ends.forEach((slot, i) => {
+          if (slot === undefined) return;
+          const d = distance(from.at, connectionAt(slot));
+          if (best === undefined || d < best.distance) best = { from, row, reversed: i === 1, distance: d };
+        });
       }
     }
     if (best === undefined) {
@@ -389,11 +398,26 @@ function planPower(
       );
       break;
     }
-    left.splice(left.indexOf(best.stop), 1);
-    string(best.from.name, best.from.at, best.stop.connection, best.stop.at);
-    string(best.stop.connection, best.stop.at, best.stop.machineConnection, best.stop.machineAt);
-    best.from.linksLeft--;
-    strung.push({ name: best.stop.connection, at: best.stop.at, linksLeft: poleLinks - 2 });
+    const { from, row, reversed } = best;
+    left.splice(left.indexOf(row), 1);
+    const slots = reversed ? [...row.slots].reverse() : row.slots;
+    let previous = from;
+    slots.forEach((slot, i) => {
+      const pole: PlannedPole = {
+        ref: slots.length === 1 ? `pole for ${row.label}` : `pole ${String(i + 1)} for ${row.label}`,
+        name: ctx.allocate(poleClass),
+        className: poleClass,
+        position: slot.position,
+      };
+      poles.push(pole);
+      const node = { name: `${pole.name}.${polePart.name}`, at: connectionAt(slot), linksLeft: 0 };
+      string(previous.name, previous.at, node.name, node.at);
+      previous.linksLeft--;
+      for (const machine of slot.machines) string(node.name, node.at, machine.connection, machine.socket);
+      node.linksLeft = poleLinks - 1 - slot.machines.length;
+      strung.push(node);
+      previous = node;
+    });
   }
 
   const grid = gridOf(save, source.name);

@@ -39,6 +39,7 @@ Calls made during the autonomous run (from 2026-11-26) that you may want to revi
 | # | Date | Decision | Chosen | Passed over |
 |---|---|---|---|---|
 | A1 | 2026-11-26 | How to take on the bare-minimum design | Its own feature (003): the shortest unlock path to the basics, then building just enough with what is unlocked, with node buildings and heights in it. Built after the walkability changes and the advisor's progression tools, which it uses | A story inside the builder's plan; a one-off answer for the current run |
+| A2 | 2026-11-26 | Where a row's power poles stand | In the row's own line: one 50 cm past each end, and one in a gap between machines only where the end poles cannot reach every machine (a Mk.1 pole feeds two machines and passes the line on). A row short enough for one pole gets it at the end nearer the power. Machines side by side (same facing and height, at most 3 m apart) count as a row | Wall outlets (rows have no walls beside them yet; they come with walled floors); a pole behind every pair of machines |
 
 ## Notes (no answer needed)
 

@@ -23,7 +23,7 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 
 ## Queue
 
-1. Power along rows (002 T059): wires overhead along each row from poles at row ends, no pole
+1. ~~Power along rows (002 T059)~~ done: wires overhead along each row from poles at row ends, no pole
    in a walkway. Branch `002-builder`.
 2. Machines on foundations (002 T061). Branch `002-builder`.
 3. Conveyor lifts (002 T035). Branch `002-builder`.
@@ -41,3 +41,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 
 ## Done
 
+- 2026-11-26: power along rows (T059): poles in each row's own line, wires overhead.

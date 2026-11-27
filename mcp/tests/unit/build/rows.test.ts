@@ -58,6 +58,49 @@ describe('a row of machines', () => {
     ]);
   });
 
+  it('is powered from poles in its own line, one past each end, with every wire overhead', () => {
+    // The save's pole Build_PowerPoleMk1_C_2147376392 has a wire to spare; four smelters 6 m
+    // apart, centred 15 m south of it, run from 15 to 33 m east of it.
+    const source = 'Build_PowerPoleMk1_C_2147376392';
+    const layout = planPlacements(
+      { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+      [],
+      undefined,
+      {
+        rows: [{ ...row, count: 4, clockPercent: 50, at: { near: source, offset: { x: 15, y: 15 } } }],
+        power: { from: source, addGenerators: false },
+      },
+    );
+    expect(layout.refusals).toEqual([]);
+    const at = (
+      fixtureSave('v12-tier1').byInstance(`Persistent_Level:PersistentLevel.${source}`) as unknown as {
+        transform: { translation: { x: number; y: number; z: number } };
+      }
+    ).transform.translation;
+    expect(layout.poles.map((p) => [p.ref, p.position.x - at.x, p.position.y - at.y])).toEqual([
+      ['pole 1 for ingots 1 to ingots 4', 1200, 1500],
+      ['pole 2 for ingots 1 to ingots 4', 3600, 1500],
+    ]);
+    const short = (path: string): string => path.slice(path.lastIndexOf('.', path.lastIndexOf('.') - 1) + 1);
+    const [first, second] = layout.poles.map((p) => p.name.slice(p.name.lastIndexOf('.') + 1));
+    const machine = (n: number): string =>
+      layout.buildings
+        .find((b) => b.ref === `ingots ${String(n)}`)
+        ?.name.split('.')
+        .pop() ?? '';
+    expect(layout.wires.map((w) => [short(w.source), short(w.target)])).toEqual([
+      [`${source}.PowerConnection`, `${first ?? ''}.PowerConnection`],
+      [`${first ?? ''}.PowerConnection`, `${machine(1)}.PowerConnection`],
+      [`${first ?? ''}.PowerConnection`, `${machine(2)}.PowerConnection`],
+      [`${first ?? ''}.PowerConnection`, `${second ?? ''}.PowerConnection`],
+      [`${second ?? ''}.PowerConnection`, `${machine(3)}.PowerConnection`],
+      [`${second ?? ''}.PowerConnection`, `${machine(4)}.PowerConnection`],
+    ]);
+    const floor = layout.buildings[0]?.position.z ?? 0;
+    const lowest = Math.min(...layout.wires.flatMap((w) => w.shape.instance.locations.map((l) => l.z)));
+    expect(lowest - floor).toBeGreaterThanOrEqual(300);
+  });
+
   it('is refused where splitters and mergers are not unlocked', () => {
     const layout = plan([row], 'as the save has them');
     expect(layout.refusals).toContain('ingots 1 splitter: Conveyor Splitter is not unlocked in this save.');
@@ -113,6 +156,6 @@ describe('a bank of generators', () => {
     expect(layout.refusals).toEqual([]);
     expect(layout.belts.every((b) => b.shape.straight)).toBe(true);
     expect(layout.power?.suppliedMW).toBe(90);
-    expect(layout.poles).toHaveLength(2);
+    expect(layout.poles.map((p) => p.ref)).toEqual(['pole for plant 2 to plant 3']);
   });
 });
