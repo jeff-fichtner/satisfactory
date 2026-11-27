@@ -2,6 +2,7 @@ import type { SatisfactorySave, SaveObject } from '@etothepii/satisfactory-file-
 import type { BuildingType, Catalog, Recipe } from '../gamedata/catalog.js';
 import type { ItemAmount } from '../gamedata/ue-strings.js';
 import { classOf, type RawSave } from '../save/parse.js';
+import { float, refPath } from '../save/props.js';
 import type { Buildable, World } from '../world/world.js';
 import {
   outputPerMinute,
@@ -202,6 +203,8 @@ export interface Layout {
   powerNote: string | null;
   /** Why buildings placed off a floor stand on the ground rather than a slab, when they do. */
   groundNote: string | null;
+  /** Buildings already in the save turned to new clock speeds. */
+  clocks: PlannedClock[];
   /** Adds the layout to a parsed copy of the save it was planned on, taking its cost. */
   apply(save: SatisfactorySave): Additions;
 }
@@ -223,6 +226,25 @@ export interface ConnectionsRequest {
   banks?: BankRequest[] | undefined;
   /** Foundations, walls and roofs to place as given, beside any floor (an outpost's own shell). */
   structures?: Piece[] | undefined;
+  /** New clock speeds for extractors already in the save, by object name. */
+  clocks?: ClockRequest[] | undefined;
+}
+
+export interface ClockRequest {
+  /** The object name of an extractor in the save. */
+  building: string;
+  /** 1 to 100. */
+  percent: number;
+}
+
+/** An extractor already in the save turned to a new clock speed. */
+export interface PlannedClock {
+  name: string;
+  className: string;
+  fromPercent: number;
+  toPercent: number;
+  /** The resource and purity of the node it stands on. */
+  node?: { resource: string; purity: Purity };
 }
 
 /** Building categories (the game's native classes) the builder places as standalone buildings. */
@@ -367,7 +389,7 @@ function resolvePoint(
 }
 
 /** Boxes of what is already in the save: solid boxes of buildings, and the boxes of lightweight pieces. */
-function existingBoxes(
+export function existingBoxes(
   save: RawSave,
   world: World,
 ): { name: string; className: string; box: Box; piece: boolean }[] {
@@ -745,6 +767,40 @@ export function planPlacements(
     }
   }
 
+  // Buildings already in the save turned to new clock speeds.
+  const clocks: PlannedClock[] = [];
+  for (const asked of connections.clocks ?? []) {
+    const name = asked.building.startsWith(levelPrefix) ? asked.building : `${levelPrefix}${asked.building}`;
+    const object = save.byInstance(name);
+    const className = object === undefined ? undefined : classOf(object.typePath);
+    const type = className === undefined ? undefined : catalog.buildings.get(className);
+    if (object === undefined || className === undefined || type === undefined) {
+      refusals.push(`clock: "${asked.building}" is not a building in the save.`);
+      continue;
+    }
+    if (type.extractor === null) {
+      refusals.push(`clock: ${catalog.displayName(className)} ${shortName(name)} is not an extractor.`);
+      continue;
+    }
+    if (!(asked.percent >= 1 && asked.percent <= 100)) {
+      refusals.push(
+        `clock: ${shortName(name)} would run at ${String(asked.percent)}%; the builder sets 1% to 100% (above 100% takes power shards).`,
+      );
+      continue;
+    }
+    const clock: PlannedClock = {
+      name,
+      className,
+      fromPercent: float(object, 'mCurrentPotential', 1) * 100,
+      toPercent: asked.percent,
+    };
+    const nodeId = refPath(object, 'mExtractableResource');
+    const node = nodeId === undefined ? undefined : world.node(nodeId);
+    if (node !== undefined && node.purity !== null && node.purity !== 'unknown')
+      clock.node = { resource: node.resource, purity: node.purity };
+    clocks.push(clock);
+  }
+
   // Each wire costs its type's build cost for every 25 m or part of it.
   const wireUnits = connected.wires.flatMap((w) =>
     Array.from({ length: Math.max(1, Math.ceil(w.shape.length / 2500)) }, () => 'Build_PowerLine_C'),
@@ -786,13 +842,15 @@ export function planPlacements(
     addedGenerators: null,
     powerNote,
     groundNote,
+    clocks,
     nodeResources: new Map(
       buildings.flatMap((b) => {
         const resource = b.node === undefined ? undefined : world.node(b.node.id)?.resource;
         return b.node === undefined || resource === undefined ? [] : [[b.node.id, resource] as const];
       }),
     ),
-    apply: (copy) => applyLayout(copy, { catalog, world, buildings, pieces, connected, taken: taking.taken }),
+    apply: (copy) =>
+      applyLayout(copy, { catalog, world, buildings, pieces, connected, clocks, taken: taking.taken }),
   };
 }
 
@@ -857,10 +915,11 @@ function applyLayout(
     buildings: PlannedBuilding[];
     pieces: Piece[];
     connected: Connections;
+    clocks: PlannedClock[];
     taken: Taken[];
   },
 ): Additions {
-  const { catalog, world, buildings, pieces, connected, taken } = layout;
+  const { catalog, world, buildings, pieces, connected, clocks, taken } = layout;
   const level = copy.levels[persistentLevel];
   if (level === undefined) throw new Error('The save has no persistent level.');
   const objects: Additions['objects'] = [];
@@ -990,6 +1049,16 @@ function applyLayout(
     for (const property of partProperties(path, connected, existingWires))
       component.properties[property.name] = property;
     modified.push(component);
+  }
+  for (const clock of clocks) {
+    const building = byName.get(clock.name);
+    if (building === undefined) throw new Error(`${shortName(clock.name)} is missing from the save.`);
+    for (const property of [
+      floatProperty('mCurrentPotential', clock.toPercent / 100),
+      floatProperty('mPendingPotential', clock.toPercent / 100),
+    ])
+      building.properties[property.name] = property;
+    modified.push(building);
   }
 
   const lightweight: Additions['lightweight'] = [];

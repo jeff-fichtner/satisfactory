@@ -200,7 +200,8 @@ remaining steps and only new buildings, none overlapping what stands.
 - **FR-008**: The system MUST plan production for exactly what the next steps need beyond what
   the factory already makes, at rates that finish those steps within a time the user can change
   (default: one hour of play), using exact production math from the game data: a new line for a
-  part nothing makes, more machines on an existing line for a part made too slowly.
+  part nothing makes or makes too slowly, at a standing site with ore to spare when it gives at
+  least what a new site would; lines that stand are not rewired (open-items A18).
 - **FR-009**: Production MUST stand beside the outpost of the resource it uses, on floors with
   walkways, power and square belts, following the builder's walkability and cleanliness rules;
   each line's output MUST end in a storage container at the site. The system MUST NOT plan belts

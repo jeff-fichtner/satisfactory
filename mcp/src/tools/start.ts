@@ -97,7 +97,7 @@ export function registerStartTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Plan next step',
       description:
-        "Plans the build for the next step of the unlock path (or the target phase's delivery when nothing is left to unlock): what the step still needs made beyond what the user holds and makes in the time given, and for each resource it comes from, a site at the nearest free node or group of nodes: an outpost (the miner on its node, a floor with a walkway, walls and a roof as unlocked) with the lines making those parts beside it, each into its own storage container, powered by biomass burners fed from a fuel box. Lines are scaled to what one miner and its belt carry; before splitters are unlocked they are single machines fed straight. Parts nothing unlocked can make are listed for the craft bench. Nothing is written; returns the plan with pictures and a layout id for build.",
+        "Plans the build for the next step of the unlock path (or the target phase's delivery when nothing is left to unlock): what the step still needs made beyond what the user holds and makes in the time given, and for each resource it comes from, a site at the nearest free node or group of nodes: an outpost (the miner on its node, a floor with a walkway, walls and a roof as unlocked) with the lines making those parts beside it, each into its own storage container, powered by biomass burners fed from a fuel box. Lines are scaled to what one miner and its belt carry; before splitters are unlocked they are single machines fed straight. A standing site with ore to spare grows instead when it gives at least what a new site would: new lines south of it on its intake, its miner turned up, burners added to its bank when its grid falls short. Standing outposts gain the floor, walls or roof they lack once unlocked, unless changed by hand or something stands in the way. Everything the user built, by hand or not, counts. Parts nothing unlocked can make are listed for the craft bench. Nothing is written; returns the plan with pictures and a layout id for build.",
       inputSchema: {
         save: saveArg,
         target,
@@ -132,6 +132,7 @@ export function registerStartTools(server: McpServer, ctx: ToolContext): void {
           sites: plan.sites.map((s) => ({
             site: s.ref,
             resource: name(s.resource),
+            extends: s.extends,
             nodes: s.nodes.map((n) => n.slice(n.lastIndexOf('.') + 1)),
             lines: s.lines.map((l) => ({
               item: name(l.item),
@@ -143,6 +144,7 @@ export function registerStartTools(server: McpServer, ctx: ToolContext): void {
             gainsLater: s.gainsLater,
             notes: s.notes,
           })),
+          outposts: plan.outposts.map((o) => ({ ...o, node: o.node.slice(o.node.lastIndexOf('.') + 1) })),
           notes: plan.notes,
           refusals: plan.refusals,
         };
@@ -161,6 +163,7 @@ export function registerStartTools(server: McpServer, ctx: ToolContext): void {
             links: r.links,
             structures: r.structures,
             power: r.power,
+            clocks: r.clocks,
           },
         );
         const id = ctx.layouts.add(layout, ref, bytes);

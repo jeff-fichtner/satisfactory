@@ -51,6 +51,18 @@ export function plannedRates(
     for (const p of rates.products) add(produced, p.item, p.amount * b.clockSpeed);
     for (const i of rates.ingredients) add(consumed, i.item, i.amount * b.clockSpeed);
   }
+  // Buildings already in the save turned up or down add the difference.
+  for (const c of layout.clocks) {
+    const change = (c.toPercent - c.fromPercent) / 100;
+    const extractor = catalog.buildings.get(c.className)?.extractor;
+    if (extractor !== null && extractor !== undefined && c.node !== undefined) {
+      add(
+        produced,
+        c.node.resource,
+        (extractor.itemsPerCycle / extractor.cycleSeconds) * 60 * change * purityFactor[c.node.purity],
+      );
+    }
+  }
   return { produced, consumed };
 }
 

@@ -4,6 +4,7 @@ import type { Piece } from '../build/floors.js';
 import { planProduction } from '../build/goal.js';
 import type {
   BankRequest,
+  ClockRequest,
   LinkRequest,
   PlacementRequest,
   PowerRequest,
@@ -12,17 +13,21 @@ import type {
 import type { Unlocks } from '../build/unlocks.js';
 import type { RawSave } from '../save/parse.js';
 import type { World } from '../world/world.js';
-import { baseOf, freeNodes, groupNodes } from './nodes.js';
+import { baseOf, freeNodes, groupNodes, type NodeChoice, type NodeGroup } from './nodes.js';
 import { partsOf, type PartStatus } from './parts.js';
 import { unlockPath, type Target, type UnlockStep } from './path.js';
 import { planSite, type StarterLine } from './sites.js';
+import { standingOutposts, standingSites, type StandingSite } from './standing.js';
 
 /**
  * The next step of a run as one build: the unlock path's next step (or, when nothing is left to
  * unlock, the target phase's delivery), the parts it still needs made, and for each resource
- * those parts come from, a site at the nearest free node or group of nodes making them at the
- * rate that finishes in the time given. Parts nothing unlocked can make yet are listed for the
- * craft bench. Nothing is built until miners are unlocked.
+ * those parts come from, a site making them at the rate that finishes in the time given: a
+ * standing site with ore to spare grows when it gives at least what a new one would, otherwise a
+ * new site stands at the nearest free node or group of nodes. Parts nothing unlocked can make yet
+ * are listed for the craft bench. Standing outposts gain what they lack and is now unlocked.
+ * Nothing is built until miners are unlocked. The plan starts from the save as it stands, what
+ * the user built by hand included.
  */
 
 export interface StepOptions {
@@ -38,6 +43,8 @@ export interface StepOptions {
 export interface SiteSummary {
   ref: string;
   resource: string;
+  /** The standing miner whose site this extends, when it extends one. */
+  extends: string | null;
   nodes: string[];
   lines: StarterLine[];
   burners: number;
@@ -51,6 +58,8 @@ export interface BootstrapPlan {
   step: UnlockStep | null;
   parts: PartStatus[];
   sites: SiteSummary[];
+  /** Standing outposts that gain pieces, or why one cannot. */
+  outposts: { node: string; miner: string; gains: string[]; note: string | null }[];
   /** Parts to make at the craft bench, and how many. */
   craft: ItemAmount[];
   /** The build for the builder to plan, or null when there is nothing to build yet. */
@@ -61,6 +70,7 @@ export interface BootstrapPlan {
     banks: BankRequest[];
     links: LinkRequest[];
     power: PowerRequest[];
+    clocks: ClockRequest[];
   } | null;
   notes: string[];
   refusals: string[];
@@ -82,6 +92,7 @@ export function planNextStep(
     step: null,
     parts: [],
     sites: [],
+    outposts: [],
     craft: [],
     request: null,
     notes: [],
@@ -151,27 +162,59 @@ export function planNextStep(
     banks: [],
     links: [],
     power: [],
+    clocks: [],
   };
+  const reach = options.reachMetres ?? 300;
+  const standing = standingSites(save, catalog, world, base, reach);
+  const spare = (s: StandingSite): number => s.mostPerMin - s.givesPerMin;
   for (const [resource, parts] of byResource) {
-    const nodes = freeNodes(save, world, resource, base, options.reachMetres ?? 300);
+    const nodes = freeNodes(save, world, resource, base, reach);
     const groups = groupNodes(nodes, options.groupMetres ?? 40);
     const group = groups.find((g) => g.nodes.some((n) => n.id === nodes[0]?.id));
-    if (group === undefined) {
+    // A standing site with ore to spare grows when it gives at least what a new site would.
+    const wanted = parts.reduce((s, p) => s + oreFor(catalog, unlocks, resources, resource, p), 0);
+    const grows = standing
+      .filter((s) => s.resource === resource && s.intake !== null && spare(s) > 1e-6)
+      .sort((a, b) => spare(b) - spare(a))[0];
+    const fresh = group?.nodes.find((n) => n.resource === resource);
+    const freshSupply = fresh === undefined ? 0 : minerSupply(catalog, fresh.purity);
+    const extending =
+      grows !== undefined && (fresh === undefined || spare(grows) >= Math.min(wanted, freshSupply) - 1e-9)
+        ? grows
+        : undefined;
+    if (extending === undefined && group === undefined) {
       plan.notes.push(
-        `${catalog.displayName(resource)}: no free node within ${String(options.reachMetres ?? 300)} m of the ${base.from === 'HUB' ? 'HUB' : 'player'}; give a longer reach to plan a site farther out.`,
+        `${catalog.displayName(resource)}: no free node within ${String(reach)} m of the ${base.from === 'HUB' ? 'HUB' : 'player'}; give a longer reach to plan a site farther out.`,
       );
       continue;
     }
+    const at = extending?.node;
+    const siteGroup: NodeGroup =
+      at === undefined || extending === undefined
+        ? (group as NodeGroup)
+        : {
+            nodes: [
+              {
+                id: at.id,
+                resource,
+                purity: at.purity,
+                position: at.position,
+                distance: Math.hypot(at.position.x - base.position.x, at.position.y - base.position.y) / 100,
+              },
+            ],
+            resources: [resource],
+          };
     const ref = `${catalog.displayName(resource).toLowerCase()} site`;
     const site = planSite(
-      { ref, group, resource, parts, base, minerClass, mark: 1 },
+      { ref, group: siteGroup, resource, parts, base, minerClass, mark: 1, standing: extending },
       { catalog, world, unlocks },
     );
     plan.refusals.push(...site.refusals);
     plan.sites.push({
       ref,
       resource,
-      nodes: group.nodes.map((n) => n.id),
+      extends: site.extends,
+      nodes: siteGroup.nodes.map((n) => n.id),
       lines: site.lines,
       burners: site.burners,
       fuelPerHour: site.fuelPerHour,
@@ -183,8 +226,44 @@ export function planNextStep(
     request.rows.push(...site.rows);
     request.banks.push(...site.banks);
     request.links.push(...site.links);
+    request.clocks.push(...site.clocks);
     if (site.power !== null) request.power.push(site.power);
   }
-  if (request.placements.length > 0) plan.request = request;
+
+  // Standing outposts gain what they lack and is unlocked now.
+  for (const outpost of standingOutposts(save, catalog, world, unlocks, base, reach)) {
+    if (outpost.gains.length === 0 && outpost.note === null) continue;
+    plan.outposts.push({
+      node: outpost.node,
+      miner: outpost.miner.slice(outpost.miner.lastIndexOf('.') + 1),
+      gains: outpost.gains,
+      note: outpost.note,
+    });
+    request.structures.push(...outpost.structures);
+  }
+  if (request.placements.length > 0 || request.structures.length > 0 || request.clocks.length > 0)
+    plan.request = request;
   return plan;
+}
+
+/** Ore a minute a part at a rate takes of one resource. */
+function oreFor(
+  catalog: Catalog,
+  unlocks: Unlocks,
+  resources: Set<string>,
+  resource: string,
+  part: ItemAmount,
+): number {
+  return planProduction(catalog, unlocks, { item: part.item, ratePerMin: part.amount, resources })
+    .raw.filter((r) => r.item === resource)
+    .reduce((s, r) => s + r.amount, 0);
+}
+
+/** Ore a minute a new miner gives on a node of a purity, as far as its belt carries. */
+function minerSupply(catalog: Catalog, purity: NodeChoice['purity']): number {
+  const extractor = catalog.buildings.get(minerClass)?.extractor;
+  const belt = catalog.buildings.get('Build_ConveyorBeltMk1_C')?.beltItemsPerMinute ?? 0;
+  if (extractor === null || extractor === undefined) return 0;
+  const factor = { impure: 0.5, normal: 1, pure: 2 }[purity];
+  return Math.min((extractor.itemsPerCycle / extractor.cycleSeconds) * 60 * factor, belt);
 }

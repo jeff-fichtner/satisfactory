@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Parser } from '@etothepii/satisfactory-file-parser';
 import { describe, expect, it } from 'vitest';
+import { plannedRates } from '../../../src/build/checks.js';
 import { planPlacements, type PlacementRequest } from '../../../src/build/layout.js';
 import { fixtureSave, sampleCatalog } from '../helpers/data.js';
 import { fixturesDir } from '../helpers/env.js';
@@ -190,6 +191,45 @@ describe('planning placements', () => {
     expect(layout.buildings[0]?.heightFrom).toBe(`resource node ${node.id.slice(level.length)}`);
     const m = miner.transform.translation;
     expect(layout.buildings[1]?.position).toEqual({ x: m.x - 3000, y: m.y, z: m.z });
+  });
+
+  it('turns an extractor already in the save to a new clock speed, and refuses what it cannot turn', () => {
+    const save = fixtureSave('v12-tier1');
+    const miner = 'Build_MinerMk1_C_2147382281';
+    const smelter = (save.byClass('Build_SmelterMk1_C')[0]?.instanceName ?? '').slice(level.length);
+    const purity = sampleWorld().node(`${level}BP_ResourceNode159`)?.purity;
+    const layout = planPlacements({ save, catalog: sampleCatalog(), world: sampleWorld() }, [], undefined, {
+      clocks: [
+        { building: miner, percent: 50 },
+        { building: smelter, percent: 50 },
+        { building: miner, percent: 150 },
+        { building: 'Build_MinerMk1_C_1', percent: 50 },
+      ],
+    });
+    expect(layout.clocks).toEqual([
+      {
+        name: `${level}${miner}`,
+        className: 'Build_MinerMk1_C',
+        fromPercent: 100,
+        toPercent: 50,
+        node: { resource: 'Desc_OreCopper_C', purity },
+      },
+    ]);
+    expect(layout.refusals).toEqual([
+      `clock: Smelter ${smelter} is not an extractor.`,
+      `clock: ${miner} would run at 150%; the builder sets 1% to 100% (above 100% takes power shards).`,
+      'clock: "Build_MinerMk1_C_1" is not a building in the save.',
+    ]);
+    const factor = { impure: 0.5, normal: 1, pure: 2 }[purity as 'impure' | 'normal' | 'pure'];
+    expect(plannedRates(layout, sampleCatalog()).produced.get('Desc_OreCopper_C')).toBe(-30 * factor);
+    const copy = Parser.ParseSave(
+      'copy',
+      new Uint8Array(readFileSync(join(fixturesDir, 'v12-tier1.sav'))).buffer,
+    );
+    const turned = layout.apply(copy).modified?.find((o) => o.instanceName === `${level}${miner}`);
+    const value = (name: string): unknown =>
+      (turned?.properties[name] as { value?: unknown } | undefined)?.value;
+    expect([value('mCurrentPotential'), value('mPendingPotential')]).toEqual([0.5, 0.5]);
   });
 
   it('adds its buildings to a copy and takes their cost', () => {

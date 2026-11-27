@@ -316,6 +316,11 @@ export interface BankRequest {
   walkway?: 'front' | 'none' | undefined;
 }
 
+/** Metres between the generators of a bank, from one generator's footprint. */
+export function bankSpacing(box: { min: { x: number }; max: { x: number } }): number {
+  return (Math.max(box.max.x - box.min.x, 2 * attachmentReach * 2) + gapBetweenMachines) / 100;
+}
+
 /**
  * Generators side by side, turned so their fuel input faces north, with a splitter on the
  * supply belt ahead of each input, the belt running east past them all.
@@ -346,7 +351,7 @@ export function expandBank(bank: BankRequest, catalog: Catalog, world: World): E
   const inputX = yaw === 180 ? -input.position.x : input.position.x;
   const reachNorth = yaw === 180 ? -box.max.y : box.min.y;
   const metres = (cm: number): number => cm / 100;
-  const spacing = metres(Math.max(box.max.x - box.min.x, 2 * attachmentReach * 2) + gapBetweenMachines);
+  const spacing = bankSpacing(box);
   const splitterY = metres(Math.min(inputY, reachNorth) - attachmentReach - 100);
   const mark = bank.mark ?? 1;
   const placements: PlacementRequest[] = [];
