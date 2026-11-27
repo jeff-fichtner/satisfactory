@@ -41,6 +41,8 @@ export interface RowRequest {
   mark?: number | undefined;
   /** Which side keeps its 4 m walkway clear: its feed (front, the default), its output (back), or none. */
   walkway?: WalkwaySide | undefined;
+  /** One machine fed straight from what feeds it and straight into its output, no splitter or merger. */
+  direct?: boolean | undefined;
 }
 
 export interface ExpandedRow {
@@ -208,6 +210,28 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
   const placements: PlacementRequest[] = [];
   const links: LinkRequest[] = [];
   const [firstInput, secondInput] = shape.inputs;
+  const feeds = row.feeds ?? (row.feed === undefined ? [] : [row.feed]);
+
+  // A direct row: one machine fed straight from what feeds it, for when splitters and mergers
+  // are not unlocked.
+  if (row.direct === true) {
+    if (row.count !== 1) return fail(`a direct row has one machine, not ${String(row.count)}.`);
+    const unit: PlacementRequest = {
+      ref: `${row.ref} 1`,
+      type: machine.className,
+      at: row.at,
+      recipe: recipe.className,
+    };
+    if (row.clockPercent !== undefined) unit.clockPercent = row.clockPercent;
+    placements.push(unit);
+    shape.inputs.slice(0, recipe.ingredients.length).forEach((input, i) => {
+      const from = feeds[i];
+      if (from !== undefined) links.push({ from, to: `${row.ref} 1`, toPort: input.name, mark });
+    });
+    if (row.output !== undefined)
+      links.push({ from: `${row.ref} 1`, to: row.output, fromPort: output.name, mark });
+    return { placements, links, refusals };
+  }
   const twoFeeds = shape.secondY !== null && secondInput !== undefined;
   for (let i = 0; i < row.count; i++) {
     const name = `${row.ref} ${String(i + 1)}`;
@@ -267,7 +291,6 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
       }
     }
   }
-  const feeds = row.feeds ?? (row.feed === undefined ? [] : [row.feed]);
   if (feeds[0] !== undefined)
     links.push({ from: feeds[0], to: `${row.ref} 1 splitter`, toPort: 'Input1', mark });
   if (twoFeeds && feeds[1] !== undefined)

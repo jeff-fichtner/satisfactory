@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { rateDifferences } from '../../../src/build/checks.js';
 import { writeCopy } from '../../../src/build/copy.js';
 import { planPlacements } from '../../../src/build/layout.js';
-import type { Unlocks } from '../../../src/build/unlocks.js';
+import { unlocksOf, type Unlocks } from '../../../src/build/unlocks.js';
 import { parseSaveBytes, readSave } from '../../../src/save/parse.js';
 import { baseOf, freeNodes, groupNodes } from '../../../src/start/nodes.js';
 import { planSite } from '../../../src/start/sites.js';
@@ -37,6 +37,7 @@ function site(
     { item: 'Desc_IronPlate_C', amount: 10 },
     { item: 'Desc_IronRod_C', amount: 5 },
   ],
+  unlocks: Unlocks = everything,
 ) {
   const save = fixtureSave('v12-tier1');
   const base = baseOf(save);
@@ -57,13 +58,13 @@ function site(
       minerClass: 'Build_MinerMk1_C',
       mark: 1,
     },
-    { catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+    { catalog: sampleCatalog(), world: sampleWorld(), unlocks },
   );
 }
 
-function layoutOf(plan: ReturnType<typeof site>) {
+function layoutOf(plan: ReturnType<typeof site>, unlocks: Unlocks = everything) {
   return planPlacements(
-    { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
+    { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks },
     plan.placements,
     undefined,
     {
@@ -108,6 +109,28 @@ describe('a site', () => {
     expect(layout.refusals).toEqual([]);
     expect(layout.belts.filter((b) => !b.shape.straight && b.shape.points.length === 2)).toEqual([]);
     expect(layout.powers).toHaveLength(1);
+  });
+
+  it('lays one direct line of single machines before splitters are unlocked, and says what waits', () => {
+    // v12-tier1.sav has not unlocked splitters: 40 plates a minute become one smelter and one
+    // constructor at full speed (20 a minute); the rods wait.
+    const unlocks = unlocksOf(fixtureSave('v12-tier1'), sampleCatalog());
+    const plan = site(
+      [
+        { item: 'Desc_IronPlate_C', amount: 40 },
+        { item: 'Desc_IronRod_C', amount: 5 },
+      ],
+      unlocks,
+    );
+    expect(plan.lines.map((l) => [l.item, l.ratePerMin])).toEqual([['Desc_IronPlate_C', 20]]);
+    expect(plan.rows.every((r) => r.direct === true && r.count === 1)).toBe(true);
+    expect(plan.notes).toEqual([
+      'Iron Plate: one machine a stage makes 20 a minute of the 40 wanted, until splitters are unlocked.',
+      'Iron Rod: one miner feeds one line until splitters are unlocked (Logistics); make it at the craft bench until then.',
+    ]);
+    const layout = layoutOf(plan, unlocks);
+    expect(layout.refusals).toEqual([]);
+    expect(layout.counts.some((c) => c.className.includes('Splitter'))).toBe(false);
   });
 
   it('refuses a part that needs a resource the site does not mine', () => {

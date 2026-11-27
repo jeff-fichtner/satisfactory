@@ -156,7 +156,9 @@ export function planProduction(catalog: Catalog, unlocks: Unlocks, goal: GoalReq
 /** Where a raw resource feeds a line: the row and splitter that take it, and the splitter's input (metres from the location). */
 export interface RawFeed {
   row: string;
+  /** The building that takes it (a splitter, or a direct row's machine), and the port. */
   splitter: string;
+  port: string;
   item: string;
   at: { x: number; y: number; z: number };
 }
@@ -171,6 +173,8 @@ export interface GoalLayout {
   rawFeeds: RawFeed[];
   /** The first raw feed's point, for lines of one resource. */
   feedAt: { x: number; y: number } | null;
+  /** The target's rate laid out: the plan's, or less where direct rows cap it. */
+  ratePerMin: number;
   /** The space the layout takes, walkways included: metres east and south of the location. */
   extent: { west: number; east: number; north: number; south: number };
   refusals: string[];
@@ -192,11 +196,13 @@ interface TreeNode {
   machine: string;
   machines: number;
   clockSpeed: number;
+  /** Machines at full speed the stage needs. */
+  need: number;
   children: (TreeNode | { raw: string })[];
 }
 
 /** The plan as a tree from the target down, each branch with its own rows at its own rate. */
-function treeOf(plan: ProductionPlan, catalog: Catalog): TreeNode | undefined {
+function treeOf(plan: ProductionPlan, catalog: Catalog, scale = 1): TreeNode | undefined {
   const stageOf = new Map(plan.stages.map((s) => [s.item, s]));
   const build = (item: string, rate: number): TreeNode | { raw: string } => {
     const stage = stageOf.get(item);
@@ -212,12 +218,13 @@ function treeOf(plan: ProductionPlan, catalog: Catalog): TreeNode | undefined {
       machine: stage.machine,
       machines,
       clockSpeed,
+      need: rate / each,
       children: rates.ingredients.map((g) => build(g.item, g.amount * machines * clockSpeed)),
     };
   };
   const target = plan.stages[0];
   if (target === undefined) return undefined;
-  const root = build(target.item, target.perMinute);
+  const root = build(target.item, target.perMinute * scale);
   return 'raw' in root ? undefined : root;
 }
 
@@ -267,6 +274,8 @@ export function layOutGoal(
     floor: boolean;
     mark: number;
     /** Put before every name the layout gives, to keep two layouts in one plan apart. */ prefix?: string;
+    /** One machine per stage, fed straight with no splitters or mergers, for before they are unlocked; the rate is capped to what one machine a stage makes. */
+    direct?: boolean;
   },
 ): GoalLayout {
   const empty = (refusals: string[]): GoalLayout => ({
@@ -276,10 +285,20 @@ export function layOutGoal(
     floor: undefined,
     rawFeeds: [],
     feedAt: null,
+    ratePerMin: 0,
     extent: { west: 0, east: 0, north: 0, south: 0 },
     refusals,
   });
-  const root = treeOf(plan, catalog);
+  let root = treeOf(plan, catalog);
+  let scale = 1;
+  if (root !== undefined && options.direct === true) {
+    const most = (n: TreeNode): number =>
+      Math.max(n.need, ...n.children.map((c) => ('raw' in c ? 0 : most(c))));
+    if (most(root) > 1) {
+      scale = 1 / most(root);
+      root = treeOf(plan, catalog, scale);
+    }
+  }
   if (root === undefined) return empty(['the plan has no stages to lay out.']);
 
   const refusals: string[] = [];
@@ -316,7 +335,13 @@ export function layOutGoal(
     }
     const childEast = Math.max(first?.east ?? -Infinity, second?.east ?? -Infinity);
     const x = (Number.isFinite(childEast) ? childEast + rowGap : 0) - shape.box.minX;
-    const y = first?.rowY ?? 0;
+    // A direct row has no feed line: its input stands 4 m past the output of the machine feeding it.
+    const y =
+      first === undefined
+        ? 0
+        : options.direct === true
+          ? first.outY - (shape.inputs[0]?.y ?? 0) + 4
+          : first.rowY;
     if (second !== undefined && shape.secondY !== null) {
       // Room for the belt from the lift to turn square into the second feed: 4 m across.
       const across = y + shape.secondY - second.outY;
@@ -333,6 +358,10 @@ export function layOutGoal(
     };
     if (Math.abs(node.clockSpeed - 1) > 1e-9)
       row.clockPercent = Math.round(node.clockSpeed * 100 * 10000) / 10000;
+    if (options.direct === true) {
+      row.direct = true;
+      row.walkway = 'none';
+    }
     const feeds = [first?.output, second?.output];
     if (feeds.some((f) => f !== undefined)) row.feeds = feeds;
     const raw: RawFeed[] = [];
@@ -341,16 +370,27 @@ export function layOutGoal(
       const input = shape.inputs[i];
       if (input === undefined) return;
       const secondFeed = i === 1 && shape.secondY !== null;
-      raw.push({
-        row: ref,
-        splitter: secondFeed ? `${ref} 1 splitter 2` : `${ref} 1 splitter`,
-        item: c.raw,
-        at: {
-          x: x + input.x - 1,
-          y: y + (secondFeed ? (shape.secondY ?? 0) : shape.splitterY),
-          z: secondFeed ? input.z + shape.secondRise : shape.portHeight,
-        },
-      });
+      raw.push(
+        options.direct === true
+          ? {
+              row: ref,
+              splitter: `${ref} 1`,
+              port: input.name,
+              item: c.raw,
+              at: { x: x + input.x, y: y + input.y, z: input.z },
+            }
+          : {
+              row: ref,
+              splitter: secondFeed ? `${ref} 1 splitter 2` : `${ref} 1 splitter`,
+              port: 'Input1',
+              item: c.raw,
+              at: {
+                x: x + input.x - 1,
+                y: y + (secondFeed ? (shape.secondY ?? 0) : shape.splitterY),
+                z: secondFeed ? input.z + shape.secondRise : shape.portHeight,
+              },
+            },
+      );
     });
     const blocks = [first, second].filter((b): b is Block => b !== undefined);
     return {
@@ -360,9 +400,9 @@ export function layOutGoal(
       east: Math.max(x + span + shape.box.maxX, ...blocks.map((b) => b.east)),
       north: Math.min(y + north, ...blocks.map((b) => b.north)),
       south: Math.max(y + south, ...blocks.map((b) => b.south)),
-      output: `${ref} ${String(node.machines)} merger`,
+      output: options.direct === true ? `${ref} 1` : `${ref} ${String(node.machines)} merger`,
       rowY: y,
-      outY: y + shape.mergerY,
+      outY: y + (options.direct === true ? shape.output.y : shape.mergerY),
     };
   };
 
@@ -390,12 +430,17 @@ export function layOutGoal(
     {
       ref: `${options.prefix ?? ''}output box`,
       type: 'Build_StorageContainerMk1_C',
-      at: at(containerX, tree.outY),
+      at: at(containerX, tree.outY + (options.direct === true ? 4 : 0)),
       yaw: 270,
     },
   ];
   const links: LinkRequest[] = [
-    { from: tree.output, to: `${options.prefix ?? ''}output box`, fromPort: 'Output1', mark: options.mark },
+    {
+      from: tree.output,
+      to: `${options.prefix ?? ''}output box`,
+      fromPort: options.direct === true ? undefined : 'Output1',
+      mark: options.mark,
+    },
   ];
   const rawFeeds = tree.raw.map((f) => ({ ...f, at: { x: f.at.x + ox, y: f.at.y + oy, z: f.at.z } }));
   const floor: FloorRequest | undefined = options.floor
@@ -412,6 +457,7 @@ export function layOutGoal(
     floor,
     rawFeeds,
     feedAt: firstFeed === undefined ? null : { x: firstFeed.at.x, y: firstFeed.at.y },
+    ratePerMin: (plan.stages[0]?.perMinute ?? 0) * scale,
     extent: { west: margin.x, east: east + ox, north: margin.y, south: tree.south + oy },
     refusals: [],
   };
