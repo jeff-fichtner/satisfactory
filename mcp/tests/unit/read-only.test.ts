@@ -60,6 +60,13 @@ const calls: [string, Record<string, unknown>][] = [
     },
   ],
   ['list_blueprints', {}],
+  ['crash_sites', { save: tier1 }],
+  ['sink_advice', { save: tier1 }],
+  ['coupon_shop', { save: 'mid' }],
+  ['nearest_nodes', { save: tier1, resource: 'Iron Ore' }],
+  ['nearest_collectibles', { save: tier1 }],
+  ['power_grids', { save: 'mid' }],
+  ['bottlenecks', { save: 'mid' }],
   [
     'plan_stamp',
     {
