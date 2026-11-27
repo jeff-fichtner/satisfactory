@@ -19,7 +19,7 @@ after each usage reset until nothing buildable is left.
 - Restarts: this session's cron job fires hourly while idle (job id below). When nothing
   buildable is left, delete it with CronDelete and stop.
 
-Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, expires after 30 days).
+Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, expires after 30 days). Deleted 2026-11-27: nothing buildable left; what remains waits on Jeff (open items D1, G6 to G11) or on data no save has.
 
 ## Queue
 
@@ -53,7 +53,8 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 14. The advisor's later stories (001 US3 to US10), in order, on `002-builder`, which holds 001.
     Done: US3 (finds), US4 (grid and belt health), US5 (blueprint library), US6 (production
     planner), US7 (maps), and from US8 pipes and side views. Waiting: US8 truck and drone routes
-    (of all 23 sessions only the 2023 "Factory Eden" has them). Waiting: US9 nuclear (no save has a
+    (only the 2023 "Factory Eden" has trucks: two tractors on one route, one of which the save
+    parser cannot read; no save has drones). Waiting: US9 nuclear (no save has a
     nuclear plant; trains done), US10 mods (the install has no mods).
 
 ## Done
