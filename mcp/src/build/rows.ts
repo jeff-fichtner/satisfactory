@@ -33,6 +33,8 @@ export interface RowRequest {
   at: Point | FloorPoint;
   /** What feeds the row: a building's ref or object name, from its first free output. */
   feed?: string | undefined;
+  /** For a recipe of two ingredients, what feeds each, in the recipe's order (in place of `feed`). */
+  feeds?: string[] | undefined;
   /** Where the row's output goes: a building's ref or object name, into its first free input. */
   output?: string | undefined;
   /** Belt mark for the row's belts; default 1. */
@@ -69,7 +71,11 @@ function moved(at: Point | FloorPoint, dx: number, dy: number, dz: number): Poin
   return { x: round(at.x + dx), y: round(at.y + dy), z: round((at.z ?? 0) + dz) };
 }
 
-/** The machines, splitters, mergers and belts of a row, and why it cannot be built if it cannot. */
+/**
+ * The machines, splitters, mergers and belts of a row, and why it cannot be built if it cannot.
+ * A second ingredient runs on its own feed belt 4 m above the first and further out, each of its
+ * splitters dropping a straight belt down over the first feed into the machine's other input.
+ */
 export function expandRow(row: RowRequest, catalog: Catalog, world: World): ExpandedRow {
   const refusals: string[] = [];
   const fail = (reason: string): ExpandedRow => ({
@@ -89,33 +95,46 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
     return fail(`a row has a whole number of machines from 1, not ${String(row.count)}.`);
   const recipe = findRecipe(catalog, row.recipe);
   if (recipe === undefined) return fail(`"${row.recipe}" is not a recipe in the game data.`);
-  if (recipe.ingredients.length !== 1 || recipe.products.length !== 1) {
+  if (recipe.ingredients.length > 2 || recipe.products.length !== 1) {
     return fail(
-      `a row is fed by one belt and joins one output, but ${recipe.displayName} takes ${String(recipe.ingredients.length)} ingredients and makes ${String(recipe.products.length)} products.`,
+      `a row takes one or two ingredients on its feed belts and joins one output, but ${recipe.displayName} takes ${String(recipe.ingredients.length)} ingredients and makes ${String(recipe.products.length)} products.`,
     );
   }
-  const input = buildable.components.find((c) => c.kind === 'port' && c.direction === 'in');
+  const inputs = buildable.components
+    .filter((c) => c.kind === 'port' && c.direction === 'in')
+    .sort((a, b) => a.name.localeCompare(b.name));
   const output = buildable.components.find((c) => c.kind === 'port' && c.direction === 'out');
   const box = footprint(buildable);
-  if (input?.position == null || output?.position == null || box === undefined) {
+  const firstInput = inputs[0];
+  const secondInput = inputs[1];
+  if (firstInput?.position == null || output?.position == null || box === undefined) {
     return fail(`a ${machine.displayName} has no input and output port to feed in a row.`);
   }
-  if (input.position.y >= 0 || output.position.y <= 0) {
-    return fail(`a ${machine.displayName}'s input is not at its front and output at its back.`);
+  if (recipe.ingredients.length === 2 && secondInput?.position == null) {
+    return fail(`a ${machine.displayName} has one input, but ${recipe.displayName} takes two ingredients.`);
+  }
+  if (inputs.some((i) => (i.position?.y ?? 0) >= 0) || output.position.y <= 0) {
+    return fail(`a ${machine.displayName}'s inputs are not at its front and output at its back.`);
   }
 
-  // Belt load: the feed carries every machine's input, the output belt every machine's output.
+  // Belt load: each feed carries every machine's share of its ingredient, the output belt every
+  // machine's output.
   const mark = row.mark ?? 1;
   const belt = catalog.buildings.get(`Build_ConveyorBeltMk${String(mark)}_C`);
   const speed = belt?.beltItemsPerMinute ?? 0;
   const clock = (row.clockPercent ?? 100) / 100;
   const rates = perMinute(recipe);
-  const feedPerMinute = (rates.ingredients[0]?.amount ?? 0) * clock * row.count;
-  const outPerMinute = (rates.products[0]?.amount ?? 0) * clock * row.count;
-  for (const [what, perMinute] of [
-    ['feed', feedPerMinute],
-    ['output', outPerMinute],
-  ] as const) {
+  const loads: [string, number][] = [
+    ...rates.ingredients.map(
+      (g) =>
+        [
+          rates.ingredients.length === 1 ? 'feed' : `${catalog.displayName(g.item)} feed`,
+          g.amount * clock * row.count,
+        ] as [string, number],
+    ),
+    ['output', (rates.products[0]?.amount ?? 0) * clock * row.count],
+  ];
+  for (const [what, perMinute] of loads) {
     if (perMinute > speed + 1e-9) {
       refusals.push(
         `${row.ref}: its ${what} is ${String(Math.round(perMinute * 100) / 100)} items a minute, more than a ${belt?.displayName ?? `mark ${String(mark)} belt`} carries (${String(speed)}); use a faster belt or fewer machines.`,
@@ -127,9 +146,19 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
   const spacing = metres(Math.max(box.max.x - box.min.x, 2 * attachmentReach * 2) + gapBetweenMachines);
   const placements: PlacementRequest[] = [];
   const links: LinkRequest[] = [];
-  const splitterY = metres(Math.min(input.position.y, box.min.y) - attachmentReach - 100);
+  const front = Math.min(...inputs.map((i) => i.position?.y ?? 0), box.min.y);
+  const splitterY = metres(front - attachmentReach - 100);
   const mergerY = metres(Math.max(output.position.y, box.max.y) + attachmentReach + 100);
-  const portHeight = metres(input.position.z);
+  const portHeight = metres(firstInput.position.z);
+  // The second feed: 4 m up, far enough out that its drop belts fall no steeper than 30°.
+  const rise = 400;
+  const secondY =
+    secondInput?.position == null
+      ? 0
+      : metres(
+          secondInput.position.y - attachmentReach - Math.ceil(rise / Math.tan(Math.PI / 6) / 100) * 100,
+        );
+  const twoFeeds = recipe.ingredients.length === 2 && secondInput?.position != null;
   for (let i = 0; i < row.count; i++) {
     const name = `${row.ref} ${String(i + 1)}`;
     const dx = i * spacing;
@@ -145,7 +174,7 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
       {
         ref: `${name} splitter`,
         type: splitterClass,
-        at: moved(row.at, dx + metres(input.position.x), splitterY, portHeight),
+        at: moved(row.at, dx + metres(firstInput.position.x), splitterY, portHeight),
       },
       {
         ref: `${name} merger`,
@@ -154,19 +183,50 @@ export function expandRow(row: RowRequest, catalog: Catalog, world: World): Expa
       },
     );
     links.push(
-      { from: `${name} splitter`, to: name, fromPort: 'Output2', toPort: input.name, mark },
+      { from: `${name} splitter`, to: name, fromPort: 'Output2', toPort: firstInput.name, mark },
       { from: name, to: `${name} merger`, fromPort: output.name, toPort: 'Input3', mark },
     );
+    if (twoFeeds && secondInput.position != null) {
+      placements.push({
+        ref: `${name} splitter 2`,
+        type: splitterClass,
+        at: moved(
+          row.at,
+          dx + metres(secondInput.position.x),
+          secondY,
+          metres(secondInput.position.z + rise),
+        ),
+      });
+      links.push({
+        from: `${name} splitter 2`,
+        to: name,
+        fromPort: 'Output2',
+        toPort: secondInput.name,
+        mark,
+      });
+    }
     if (i > 0) {
       const previous = `${row.ref} ${String(i)}`;
       links.push(
         { from: `${previous} splitter`, to: `${name} splitter`, fromPort: 'Output1', toPort: 'Input1', mark },
         { from: `${previous} merger`, to: `${name} merger`, fromPort: 'Output1', toPort: 'Input1', mark },
       );
+      if (twoFeeds) {
+        links.push({
+          from: `${previous} splitter 2`,
+          to: `${name} splitter 2`,
+          fromPort: 'Output1',
+          toPort: 'Input1',
+          mark,
+        });
+      }
     }
   }
-  if (row.feed !== undefined)
-    links.push({ from: row.feed, to: `${row.ref} 1 splitter`, toPort: 'Input1', mark });
+  const feeds = row.feeds ?? (row.feed === undefined ? [] : [row.feed]);
+  if (feeds[0] !== undefined)
+    links.push({ from: feeds[0], to: `${row.ref} 1 splitter`, toPort: 'Input1', mark });
+  if (twoFeeds && feeds[1] !== undefined)
+    links.push({ from: feeds[1], to: `${row.ref} 1 splitter 2`, toPort: 'Input1', mark });
   if (row.output !== undefined) {
     links.push({ from: `${row.ref} ${String(row.count)} merger`, to: row.output, fromPort: 'Output1', mark });
   }

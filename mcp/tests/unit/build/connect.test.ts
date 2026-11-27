@@ -149,8 +149,8 @@ describe('belts between buildings', () => {
   });
 
   it('run a link between ports 2 m or more apart in height through a lift, joined end to end', () => {
-    // The smelter stands 4 m higher than in the line above and 5 m further south: the lift stands
-    // 4 m out from the miner's output, rises 4 m, and a 5 m belt runs on into the smelter.
+    // The smelter stands 4 m higher and 6 m to one side, so no straight belt reaches it: the lift
+    // stands 4 m out from the miner's output, rises 4 m and turns east, and a square belt runs on.
     const layout = planPlacements(
       { save: fixtureSave('v12-tier1'), catalog: sampleCatalog(), world: sampleWorld(), unlocks: everything },
       [
@@ -158,17 +158,17 @@ describe('belts between buildings', () => {
         {
           ref: 'smelter',
           type: 'Smelter',
-          at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 20, z: 5 } },
+          at: { near: 'BP_ResourceNode496', offset: { x: 6, y: 20, z: 5 } },
         },
       ],
       undefined,
       { links: [{ from: 'miner', to: 'smelter' }] },
     );
     expect(layout.refusals).toEqual([]);
-    expect(layout.lifts.map((l) => [l.shape.height, l.shape.yaw, l.shape.topYaw])).toEqual([[400, 270, 180]]);
+    expect(layout.lifts.map((l) => [l.shape.height, l.shape.yaw, l.shape.topYaw])).toEqual([[400, 270, 90]]);
     expect(layout.belts.map((b) => [b.ref, b.shape.straight, Math.round(b.shape.length)])).toEqual([
       ['belt miner → smelter (into the lift)', true, 200],
-      ['belt miner → smelter (from the lift)', true, 500],
+      ['belt miner → smelter (from the lift)', false, 1014],
     ]);
     const lift = layout.lifts[0]?.name ?? '';
     const [into, onward] = layout.belts;
@@ -203,7 +203,7 @@ describe('belts between buildings', () => {
         {
           ref: 'smelter',
           type: 'Smelter',
-          at: { near: 'BP_ResourceNode496', offset: { x: 0, y: 20, z: 5 } },
+          at: { near: 'BP_ResourceNode496', offset: { x: 6, y: 20, z: 5 } },
         },
       ],
       [{ from: 'miner', to: 'smelter' }],
