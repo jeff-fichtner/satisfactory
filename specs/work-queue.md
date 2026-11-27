@@ -53,8 +53,8 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 14. The advisor's later stories (001 US3 to US10), in order, on `002-builder`, which holds 001.
     Done: US3 (finds), US4 (grid and belt health), US5 (blueprint library), US6 (production
     planner), US7 (maps), and from US8 pipes and side views. Waiting: US8 truck and drone routes
-    (no save checked has trucks or drones). Left: US9 nuclear (trains done),
-    US10 mods (its real-data test needs Jeff's mod profile installed).
+    (of all 23 sessions only the 2023 "Factory Eden" has them). Waiting: US9 nuclear (no save has a
+    nuclear plant; trains done), US10 mods (the install has no mods).
 
 ## Done
 
