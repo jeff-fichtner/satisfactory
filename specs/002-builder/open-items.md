@@ -13,8 +13,6 @@ what the work did meanwhile.
 
 | # | Added | Question | Options | Pick | Meanwhile |
 |---|---|---|---|---|---|
-| D2 | 2026-11-26 | The advisor (001) and builder (002) branches exist only on this machine. Push them to GitHub? | (1) Push `002-builder` (which holds 001) to the private repo now, as a backup; merge to main after your review. (2) Keep them local until you've reviewed. | 1 | Nothing pushed. |
-| D1 | 2026-11-26 | What goes over the top storey, and how tall is a storey? | (1) A flat roof of 1 m foundations, and storeys in whole 4 m walls, just clearing the tallest machine (smelter: 12 m). (2) The game's sloped roof pieces once unlocked. (3) Fixed storey heights you choose. | 1, with a review after you've lived with it | Built as 1; a roof is only added when asked for. |
 
 ## Answered in the game
 
@@ -25,6 +23,14 @@ what the work did meanwhile.
 | G3 | 2026-11-26 | `bot_test AI 2`: a two-storey walled slab with a roof and a machine on each floor | 2026-11-26: good, the right direction. The look is to be expanded later, with ideas from known designers. |
 | G2 | 2026-11-26 | `bot_test AI 1`: five machines made from the game's own data, in a row west of where you last stood | 2026-11-26: looks fine. Machines the builder makes survive the game's load. |
 | G1 | 2026-11-25 | `bot_test AI test 2`: the earlier session's hand-made miner → smelter → container line on 16 foundations | 2026-11-26: no machines seen where you stand. They are in the save, about 150 m south and 30 m west of where you last stood, with the floor about 3 m below your feet, so likely out of view and partly underground. Dropped rather than hunted: G4 (`bot_test AI 3`) checks the same line, made by the builder, about 20 m from you. |
+
+## Decided
+
+| # | Asked | Question | Answer |
+|---|---|---|---|
+| D2 | 2026-11-26 | Push the advisor and builder branches to GitHub? | 2026-11-26: push, since the repo is private. `002-builder` (which holds 001) pushed to `jeff-fichtner/satisfactory`; merging to main waits for your review. |
+| D1 | 2026-11-26 | What goes over the top storey, and how tall is a storey? | 2026-11-26: not decided on its own: heights and roofs are part of the bare-minimum design. The builder keeps the flat 1 m roof and whole-wall storeys until then. |
+| D3 | 2026-11-26 | What is the special building for miners? | 2026-11-26: one building for a single node, or for a group of nodes together; part of the bare-minimum design. |
 
 ## Notes (no answer needed)
 
