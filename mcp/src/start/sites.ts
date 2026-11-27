@@ -125,7 +125,10 @@ export function planSite(
     floor.length === 0
       ? fallback
       : most(...floor.map((p) => pick(p.position))) + Math.sign(most(1, -1)) * 400;
-  const top = m(outpost.floorTop ?? node.position.z);
+  // The production stands at the floor's height, or at the base's ground when the base is near and higher.
+  const baseNear = Math.hypot(request.base.position.x - centre.x, request.base.position.y - centre.y) < 10000;
+  const floorTop = outpost.floorTop ?? node.position.z;
+  const top = m(baseNear ? Math.max(floorTop, request.base.position.z) : floorTop);
   const minerOut = south
     ? { x: m(node.position.x), y: m(node.position.y) + 8 }
     : { x: m(node.position.x) + 8, y: m(node.position.y) };

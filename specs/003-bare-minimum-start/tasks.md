@@ -77,7 +77,7 @@ The MCP server lives in `mcp/` (`mcp/src/…`, `mcp/tests/…`); the new module 
 
 - [X] T012 [US2] Implement `mcp/src/start/nodes.ts` until T010 passes, grouping per `data-model.md` SiteChoice.groupedWith
 - [X] T013 [US2] Implement `mcp/src/start/outposts.ts` until T011 passes, as builder placements, structure pieces and links, with `data-model.md` Outpost.exits and Outpost.gainsLater
-- [ ] T014 [US2] Manual: the user loads a copy with an outpost and confirms the miners, floor, walls, roof and exit look right in the game
+- [ ] T014 [US2] Manual (copy written: `bot_test AI 6`, open item G7): the user loads a copy with an outpost and confirms the miners, floor, walls, roof and exit look right in the game
 
 **Checkpoint**: outposts plan and build on their own.
 
@@ -99,7 +99,7 @@ The MCP server lives in `mcp/` (`mcp/src/…`, `mcp/tests/…`); the new module 
 - [X] T017 [US3] Implement `mcp/src/start/sites.ts` until T015 passes, using the builder's goal lines, rows, banks and walkways: `data-model.md` StarterLine.ratePerMin, StarterLine.container and SitePower.fuelPerHour; lines side by side on one storey (storeys only from a floor request the user makes)
 - [X] T018 [US3] Implement `mcp/src/start/plan.ts` until T016 passes
 - [X] T019 [US3] Implement the `plan_next_step` tool in `mcp/src/tools/start.ts` (contract in `contracts/mcp-tools.md`), with a tool test that plans a step on the new-run and Tier 1 fixtures in under 30 s, builds it into a temporary folder and reads its production back, and the read-only pass
-- [ ] T020 [US3] Manual: the user loads a step's copy and confirms the lines run into their containers, the walkways are clear and the burners run once the fuel box is filled
+- [ ] T020 [US3] Manual (copy written: `bot_test AI 6`, open item G7): the user loads a step's copy and confirms the lines run into their containers, the walkways are clear and the burners run once the fuel box is filled
 
 **Checkpoint**: one step's build is planned, previewed and written as one copy.
 
