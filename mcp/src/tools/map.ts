@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { renderPng } from '../build/preview.js';
-import { renderMapSvg } from '../map/render.js';
+import { renderMapSvg, type MapView } from '../map/render.js';
 import { buildScene, mapCategories, type MapCategory, type MapRequest } from '../map/scene.js';
 import type { ToolContext } from './context.js';
 import { fail, ok, okWithImages } from './respond.js';
@@ -40,14 +40,21 @@ export function registerMapTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Map image',
       description:
-        'A top-down map of a save, north up, with a scale bar: buildings and foundations as footprints coloured by category, belts and power lines, and resource nodes, crash sites and collectibles marked (filled when free, hollow when taken). Can keep to a region, a height range or one floor, show only some categories, and outline in red the buildings of a type, running a recipe, or making an item. Also says which floors the save has.',
-      inputSchema: options,
+        'A map of a save, top-down with north up or seen from one side (north, south, east or west) so floors stack and lifts show between them, with a scale bar: buildings and foundations as footprints coloured by category, belts and power lines, and resource nodes, crash sites and collectibles marked (filled when free, hollow when taken). Can keep to a region, a height range or one floor, show only some categories, and outline in red the buildings of a type, running a recipe, or making an item. Also says which floors the save has.',
+      inputSchema: {
+        ...options,
+        view: z
+          .enum(['top', 'side-north', 'side-south', 'side-east', 'side-west'])
+          .optional()
+          .describe('Top-down (default), or seen from one side.'),
+      },
       annotations: { readOnlyHint: true },
     },
-    async (args) => {
+    async ({ view, ...args }) => {
       try {
         const { loaded, world, scene } = await sceneFor(args);
-        const png = renderPng(renderMapSvg(scene, { title: loaded.ref.saveName }));
+        const chosen: MapView = view ?? 'top';
+        const png = renderPng(renderMapSvg(scene, { title: loaded.ref.saveName, view: chosen }));
         const span = {
           x: round((scene.area.maxX - scene.area.minX) / 100),
           y: round((scene.area.maxY - scene.area.minY) / 100),

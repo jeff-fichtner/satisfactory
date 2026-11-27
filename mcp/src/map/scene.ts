@@ -59,6 +59,8 @@ export interface MapItem {
   area: Area;
   /** Its base height (cm). */
   z: number;
+  /** Its top (cm). */
+  top: number;
   highlight: boolean;
   /** For nodes, crash sites and collectibles. */
   state?: 'taken' | 'free';
@@ -172,7 +174,10 @@ export function buildScene(
     const transform = (object as SaveObject & Transformed).transform;
     if (!className.startsWith('Build_') || transform === undefined) continue;
     const category = categoryOf(catalog.buildings.get(className)?.category, className);
-    if (className.startsWith('Build_ConveyorBelt')) {
+    if (
+      className.startsWith('Build_ConveyorBelt') ||
+      catalog.buildings.get(className)?.pipeFlowPerMinute != null
+    ) {
       const values = arrayValues(object, 'mSplineData') as { properties?: { Location?: { value?: Vec3 } } }[];
       const points = values.map((v) =>
         add(
@@ -203,12 +208,14 @@ export function buildScene(
         });
       continue;
     }
+    const box = boxOf(className, transform.translation, transform.rotation);
     items.push({
       id: object.instanceName,
       className,
       category,
-      area: areaOf(boxOf(className, transform.translation, transform.rotation)),
+      area: areaOf(box),
       z: transform.translation.z,
+      top: box.max.z,
       highlight: highlighted(object, className),
     });
   }
@@ -221,6 +228,7 @@ export function buildScene(
       category: 'structures',
       area: areaOf(box),
       z: piece.transform.translation.z,
+      top: box.max.z,
       highlight: matches(piece.className, highlightType),
     });
     if (piece.className.includes('Foundation')) tops.push({ z: box.max.z, area: areaOf(box) });
@@ -238,6 +246,7 @@ export function buildScene(
         category,
         area: { minX: at.x - 300, minY: at.y - 300, maxX: at.x + 300, maxY: at.y + 300 },
         z: at.z,
+        top: at.z + 600,
         highlight: matches(className, highlightItem),
         state: taken ? 'taken' : 'free',
       });

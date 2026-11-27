@@ -67,6 +67,8 @@ export interface BuildingType {
   /** Litres per second of supplemental fluid per MW produced. */
   supplementalToPowerRatio: number;
   beltItemsPerMinute: number | null;
+  /** Cubic metres a minute a pipe carries; null for anything else. */
+  pipeFlowPerMinute: number | null;
   extractor: { itemsPerCycle: number; cycleSeconds: number } | null;
   /** The recipe the build gun builds it with; null for buildings no recipe builds. */
   buildRecipe: string | null;
@@ -215,6 +217,11 @@ export function parseDocs(groups: NativeGroup[]): Catalog {
         manufacturingSpeed: num(cls, 'mManufacturingSpeed', 1),
         powerProduction: num(cls, 'mPowerProduction', 0),
         powerStoreCapacity: num(cls, 'mPowerStoreCapacity', 0),
+        // The export gives a pipe's flow limit in cubic metres a second.
+        pipeFlowPerMinute:
+          native.startsWith('FGBuildablePipeline') && num(cls, 'mFlowLimit', 0) > 0
+            ? num(cls, 'mFlowLimit', 0) * 60
+            : null,
         fuels,
         supplementalToPowerRatio: num(cls, 'mSupplementalToPowerRatio', 0),
         // The export stores belt speed in half-items per minute.

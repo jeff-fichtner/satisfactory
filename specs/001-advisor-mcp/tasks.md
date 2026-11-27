@@ -260,13 +260,13 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 **Independent Test**: fixtures with a known overloaded pipe and known truck and drone routes; a side view of a multi-floor build.
 
-- [ ] T082 [P] [US8] Write failing tests for pipes in `mcp/tests/unit/save/pipes.test.ts` (`data-model.md` LogisticsLine.kind `pipe`)
-- [ ] T083 [P] [US8] Write failing tests for truck and drone routes in `mcp/tests/unit/save/transport.test.ts`: stops, cargo, vehicles, rate or unknown, station-fed belts use the rate (`data-model.md` TransportRoute.kind `truck`, `drone`)
-- [ ] T084 [P] [US8] Write failing tests for side views in `mcp/tests/unit/map/side.test.ts` (`data-model.md` MapRequest.view side-north/south/east/west)
-- [ ] T085 [US8] Extend `mcp/src/save/logistics.ts` to pipes (`data-model.md` LogisticsLine.kind `pipe`) until T082 passes
+- [x] T082 [P] [US8] Write failing tests for pipes in `mcp/tests/unit/save/pipes.test.ts` (`data-model.md` LogisticsLine.kind `pipe`)
+- [ ] T083 [P] [US8] (waits: none of the user's saves checked has trucks or drones to build and test against) Write failing tests for truck and drone routes in `mcp/tests/unit/save/transport.test.ts`: stops, cargo, vehicles, rate or unknown, station-fed belts use the rate (`data-model.md` TransportRoute.kind `truck`, `drone`)
+- [x] T084 [P] [US8] Write failing tests for side views in `mcp/tests/unit/map/side.test.ts` (`data-model.md` MapRequest.view side-north/south/east/west)
+- [x] T085 [US8] Extend `mcp/src/save/logistics.ts` to pipes (`data-model.md` LogisticsLine.kind `pipe`) until T082 passes
 - [ ] T086 [US8] Implement truck and drone routes (`data-model.md` TransportRoute.kind `truck`, `drone`) in `mcp/src/save/transport.ts` until T083 passes
-- [ ] T087 [US8] Implement side views (`data-model.md` MapRequest.view side-north/south/east/west) in `mcp/src/map/scene.ts` and `mcp/src/map/render.ts` until T084 passes
-- [ ] T088 [US8] Implement tool `transport_routes` in `mcp/src/tools/transport.ts`; extend `bottlenecks` and `map_image`; real-data test in `mcp/tests/real/stage2.real.test.ts`
+- [x] T087 [US8] Implement side views (`data-model.md` MapRequest.view side-north/south/east/west) in `mcp/src/map/scene.ts` and `mcp/src/map/render.ts` until T084 passes
+- [ ] T088 [US8] (in part, 2026-11-27: `bottlenecks` checks pipes, `map_image` draws them, the real-data test computes every session's pipes; `transport_routes` waits with T083) Implement tool `transport_routes` in `mcp/src/tools/transport.ts`; extend `bottlenecks` and `map_image`; real-data test in `mcp/tests/real/stage2.real.test.ts`
 
 **Checkpoint**: Stage 2 complete.
 
@@ -305,9 +305,10 @@ sites, loot, requirements, sink values and nearest nodes match.
 
 ## Phase 13: Polish & Cross-Cutting Concerns
 
-- [ ] T098 [P] Write `mcp/README.md`: what the server does, the variables, running the gate and the real-data suite, registering with Claude Code, regenerating world data after a game update
-- [ ] T099 [P] Update the layout table in `README.md` and the working rules in `CLAUDE.md` for `mcp/` and `tools/world-data/`
-- [ ] T100 Audit `mcp/tests/fixtures/` for account identifiers before the repo goes public (research.md R10)
+- [x] T098 [P] Write `mcp/README.md`: what the server does, the variables, running the gate and the real-data suite, registering with Claude Code, regenerating world data after a game update
+- [x] T099 [P] Update the layout table in `README.md` and the working rules in `CLAUDE.md` for `mcp/` and `tools/world-data/`
+- [x] T100 Audit `mcp/tests/fixtures/` for account identifiers before the repo goes public (research.md R10)
+  - Audited 2026-11-27: no Steam ID, Steam-style 64-bit id, or value from the real saves' player identity block in any of the 23 fixture files (saves and blueprints read whole); only session and save names reappear.
 - [ ] T101 With the user's go-ahead, register the server with Claude Code at user scope per quickstart.md, then run quickstart.md's conversation checks in a new session and record the results
   - Registered 2026-11-25 with the user's go-ahead (runs from source, reads `mcp/.env`); `claude mcp get` shows it connected, and a client started with the registered command answered list_saves, choose_save latest, whats_built, production_rates and stock against the real saves. The conversation checks wait for the end of the feature.
 

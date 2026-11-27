@@ -26,6 +26,10 @@ one is missing or wrong; it never guesses a default.
   changes the user's own saves.
 - The Unreal/SML mod project lives outside this repo, on D:.
 - Published Artifacts live in `artifacts/`.
+- The MCP server (`mcp/`): `npm run check` is the gate; `npm run test:real` reads `mcp/.env` and
+  the real saves. Its README has the settings and how it is registered with Claude Code.
+- World data (`tools/world-data`) is extracted from the installed game for its build; extract
+  again after a game update, or the builder refuses saves on the new build.
 
 ## Spec Kit
 Features are specified with Spec Kit and the speckit engine (local plug, no tracker):

@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { beltLines } from '../save/logistics.js';
+import { pipeRuns } from '../save/pipes.js';
 import { powerGrids } from '../save/power.js';
 import type { ToolContext } from './context.js';
 import { fail, ok } from './respond.js';
@@ -74,7 +75,7 @@ export function registerHealthTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Bottlenecks',
       description:
-        "Belts that would carry more than they can: each run of belts and lifts from one building to the next whose planned flow (machines' solid output at their clock speeds, extractors at their node's purity, splitters shared evenly, mergers and storage passed on) is more than its slowest belt or lift carries, with that capacity, the flow, where it runs from and to, and its place. Also how many runs have an unknown flow (fed by a loop, by storage with nothing coming in, or by an extractor on a node the world data lacks).",
+        "Belts that would carry more than they can: each run of belts and lifts from one building to the next whose planned flow (machines' solid output at their clock speeds, extractors at their node's purity, splitters shared evenly, mergers and storage passed on) is more than its slowest belt or lift carries, with that capacity, the flow, where it runs from and to, and its place. Also how many runs have an unknown flow (fed by a loop, by storage with nothing coming in, or by an extractor on a node the world data lacks). And pipes: each run of pipe whose flow, routed through its network so the most loaded pipe is as low as possible, is still more than its slowest pipe carries.",
       inputSchema: { save: saveArg },
       annotations: { readOnlyHint: true },
     },
@@ -115,9 +116,23 @@ export function registerHealthTools(server: McpServer, ctx: ToolContext): void {
             };
           });
         const unknown = lines.filter((l) => l.flowPerMin === null).length;
+        const pipes = await pipeRuns(loaded.save, ctx.catalog, nodes);
+        const overloadedPipes = pipes
+          .filter((p) => p.overloaded)
+          .sort((a, b) => (b.flowPerMin ?? 0) / b.capacityPerMin - (a.flowPerMin ?? 0) / a.capacityPerMin)
+          .map((p) => ({
+            pipe: short(p.id),
+            capacityPerMin: p.capacityPerMin,
+            flowPerMin: round(p.flowPerMin ?? 0),
+            position: {
+              x: round(p.position.x / 100),
+              y: round(p.position.y / 100),
+              z: round(p.position.z / 100),
+            },
+          }));
         return ok(
-          `${String(overloaded.length)} of ${String(lines.length)} belt runs would carry more than they can; ${String(unknown)} have an unknown flow.${nodes === undefined ? ' No world data for this build, so extractors feed unknown flows.' : ''}`,
-          { runs: lines.length, unknown, overloaded },
+          `${String(overloaded.length)} of ${String(lines.length)} belt runs and ${String(overloadedPipes.length)} of ${String(pipes.length)} pipe runs would carry more than they can; ${String(unknown)} belt runs have an unknown flow.${nodes === undefined ? ' No world data for this build, so extractors on nodes feed unknown flows.' : ''}`,
+          { runs: lines.length, unknown, overloaded, pipeRuns: pipes.length, overloadedPipes },
           loaded.ref,
         );
       } catch (error) {
