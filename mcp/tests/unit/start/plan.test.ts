@@ -39,15 +39,16 @@ describe('the next step', () => {
     expect([plan.request, plan.sites]).toEqual([null, []]);
   });
 
-  it('plans a site for what is still to make, scaled to what one miner and its belt carry', () => {
+  it('plans a site for what is still to make, scaled to what one miner and the fastest belt unlocked carry', () => {
     const plan = planNextStep(tier1(), sampleCatalog(), sampleWorld(), everything, {
       reachMetres: 10000,
       minutes: 1,
     });
     expect(plan.sites.map((s) => [s.ref, s.lines.map((l) => [l.item, l.ratePerMin])])).toEqual([
-      ['iron ore site', [['Desc_IronPlate_C', 40]]],
+      ['iron ore site', [['Desc_IronPlate_C', 80]]],
     ]);
-    expect(plan.sites[0]?.notes[0]).toMatch(/^Iron Ore: one miner and its belt carry 60 a minute/);
+    // The node is pure: a Mk.1 miner gives 120 a minute, which a Mk.2 belt carries.
+    expect(plan.sites[0]?.notes[0]).toMatch(/^Iron Ore: one miner and its belt carry 120 a minute/);
     expect(planned(plan, everything).refusals).toEqual([]);
   });
 

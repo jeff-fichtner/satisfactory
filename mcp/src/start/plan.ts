@@ -78,6 +78,26 @@ export interface BootstrapPlan {
 
 const minerClass = 'Build_MinerMk1_C';
 
+/** The best miner unlocked that the world data has parts for. */
+function bestMiner(world: World, unlocks: Unlocks): string {
+  return (
+    ['Build_MinerMk3_C', 'Build_MinerMk2_C'].find(
+      (c) => unlocks.building(c) && world.buildable(c) !== undefined,
+    ) ?? minerClass
+  );
+}
+
+/** The fastest belt mark unlocked whose belt and lift the world data has parts for. */
+function bestBelt(world: World, unlocks: Unlocks): number {
+  return (
+    [6, 5, 4, 3, 2].find((n) =>
+      [`Build_ConveyorBeltMk${String(n)}_C`, `Build_ConveyorLiftMk${String(n)}_C`].every(
+        (c) => unlocks.building(c) && world.buildable(c) !== undefined,
+      ),
+    ) ?? 1
+  );
+}
+
 export function planNextStep(
   save: RawSave,
   catalog: Catalog,
@@ -166,6 +186,8 @@ export function planNextStep(
   };
   const reach = options.reachMetres ?? 300;
   const standing = standingSites(save, catalog, world, base, reach);
+  const miner = bestMiner(world, unlocks);
+  const mark = bestBelt(world, unlocks);
   const spare = (s: StandingSite): number => s.mostPerMin - s.givesPerMin;
   for (const [resource, parts] of byResource) {
     const nodes = freeNodes(save, world, resource, base, reach);
@@ -177,7 +199,7 @@ export function planNextStep(
       .filter((s) => s.resource === resource && s.intake !== null && spare(s) > 1e-6)
       .sort((a, b) => spare(b) - spare(a))[0];
     const fresh = group?.nodes.find((n) => n.resource === resource);
-    const freshSupply = fresh === undefined ? 0 : minerSupply(catalog, fresh.purity);
+    const freshSupply = fresh === undefined ? 0 : minerSupply(catalog, miner, mark, fresh.purity);
     const extending =
       grows !== undefined && (fresh === undefined || spare(grows) >= Math.min(wanted, freshSupply) - 1e-9)
         ? grows
@@ -206,7 +228,7 @@ export function planNextStep(
           };
     const ref = `${catalog.displayName(resource).toLowerCase()} site`;
     const site = planSite(
-      { ref, group: siteGroup, resource, parts, base, minerClass, mark: 1, standing: extending },
+      { ref, group: siteGroup, resource, parts, base, minerClass: miner, mark, standing: extending },
       { catalog, world, unlocks },
     );
     plan.refusals.push(...site.refusals);
@@ -260,9 +282,9 @@ function oreFor(
 }
 
 /** Ore a minute a new miner gives on a node of a purity, as far as its belt carries. */
-function minerSupply(catalog: Catalog, purity: NodeChoice['purity']): number {
-  const extractor = catalog.buildings.get(minerClass)?.extractor;
-  const belt = catalog.buildings.get('Build_ConveyorBeltMk1_C')?.beltItemsPerMinute ?? 0;
+function minerSupply(catalog: Catalog, miner: string, mark: number, purity: NodeChoice['purity']): number {
+  const extractor = catalog.buildings.get(miner)?.extractor;
+  const belt = catalog.buildings.get(`Build_ConveyorBeltMk${String(mark)}_C`)?.beltItemsPerMinute ?? 0;
   if (extractor === null || extractor === undefined) return 0;
   const factor = { impure: 0.5, normal: 1, pure: 2 }[purity];
   return Math.min((extractor.itemsPerCycle / extractor.cycleSeconds) * 60 * factor, belt);

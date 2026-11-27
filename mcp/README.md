@@ -69,7 +69,8 @@ Layouts put walking room and tidiness first:
 - `plan_next_step` plans the build for the next step of the unlock path: for each resource the step's
   parts come from, a site at the nearest free node or group of nodes, an outpost with the lines
   making those parts beside it, each into its own storage container, and biomass burners fed from a
-  fuel box east of the lines. Lines are scaled to what one miner and its belt carry, and are
+  fuel box east of the lines. Lines are scaled to what one miner and its belt carry (the best miner
+  and the fastest belt unlocked), and are
   single machines fed straight until splitters are unlocked. Parts nothing unlocked can make are
   listed for the craft bench. Each plan starts from the save as it stands, buildings placed by hand
   counted: a standing site whose miner has ore to spare grows instead of a new one when it gives

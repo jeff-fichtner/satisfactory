@@ -44,6 +44,15 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 9. ~~Blueprint stamping (002 T050, T051)~~ done on `002-builder`; copy AI 9 waits on Jeff (G9).
 10. ~~Raised and middle walkways; a belt across a walkway lifted over it (002 T063)~~ done on
     `002-builder`.
+11. ~~Sites with faster belts and miners once unlocked~~ done (Mk.2 belts at Tier 2 raise what one miner
+    and its belt carry). Branch `003-bare-minimum-start`, where the site and goal code is newest.
+12. Sites for parts from two resources (steel needs iron and coal, from phase 2 on), when one
+    node group holds both; otherwise the craft bench, as now. Branch `003-bare-minimum-start`.
+13. 002 T046 remainder: goal lines faster than one belt (split into parallel rows), on
+    `003-bare-minimum-start` for the same reason as 11.
+14. The advisor's later stories (001 US3 to US10: finds, grid and belt health, blueprint search,
+    the production planner, maps, pipes and transport, trains and nuclear, mods), in order. Branch
+    `002-builder`, which holds 001.
 
 ## Done
 
@@ -58,3 +67,4 @@ Cron job: `963405c5` in session `satisfactory-df` (hourly at :17, session-only, 
 - 2026-11-27: 003 built: unlock_path, outposts, sites and plan_next_step; plans carry on across saves (standing sites grow on their intake, outposts gain what is unlocked, hand-built buildings count). Copies AI 6, AI 7 and AI 8 wait on Jeff.
 - 2026-11-27: blueprint stamping (002 T050, T051): plan_stamp and list_blueprints; blueprints rebuilt with the builder's own makers, old reversed lifts turned end for end; the advisor's on/off reader works round a parser bug. Copy AI 9 waits on Jeff.
 - 2026-11-27: walkways (002 T063): belts that would cross a walkway go over it through two lifts; requests can place middle and raised walkways.
+- 2026-11-27: sites use the best miner and the fastest belt unlocked (with world data), so a pure node's miner gives 120 a minute once Mk.2 belts are unlocked.
