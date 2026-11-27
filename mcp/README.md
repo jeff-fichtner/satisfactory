@@ -60,6 +60,13 @@ Layouts put walking room and tidiness first:
   out on one floor as a tree of rows: a row's first ingredient made by rows to its west, a second
   by rows just north of those feeding its overhead second feed, each branch with its own rows.
 - `plan_power_plant` sizes a bank of the best generator the builder can feed by belt for a load.
+- `list_blueprints` lists your blueprints, in the game's blueprint folder (one place per session)
+  and the repo's library; `plan_stamp` places one by name at a point and quarter turn, moved onto
+  the world grid. Its machines keep their recipes and clock speeds, its belts, lifts and wires
+  their shapes and joins, its foundations and walls their places, whatever game version saved it;
+  nothing is added round it. A type the builder cannot make yet (signs, beams, conveyor poles,
+  floor holes for lifts) refuses the plan by name until you leave it out. A name in several places
+  with different contents is refused until you name the place (`place/name`).
 - `build` writes a planned layout into a copy.
 
 Planning writes nothing; it returns the layout (every building, belts, power drawn and supplied,
@@ -81,7 +88,8 @@ view. A layout with refusals or shortfalls cannot be built. Planning again gives
 
 ### What the builder does not do yet
 
-Pipes and fluids (so no coal generators), stamping blueprints, machines that take three or more
+Pipes and fluids (so no coal generators), blueprint signs, beams, conveyor poles and lift floor
+holes, machines that take three or more
 ingredients, lines faster than one belt, miners for `plan_goal` lines, raised walkways, and
 lifting a belt over a walkway rather than refusing it. It adds;
 it never removes or moves what is already built. It does not know the terrain: heights come from

@@ -1,7 +1,15 @@
 import { SaveComponent, SaveEntity } from '@etothepii/satisfactory-file-parser';
 import type { Buildable } from '../world/world.js';
 import { yawRotation, type QuarterTurn } from './geometry.js';
-import { assetRef, floatProperty, levelRef, objectProperty, type Property, type Vec3 } from './props.js';
+import {
+  assetRef,
+  floatProperty,
+  levelRef,
+  objectProperty,
+  type Property,
+  type Quat,
+  type Vec3,
+} from './props.js';
 
 /**
  * Makes the save objects for one building from the game's own data: an entity, and a component
@@ -27,6 +35,8 @@ export interface BuildingSpec {
   /** Centimetres, world space. */
   position: Vec3;
   yaw: QuarterTurn;
+  /** A full rotation, overriding yaw. */
+  rotation?: Quat;
   /** The asset path of the recipe the build gun builds it with. */
   builtWith: string | null;
   /** The asset path of the recipe it runs. */
@@ -57,7 +67,7 @@ export function makeBuilding(spec: BuildingSpec): { entity: SaveEntity; componen
   entity.saveCustomVersion = spec.saveVersion;
   entity.parentObject = levelRef(buildableSubsystem);
   entity.transform = {
-    rotation: yawRotation(spec.yaw),
+    rotation: spec.rotation ?? yawRotation(spec.yaw),
     translation: { ...spec.position },
     scale3d: { x: 1, y: 1, z: 1 },
   };

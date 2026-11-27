@@ -191,12 +191,12 @@ turn; every object keeps its relative position.
 
 ### Tests for User Story 5
 
-- [ ] T050 [P] [US5] Write failing tests in `mcp/tests/unit/build/stamp.test.ts`: every object of a fixture blueprint is renamed with references between them rewritten, rotated about the blueprint's centre in quarter turns and moved onto the grid, every object's position relative to the others kept within 1 cm (`data-model.md` Stamp.objects); properties stored in an older format are rebuilt with the property makers; a type the builder cannot make is refused by name
+- [x] T050 [P] [US5] Write failing tests in `mcp/tests/unit/build/stamp.test.ts`: every object of a fixture blueprint is renamed with references between them rewritten, rotated about the blueprint's centre in quarter turns and moved onto the grid, every object's position relative to the others kept within 1 cm (`data-model.md` Stamp.objects); properties stored in an older format are rebuilt with the property makers; a type the builder cannot make is refused by name
 
 ### Implementation for User Story 5
 
-- [ ] T051 [US5] Implement `mcp/src/build/stamp.ts` and `plan_stamp` in `mcp/src/tools/build.ts` until T050 passes, finding the blueprint by key in the game's blueprint session folders (`SATISFACTORY_BLUEPRINT_DIR`) and the repo's library (`SATISFACTORY_REPO_BLUEPRINTS`), and asking which when the key exists in more than one place with different contents
-- [ ] T052 [US5] Manual: the user loads a copy with a stamped blueprint and confirms it looks as it does in the game
+- [x] T051 [US5] Implement `mcp/src/build/stamp.ts` and `plan_stamp` in `mcp/src/tools/build.ts` until T050 passes, finding the blueprint by key in the game's blueprint session folders (`SATISFACTORY_BLUEPRINT_DIR`) and the repo's library (`SATISFACTORY_REPO_BLUEPRINTS`), and asking which when the key exists in more than one place with different contents
+- [ ] T052 [US5] Manual (copy written: `bot_test AI 9`, open item G9): the user loads a copy with a stamped blueprint and confirms it looks as it does in the game
 
 **Checkpoint**: all stories work on their own.
 

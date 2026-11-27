@@ -42,6 +42,18 @@ export interface BeltShape {
   straight: boolean;
 }
 
+/** A spline's length, segment by segment. */
+export function splineLength(points: SplinePoint[]): number {
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (a !== undefined && b !== undefined)
+      total += hermiteLength(a.location, a.leaveTangent, b.location, b.arriveTangent);
+  }
+  return total;
+}
+
 /** The length of one Hermite segment, by sampling. */
 function hermiteLength(p0: Vec3, m0: Vec3, p1: Vec3, m1: Vec3): number {
   let total = 0;

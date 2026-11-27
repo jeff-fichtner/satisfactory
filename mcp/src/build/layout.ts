@@ -8,6 +8,7 @@ import {
   planConnections,
   type Connections,
   type Endpoint,
+  type GivenConnections,
   type LinkRequest,
   type PlannedBelt,
   type PlannedLift,
@@ -58,6 +59,7 @@ import {
   wireInstancesProperty,
   type ObjectRef,
   type Property,
+  type Quat,
   type Vec3,
 } from './props.js';
 import { footprint } from './geometry.js';
@@ -71,7 +73,7 @@ import {
   type Unlocks,
 } from './unlocks.js';
 
-export type { LinkRequest, PowerRequest } from './connect.js';
+export type { GivenConnections, LinkRequest, PowerRequest } from './connect.js';
 export type { BankRequest, RowRequest } from './rows.js';
 
 /**
@@ -134,6 +136,8 @@ export interface PlacementRequest {
   node?: string | undefined;
   /** Degrees; quarter turns only. */
   yaw?: number | undefined;
+  /** A full rotation, for a building that is not level or not on a quarter turn (one from a blueprint); it overrides yaw. */
+  rotation?: Quat | undefined;
   /** A recipe class name or display name. */
   recipe?: string | undefined;
   /** 1 to 100. */
@@ -149,6 +153,8 @@ export interface PlannedBuilding {
   /** Centimetres, world space. */
   position: Vec3;
   yaw: QuarterTurn;
+  /** Its full rotation, when it was placed with one. */
+  rotation?: Quat;
   recipe?: { className: string; displayName: string; path: string };
   /** 1 is 100%. */
   clockSpeed: number;
@@ -218,6 +224,12 @@ export interface ConnectionsRequest {
   power?: PowerRequest | undefined;
   rows?: RowRequest[] | undefined;
   banks?: BankRequest[] | undefined;
+  /** Foundations, walls and roofs to place as given, beside any floor (an outpost's own shell). */
+  structures?: Piece[] | undefined;
+  /** Belts, lifts and wires given whole with the ports they join (a blueprint's own). */
+  given?: GivenConnections | undefined;
+  /** Stand buildings placed off a floor on slabs of their own once foundations are unlocked; default yes. */
+  slabs?: boolean | undefined;
 }
 
 /** Building categories (the game's native classes) the builder places as standalone buildings. */
@@ -321,7 +333,7 @@ function playerGround(save: RawSave): { position: Vec3; heightFrom: string } | u
 }
 
 /** Resolves a point to world space (cm), or returns why it cannot be. */
-function resolvePoint(
+export function resolvePoint(
   point: Point,
   save: RawSave,
   world: World,
@@ -407,6 +419,7 @@ interface Checked {
   building: BuildingType;
   buildable: Buildable;
   yaw: QuarterTurn;
+  rotation: Quat | undefined;
   recipe: Recipe | undefined;
   clockSpeed: number;
 }
@@ -465,7 +478,7 @@ export function planPlacements(
     const reasons: string[] = [];
     if (!unlocks.building(building.className))
       reasons.push(`${building.displayName} is not unlocked in this save.`);
-    const yaw = request.yaw ?? 0;
+    const yaw = request.rotation === undefined ? (request.yaw ?? 0) : 0;
     if (!isQuarterTurn(yaw)) {
       reasons.push(
         `it is turned ${String(yaw)}°; the builder turns buildings in quarter turns (0, 90, 180 or 270).`,
@@ -497,7 +510,16 @@ export function planPlacements(
     }
     refusals.push(...reasons.map((reason) => `${ref}: ${reason}`));
     if (reasons.length > 0 || !isQuarterTurn(yaw)) continue;
-    checked.push({ request, ref, building, buildable, yaw, recipe, clockSpeed: clockPercent / 100 });
+    checked.push({
+      request,
+      ref,
+      building,
+      buildable,
+      yaw,
+      rotation: request.rotation,
+      recipe,
+      clockSpeed: clockPercent / 100,
+    });
   }
 
   const buildings: PlannedBuilding[] = [];
@@ -516,7 +538,9 @@ export function planPlacements(
       yaw: c.yaw,
       clockSpeed: c.clockSpeed,
       heightFrom,
-      boxes: solidBoxes(c.buildable).map((b) => placeBox(position, c.yaw, b)),
+      boxes: solidBoxes(c.buildable).map((b) =>
+        c.rotation === undefined ? placeBox(position, c.yaw, b) : boxAt(position, c.rotation, b),
+      ),
       powerMW: c.building.powerConsumption * c.clockSpeed ** c.building.powerConsumptionExponent,
       buildable: c.buildable,
       builtWith:
@@ -530,6 +554,7 @@ export function planPlacements(
       };
     }
     if (node !== undefined) planned.node = node;
+    if (c.rotation !== undefined) planned.rotation = c.rotation;
     buildings.push(planned);
     return planned;
   };
@@ -569,6 +594,22 @@ export function planPlacements(
       place(c, position, `floor ${String((c.request.at as FloorPoint).onFloor)}`);
     }
   }
+  for (const piece of connections.structures ?? []) {
+    if (!unlocks.building(piece.className)) {
+      refusals.push(`structure: ${catalog.displayName(piece.className)} is not unlocked in this save.`);
+      continue;
+    }
+    const buildable = world.buildable(piece.className);
+    const boxes = (buildable?.clearance ?? []).map((b) => placeBox(piece.position, piece.yaw, b));
+    const hit = buildings.find((b) => b.boxes.some((a) => boxes.some((c) => overlaps(a, c))));
+    if (hit !== undefined) {
+      refusals.push(
+        `structure: a ${catalog.displayName(piece.className)} at ${at(piece.position)} overlaps ${hit.ref}.`,
+      );
+      continue;
+    }
+    pieces.push(piece);
+  }
 
   // Each row's walkway, along the side it keeps clear.
   const walkways = lanes.flatMap(({ row, side }) => {
@@ -579,7 +620,7 @@ export function planPlacements(
   // Everything placed off a floor stands on a slab of its own once foundations are unlocked,
   // reaching under its row's walkway; before that it stands on the ground, and the answer says so.
   let groundNote: string | null = null;
-  if (offFloor.length > 0) {
+  if (offFloor.length > 0 && connections.slabs !== false) {
     if (unlocks.building(slabClass)) {
       const existingPieces = existingBoxes(save, world).filter((e) => e.piece);
       const standing: Standing[] = offFloor.map((b) => {
@@ -587,7 +628,10 @@ export function planPlacements(
         const box = footprint(b.buildable);
         return {
           position: b.position,
-          boxes: attachment && box !== undefined ? [placeBox(b.position, b.yaw, box)] : b.boxes,
+          boxes:
+            attachment && box !== undefined && b.rotation === undefined
+              ? [placeBox(b.position, b.yaw, box)]
+              : b.boxes,
           attachment,
         };
       });
@@ -618,7 +662,7 @@ export function planPlacements(
       name: b.name,
       className: b.className,
       position: b.position,
-      rotation: yawRotation(b.yaw),
+      rotation: b.rotation ?? yawRotation(b.yaw),
       parts: b.buildable.components,
       drawsMW: b.powerMW,
       suppliesMW: catalog.buildings.get(b.className)?.powerProduction ?? 0,
@@ -633,6 +677,7 @@ export function planPlacements(
     endpoints,
     links,
     connections.power,
+    connections.given,
   );
   refusals.push(...connected.refusals);
 
@@ -868,6 +913,7 @@ function applyLayout(
       name: b.name,
       position: b.position,
       yaw: b.yaw,
+      ...(b.rotation === undefined ? {} : { rotation: b.rotation }),
       builtWith: b.builtWith,
       clockSpeed: b.clockSpeed,
       saveVersion: copy.header.saveVersion,

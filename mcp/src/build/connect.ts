@@ -32,6 +32,20 @@ export interface LinkRequest {
   mark?: number | undefined;
 }
 
+/** A port of a building, belt or lift of the request, by ref. */
+export interface PortRef {
+  ref: string;
+  part: string;
+}
+
+/** Belts, lifts and wires given whole with the ports they join, as a blueprint holds them. */
+export interface GivenConnections {
+  belts: { ref: string; className: string; shape: BeltShape }[];
+  lifts: { ref: string; className: string; shape: LiftShape }[];
+  joins: { a: PortRef; b: PortRef }[];
+  wires: { source: PortRef; target: PortRef }[];
+}
+
 /** Power for the layout's machines, strung from a pole or generator (in the save, or of the request). */
 export interface PowerRequest {
   from: string;
@@ -155,6 +169,7 @@ export function planConnections(
   planned: Endpoint[],
   links: LinkRequest[],
   power: PowerRequest | undefined,
+  given?: GivenConnections,
 ): Connections {
   const { save, world, catalog } = ctx;
   const refusals: string[] = [];
@@ -307,18 +322,125 @@ export function planConnections(
     belts.push({ ref: label, className, name, shape: route, from: fromPath, to: toPath });
   }
 
+  const whole = given === undefined ? undefined : givenConnections(ctx, planned, given, joints, used);
+  if (whole !== undefined) {
+    belts.push(...whole.belts);
+    lifts.push(...whole.lifts);
+    refusals.push(...whole.refusals);
+  }
+
   const wiring = power === undefined ? undefined : planPower(ctx, planned, power, resolve);
   if (wiring !== undefined) refusals.push(...wiring.refusals);
+  const wiresOf = new Map(wiring?.wiresOf ?? []);
+  for (const [path, names] of whole?.wiresOf ?? [])
+    wiresOf.set(path, [...(wiresOf.get(path) ?? []), ...names]);
   return {
     belts,
     lifts,
     poles: wiring?.poles ?? [],
-    wires: wiring?.wires ?? [],
+    wires: [...(wiring?.wires ?? []), ...(whole?.wires ?? [])],
     joints,
-    wiresOf: wiring?.wiresOf ?? new Map<string, string[]>(),
+    wiresOf,
     power: wiring?.report ?? null,
     refusals,
   };
+}
+
+/**
+ * Belts, lifts and wires given whole: each named, its ports joined as given (an end whose
+ * building, belt or lift is not in the request stays open), each wire shaped between the power
+ * connections it joins.
+ */
+function givenConnections(
+  ctx: ConnectContext,
+  planned: Endpoint[],
+  given: GivenConnections,
+  joints: Map<string, string>,
+  used: Set<string>,
+): {
+  belts: PlannedBelt[];
+  lifts: PlannedLift[];
+  wires: PlannedWire[];
+  wiresOf: Map<string, string[]>;
+  refusals: string[];
+} {
+  const { world, catalog } = ctx;
+  const refusals: string[] = [];
+  const names = new Map(planned.map((e) => [e.ref, e.name] as const));
+  const usable = (ref: string, className: string): boolean => {
+    const type = catalog.buildings.get(className);
+    if (type === undefined || world.buildable(className) === undefined) {
+      refusals.push(`${ref}: the world data has no parts for ${catalog.displayName(className)}.`);
+      return false;
+    }
+    if (!ctx.unlocked(className)) {
+      refusals.push(`${ref}: ${type.displayName} is not unlocked in this save.`);
+      return false;
+    }
+    return true;
+  };
+  const belts: PlannedBelt[] = [];
+  for (const b of given.belts) {
+    if (!usable(b.ref, b.className)) continue;
+    const name = ctx.allocate(b.className);
+    names.set(b.ref, name);
+    belts.push({ ref: b.ref, className: b.className, name, shape: b.shape, from: '', to: '' });
+  }
+  const lifts: PlannedLift[] = [];
+  for (const l of given.lifts) {
+    if (!usable(l.ref, l.className)) continue;
+    const name = ctx.allocate(l.className);
+    names.set(l.ref, name);
+    lifts.push({ ref: l.ref, className: l.className, name, shape: l.shape });
+  }
+  const path = (p: PortRef): string | undefined => {
+    const name = names.get(p.ref);
+    return name === undefined ? undefined : `${name}.${p.part}`;
+  };
+  for (const { a, b } of given.joins) {
+    const pa = path(a);
+    const pb = path(b);
+    if (pa === undefined || pb === undefined) continue;
+    joints.set(pa, pb);
+    joints.set(pb, pa);
+    used.add(pa);
+    used.add(pb);
+  }
+  for (const belt of belts) {
+    belt.from = joints.get(`${belt.name}.ConveyorAny0`) ?? '';
+    belt.to = joints.get(`${belt.name}.ConveyorAny1`) ?? '';
+  }
+
+  const wires: PlannedWire[] = [];
+  const wiresOf = new Map<string, string[]>();
+  if (given.wires.length > 0 && !ctx.unlocked(wireClass))
+    refusals.push(`wires: ${catalog.displayName(wireClass)} is not unlocked in this save.`);
+  if (given.wires.length > 0 && world.buildable(wireClass) === undefined)
+    refusals.push(`wires: the world data has no parts for ${catalog.displayName(wireClass)}.`);
+  const byRef = new Map(planned.map((e) => [e.ref, e] as const));
+  const powerAt = (p: PortRef): { path: string; at: Vec3 } | undefined => {
+    const endpoint = byRef.get(p.ref);
+    const part = endpoint?.parts.find((c) => c.name === p.part);
+    if (endpoint === undefined || part?.position == null) return undefined;
+    return {
+      path: `${endpoint.name}.${part.name}`,
+      at: add(endpoint.position, rotate(endpoint.rotation, part.position)),
+    };
+  };
+  for (const { source, target } of given.wires) {
+    const from = powerAt(source);
+    const to = powerAt(target);
+    if (from === undefined || to === undefined) continue;
+    const shape = wireBetween(from.at, to.at);
+    if (typeof shape === 'string') {
+      refusals.push(`the wire from ${source.ref} to ${target.ref}: ${shape}.`);
+      continue;
+    }
+    const name = ctx.allocate(wireClass);
+    wires.push({ name, source: from.path, target: to.path, shape });
+    for (const end of [from.path, to.path]) wiresOf.set(end, [...(wiresOf.get(end) ?? []), name]);
+  }
+  return { belts, lifts, wires, wiresOf, refusals };
 }
 
 const poleClass = 'Build_PowerPoleMk1_C';

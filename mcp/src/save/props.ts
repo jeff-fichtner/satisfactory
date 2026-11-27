@@ -34,8 +34,14 @@ export function float(object: SaveObject, name: string, absentMeans: number): nu
   return typeof value === 'number' ? value : absentMeans;
 }
 
+/**
+ * An on/off property. A save written by the game since property tags carry their type reads with
+ * every such value false (the parser checks the tag's flags against 1 rather than for the bit); the
+ * flags it keeps hold the value in bit 0x10.
+ */
 export function bool(object: SaveObject, name: string): boolean {
-  return property(object, name)?.value === true;
+  const p = property(object, name) as (PropertyValue & { flags?: number }) | undefined;
+  return p?.value === true || ((p?.flags ?? 0) & 0x10) !== 0;
 }
 
 export function arrayValues(object: SaveObject, name: string): unknown[] {
