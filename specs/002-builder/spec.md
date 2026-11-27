@@ -31,6 +31,12 @@
   bank of burners sized for the factory ahead of time, fed from one supply divided across all
   of them; then coal and later generators as the run unlocks them.
 
+### Session 2026-11-26
+
+- Q: How should layouts treat walking room and tidiness? → A: Walkability and cleanliness come
+  first, for belts, power and everything else (FR-018), without restricting creative placement
+  such as a raised walkway down the middle.
+
 ## Overview
 
 The user wants to describe something, discuss it, and then have it built, the way an AI
@@ -293,6 +299,17 @@ looks as it does in the game.
 - **FR-017**: Locations (game install, saves, blueprints, world data) MUST come from the
   existing configuration, and a missing or wrong one MUST stop the server at startup with an
   error naming the setting.
+- **FR-018**: Every layout MUST put walkability and cleanliness first. These fix what a layout
+  achieves, not its shape: walkways may run beside rows, down the middle or raised above the
+  floor.
+  - Every machine is reachable on foot along clear walkways at least 4 m wide.
+  - No belt crosses a walkway at walking height: belts run under the floor or overhead, using
+    lifts.
+  - Belts run straight and square to the foundation grid, parallel and evenly spaced, with no
+    diagonals.
+  - Power wires run overhead along rows from poles at row ends or on walls, and no pole stands
+    in a walkway.
+  - Everything but an extractor on its node stands on foundations, never on bare ground.
 
 ### Key Entities
 
