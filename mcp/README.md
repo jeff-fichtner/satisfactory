@@ -16,6 +16,7 @@ server at start with the setting's name. Nothing falls back to a default.
 | `SATISFACTORY_BLUEPRINT_DIR`   | The game's blueprint folder (one folder per session)                   |
 | `SATISFACTORY_REPO_BLUEPRINTS` | This repo's `blueprints` folder                                        |
 | `SATISFACTORY_WORLD_DATA`      | Where the world-data files are written and read                        |
+| `SATISFACTORY_NOW_PORT`        | The port of the "what to do now" page (`npm run now` only)             |
 
 Register it with Claude Code once (user scope); it runs from source, so each new session gets
 the current code:
@@ -133,6 +134,15 @@ the ground under you, a node, a building or the height you give, and the answer 
 
 Once for each new kind of build: save your own game, ask for the build, review the pictures,
 say build, load the copy it names, look, then load your own save again.
+
+## What to do now
+
+`npm run now` serves a page at `http://localhost:<SATISFACTORY_NOW_PORT>/` that answers from the
+newest save in the save folders, whichever session it belongs to. It shows the next step of the
+unlock path toward the next space elevator phase as a checklist: each part with how many are held
+and the one thing to do about the rest (wait on the factory, craft it, make it in a machine, mine
+it), and what making the rest takes against what is held. Beside it: the steps after it, the
+phase delivery, and the largest stocks. The page reloads itself when the game saves.
 
 ## World data
 
