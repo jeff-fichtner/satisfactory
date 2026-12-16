@@ -1467,3 +1467,9 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
   225%, a quarter of a cycle apart: 9 Nuclear Pasta a minute on a steady 46 GW.
 - 23:25: the Superposition Oscillator encoder, the photonic converter and the Crystal Oscillator makers rest; 54
   oscillators are in store for the last Warp Drives.
+- 23:30: the Biochemical Sculptors are paid in full; 23:44 the Ballistic Warp Drives. The last 80 Dark Matter Crystals came
+  from the boxes of the resting Singularity Cell and oscillator makers, as their own maker had run out of residue.
+- 23:38:33: Monorail Train Technology launched (40 of 42 milestones). The Heavy Modular Frame and Encased Industrial Beam
+  makers rest since 23:29, which gave it 130 to 160 Steel Beam a minute; 603 Heavy Modular Frames are in store.
+- 23:29-23:45: parts for Blueprints Mk.3 start: eight casing makers awake again, two Fused Modular Frame blenders doubled
+  with the Somersloops and shards of the Sculptor blender, and the Time Crystal converter awake.
