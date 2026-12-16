@@ -376,14 +376,16 @@ export const ROUTES = [
   ...to("Screws", YARD.screws, 200, 600, [-654, 2556, -37], [-602, 2485, -37]),
 ];
 
-/** Every storage in a circle. The game lists 200 at most, so a fuller circle is read as four smaller ones, which overlap. */
-export async function storagesIn(x, y, radius) {
-  const r = await call("list_storages", { limit: 1000, include_empty: true, near_x: x, near_y: y, radius_m: radius });
+/**
+ * Every storage in the square that reaches `half` metres to each side of a point, each once. The game lists 200 of a
+ * circle at most, so a square whose circle holds more is read as four smaller ones.
+ */
+export async function storagesIn(x, y, half) {
+  const r = await call("list_storages", { limit: 1000, include_empty: true, near_x: x, near_y: y, radius_m: half * Math.SQRT2 });
   if (r.storages.length === r.totalStorages) {
-    return r.storages;
+    return r.storages.filter((s) => s.x >= x - half && s.x < x + half && s.y >= y - half && s.y < y + half);
   }
-  const half = radius / 2;
-  const quarters = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy]) => storagesIn(x + dx * half, y + dy * half, half * Math.SQRT2));
+  const quarters = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy]) => storagesIn(x + (dx * half) / 2, y + (dy * half) / 2, half / 2));
   return (await Promise.all(quarters)).flat();
 }
 
@@ -392,9 +394,7 @@ export async function storagesIn(x, y, radius) {
  * keeps its answer right as the round moves things.
  */
 async function readBoxes() {
-  // The circles overlap, so most boxes come back many times over.
-  const storages = new Map((await storagesIn(0, 0, 5000)).map((s) => [[s.x, s.y, s.z].join(), s]));
-  const boxes = [...storages.values()].map((s) => ({ at: [s.x, s.y, s.z], totals: new Map(s.totals.map((t) => [t.item, t.count])) }));
+  const boxes = (await storagesIn(0, 0, 5000)).map((s) => ({ at: [s.x, s.y, s.z], totals: new Map(s.totals.map((t) => [t.item, t.count])) }));
   const find = (at) => {
     const near = boxes.map((box) => ({ box, d: Math.hypot(...box.at.map((v, i) => v - at[i])) })).filter(({ d }) => d < 3).sort((a, b) => a.d - b.d)[0];
     if (!near) {
