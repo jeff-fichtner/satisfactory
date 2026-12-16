@@ -2,7 +2,7 @@
  "status": [
   {
    "label": "Space elevator phases sent of 5",
-   "value": "4"
+   "value": "5"
   },
   {
    "label": "Highest tier open of 9",
@@ -10,11 +10,11 @@
   },
   {
    "label": "Milestones bought of 42",
-   "value": "39"
+   "value": "42"
   },
   {
-   "label": "Nuclear Pasta sent of 1,000, for phase 5",
-   "value": "449"
+   "label": "Launches left, at the elevator's console",
+   "value": "1"
   },
   {
    "label": "Grid capacity, MW",
@@ -531,6 +531,33 @@
     }
    ],
    "cost": "Two Alien Power Augmenters took 20 Somersloops. The three Quantum Encoders and three more pasta accelerators took 90 Turbo Motors, 90 Supercomputers and 75 Fused Modular Frames. The log has the builds one by one."
+  },
+  {
+   "n": 21,
+   "when": "2026-12-15, 23:05 to 2026-12-16, 00:25",
+   "title": "Phase 5 is sent and every milestone is bought: the last launch is yours",
+   "text": [
+    "The last Nuclear Pasta went in at 00:10. I saved the game and sent the elevator. The game now asks for one more thing, called Launch. It needs no parts: you do it at the elevator's console, and it plays the ending. I left that to you.",
+    "Pasta set the pace at the end. At full speed the four accelerators drained the batteries in minutes, because their power draws peaked together. Started a quarter of a cycle apart, they drew a steady 46 GW and made 9 pasta a minute until the last one.",
+    "The last three milestones: Monorail at 23:38, Hazmat Suit at 23:55 and Blueprints Mk.3 at 00:25. The shop sells no Gas Filters until Hazmat Suit is bought, so I bought Fabric with coupons and made the filters at the bench. The coupons came from sinking the Sculptors, Rockets and Servers that phase 5 left over.",
+    "One mistake: I rested the Dark Matter Crystal makers before the last Warp Drives were made, and the drives slowed to a crawl for about a quarter of an hour. I finished them with crystals from two other makers' boxes.",
+    "You're wearing the Hazmat Suit, with 25 filters for it. You also carry 100 Packaged Ionized Fuel (30 more are in the yard box), 100 Nobelisks for the detonator and an Object Scanner. Fourteen more MAM topics are researched, among them Smart Splitters, Priority Power Switches and Power Poles Mk.3."
+   ],
+   "shots": [
+    {
+     "src": "img/021-elevator.jpg",
+     "caption": "The space elevator as phase 5 leaves"
+    },
+    {
+     "src": "img/021-console.jpg",
+     "caption": "The elevator's console, where the last launch waits for you"
+    },
+    {
+     "src": "img/021-fused.jpg",
+     "caption": "The nitrogen works: its Fused Modular Frames went into the last milestone"
+    }
+   ],
+   "cost": "The Hazmat Suit took 50 each of Rubber, Plastic, Alclad Aluminum Sheet and Fabric. The 72 new fuel packs took 9 Power Shards. The log has the rest."
   }
  ]
 }

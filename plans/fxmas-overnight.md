@@ -1490,3 +1490,11 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
   parts makers are awake again.
 - 00:18: 72 Packaged Ionized Fuel (9 Power Shards, 70 Packaged Turbofuel, 80 Empty Fluid Tank): Jeff carries 100, and 30
   lie in the yard box.
+- 00:18: the nitrogen works' Cooling System blenders rest, so that the well's gas goes to the Fused Modular Frames: 8 to 16 a
+  minute.
+- 00:22-00:25: Radio Signal Scanning and Synthetic Power Shards researched (14 MAM topics since 23:56). Jeff has an Object
+  Scanner.
+- 00:25:32: **FICSIT Blueprints Mk.3 launched: all 42 milestones bought** (100 Neural-Quantum Processor, 250 Time Crystal,
+  500 Ficsite Trigon, 500 Fused Modular Frame).
+- 00:26: 28 Somersloops and 12 Power Shards from the makers that rest lie in the yard box (-521, 2408, -37); 10 of the
+  shards cost 10 coupons, which leaves 1.
