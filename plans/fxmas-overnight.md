@@ -1404,3 +1404,24 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
   fuel; its ten generators are paused while it fills.
 - 20:46: until the milestone is paid, Automated Wiring, Modular Engines, Rockets and the undoubled Turbo Motor and Radio
   Control Unit makers are paused, so that Stators, Motors and casing go to the doubled ones.
+- 20:48-20:51: a second tour with the character: 28 Somersloops, 38 purple slugs. 20:50: Turbofuel from the fuel bench.
+  20:53: shards and Somersloops into the Copper Powder presses.
+- 20:55: Smokeless Powder researched, and a refinery for it; Expanded Toolbelt. 20:56: Inflated Pocket Dimension.
+- 21:04: The Rifle researched (50 Smokeless Powder, 100 Motor, 200 Rubber); a Rifle and 345 rounds crafted. 21:05: the Manual
+  Depot Uploader, which Jeff had pinned (3 Mercer Sphere, 17 Computer, 29 SAM Fluctuator).
+- 21:08: **Spatial Energy Regulation launched.** Peak Efficiency is the active milestone.
+- 21:08: 37 Somersloops in the Copper Powder presses: one press of each smelter doubled, its twin on standby.
+- 21:20: Power Augmenter researched (1 Somersloop, 100 SAM Fluctuator, 50 Computer); Cloudy Diamonds from a hard drive.
+  21:22: limestone to the second Diamonds accelerator, which makes Cloudy Diamonds.
+- 21:23: the Sculptor blender (10 Computer, 10 Heavy Modular Frame, 20 Motor, 50 Casing, 20 Copper Sheet). 21:23: an Alien
+  Power Augmenter by the matter works (10 Somersloops, 50 SAM Fluctuator, 100 Cable, 50 Encased Industrial Beam, 25
+  Motor, 10 Computer): the grid's ceiling rose from 39 to 44 GW. 21:24: a second Nuclear Pasta accelerator (10 Turbo Motor, 10 Supercomputer, 25
+  Fused, 50 Cooling System, 500 Quickwire).
+- 21:25: the two Control Rod makers at 200% and 250%, one doubled, as the reactors were running out of rods.
+- 21:35: the fuel rods: eight Somersloops from two Radio Control Unit makers into one rod maker of each chain. All eight
+  plants at 200% and twelve of their pumps at 250% (32 Power Shards): the ceiling rose from 39 to 55 GW.
+- 21:39: the third Quantum Encoder (20 Turbo Motor, 20 Supercomputer, 50 Cooling System, 50 Time Crystal, 100 Trigon): AI
+  Expansion Servers since 21:42, so every part of the last phase is made.
+- 21:44: the second Nuclear Pasta accelerator doubled and at 200%, with the last doubled Radio Control Unit maker's
+  Somersloops.
+- 21:44: the in-game planner shows one task: its name in the private notes, its building on the game's to-do list.

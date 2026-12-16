@@ -74,6 +74,7 @@ node tools/live-build/cli.mjs <command> ...
 | `blip` | the attention sound in the game |
 | `node tools/live-build/haul.mjs [--verbose] [--once] [--skip=<item>] [--skip=<item>@x,y,z]` | keeps the box-fed machines stocked from the yard, a round every 15 seconds (its table of routes is in the file; a new row goes into its `ROWS`, a new box into `YARD`); a machine rests while its product box holds its `most`; prints only shortages and errors. `--skip` leaves an item out, or the one route into the box named. Build a row's boxes before the hauler names them: a route whose source has no box fails whole |
 | `node tools/live-build/steward.mjs [--once] "<milestone>" …`, or `steward.mjs --elevator` | every two minutes brings finished parts to Jeff, pays the Space Elevator and the active milestone, launches when it is paid and the ship is there, then picks the next milestone named; prints payments and launches. With `--elevator` it pays the elevator only, and the active milestone takes nothing |
+| `node --env-file=mcp/.env mcp/node_modules/tsx/dist/cli.mjs tools/live-build/notes.mts [--once] [--print]` | keeps Jeff's in-game panel on the one thing to do now: the task, why and what is next in the private notes, its building or recipe on the to-do list. Jeff's own text and pins stay; its own pin is kept in `.pinned.json`. `--print` shows the note and writes nothing |
 
 ## Layout spec
 
@@ -189,6 +190,16 @@ hand, power through rock by a pole midway, and a ladder route on ledges.
 - Railings, catwalks and pillars snap to the nearest edge, which can be a footing below the pad:
   give them `flatZ` (the pad top) to hold them at the height asked.
 
+- Build a tower's storeys one spec build at a time: the next storey's checks read the one below as it stands.
+- A pipe or belt laid while the machine at its end is missing is not joined to the machine built later: remove the
+  piece and lay it again.
+- A machine given a new recipe keeps its old parts on the feed belt, and they block it: take them out of the belt's box
+  and the machine first.
+- Every Quantum Encoder stalls when its residue pipe has no drain: give the pipe a Dark Matter Crystal maker that runs.
+- Nothing radioactive stays in Jeff's hands (Uranium, cells, rods, waste): it kills the character. Carry box to box.
+- Teleport close to the floor, or the fall costs health.
+- A machine on standby still has its boxes filled by the hauler, unless its routes are skipped.
+
 ## The mod's quirks (1.13.0)
 
 - A piece over a cell left out of the pad (around a miner) is refused ("Invalid aim location");
@@ -302,6 +313,14 @@ hand, power through rock by a pole midway, and a ladder route on ledges.
 - The factory slows with the frame rate: with another game on the graphics card it ran at a fifth.
 - `get_machine_status` and `machine_details` want `near_x/near_y/near_z`; `dismantle` wants
   `x/y/z`.
+
+- `Server_PickUpItem` does nothing, without an error, while a window such as the inventory is open: call the game UI's
+  `PopAllWidgets` first, and count the bag afterwards.
+- A machine's clock and production boost set by `set_machine` are pending until its next cycle.
+- The to-do list (`ShoppingListComponent` of the player state) takes a class as
+  `/Script/Engine.BlueprintGeneratedClass'/Game/...'`; a bare path makes an entry without a class. It shows buildings and
+  recipes, not plain items, and counts what the player carries and the Dimensional Depot, not boxes. The private notes
+  are redrawn by `UpdatePrivateNotes` and `UpdateContentVisibility` of `Widget_ShoppingList_C`.
 
 ## Progression
 
