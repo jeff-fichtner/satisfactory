@@ -22,7 +22,7 @@ export function fuelChain({ id = "", x, y }) {
   const cellAt = { part: "blender", x0: x + 20, row: y + 56, P };
   const rodAt = { part: "manufacturer", x0: x + 16, row: y + 114, P };
   const cell = boxFedRow(["cell", "cell2"].map((c) => ({ id: n(c), recipe: "Encased Uranium Cell", most: 300, parts: [["Uranium", 200, 500], ["Concrete", 60, 200]] })), cellAt);
-  const rod = boxFedRow(["rod", "rod2"].map((r) => ({ id: n(r), recipe: "Uranium Fuel Rod", most: 30, parts: [["Encased Uranium Cell", 50, 150], ["Encased Industrial Beam", 6, 24], ["Electromagnetic Control Rod", 10, 40]] })), rodAt);
+  const rod = boxFedRow(["rod", "rod2"].map((r) => ({ id: n(r), recipe: "Uranium Fuel Rod", most: 30, parts: [["Encased Uranium Cell", 120, 250], ["Encased Industrial Beam", 6, 24], ["Electromagnetic Control Rod", 10, 40]] })), rodAt);
   // The acid's loop round the blenders, which give a quarter of it back.
   const refinery = { x: x + 7, y: y + 23 };
   const acid = { x: x + 9, y: y + 40 };

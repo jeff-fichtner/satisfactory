@@ -1425,3 +1425,22 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
 - 21:44: the second Nuclear Pasta accelerator doubled and at 200%, with the last doubled Radio Control Unit maker's
   Somersloops.
 - 21:44: the in-game planner shows one task: its name in the private notes, its building on the game's to-do list.
+- 21:51: the encoders' residue pipe is emptied on a timer (the pipe's own Flush), as the crystal makers had no Diamonds to
+  use it with. 21:52: the casing and heat sink makers rest; the Alclad makers at 200% (10 Power Shards).
+- 21:55: two more pumps for the northern reactors (40 Copper Sheet, 20 Reinforced Iron Plate, 20 Rotor, a few pipes).
+- 21:57: the third Nuclear Pasta accelerator (10 Turbo Motor, 10 Supercomputer, 25 Fused, 50 Cooling System, 500
+  Quickwire, 241 Concrete, 136 Iron Plate); the cube maker at 200%.
+- 21:59: hard drive: Molded Steel Pipe and OC Supercomputer rerolled to Inflated Pocket Dimension and Recycled Rubber;
+  Inflated Pocket Dimension taken. The Turbo Motor maker's four Somersloops to the Diamonds accelerator.
+- 22:00: Limestone to the Cloudy Diamonds. 22:03: the pure copper miners at 162% and the smelters at 150% to 200% (72 Power
+  Shards), with Mk.4 and Mk.5 belts. 22:05: the third pasta accelerator doubled and at 200%. 22:06: Power Shards on the
+  Magnetic Field Generator and Adaptive Control Unit makers.
+- 22:13: the cubes go round the pasta accelerators by what each holds.
+- 22:14: all eight reactors at 250% (8 Power Shards), the two undoubled rod makers resting: the ceiling rose to 60 to 66 GW.
+- 22:20: with Diamonds enough, the timed Flush starved the crystal makers: it now runs only when an encoder is stuck. The
+  residue Converter woken; the photonic Converter at 200% (2 Power Shards). Crystals went from 28 to 134 in ten minutes.
+- 22:23: Peak Efficiency bought. Monorail next, as it takes no Fused Frames.
+- 22:25: the fourth pasta accelerator (10 Turbo Motor, 10 Supercomputer, 25 Fused, 50 Cooling System, 500 Quickwire, 241
+  Concrete, 136 Iron Plate, 31 Iron Rod, a few Wire, Beams and Cable), with four Somersloops from two motor makers.
+- 22:28: four at 200% drew 7 GW more than the grid makes, so all four run at 150%: 6 a minute, what three made at 200%.
+- 22:33: the rod makers' boxes are filled sooner, as they stood idle a third of the time waiting for cells.
