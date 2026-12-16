@@ -1498,3 +1498,4 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
   500 Ficsite Trigon, 500 Fused Modular Frame).
 - 00:26: 28 Somersloops and 12 Power Shards from the makers that rest lie in the yard box (-521, 2408, -37); 10 of the
   shards cost 10 coupons, which leaves 1.
+- 00:40: **Jeff made the last launch; the game marks the save completed.** 42 of 42 milestones, 81 of 120 MAM topics.

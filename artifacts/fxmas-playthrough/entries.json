@@ -13,8 +13,8 @@
    "value": "42"
   },
   {
-   "label": "Launches left, at the elevator's console",
-   "value": "1"
+   "label": "MAM topics researched of 120",
+   "value": "81"
   },
   {
    "label": "Grid capacity, MW",
@@ -558,6 +558,21 @@
     }
    ],
    "cost": "The Hazmat Suit took 50 each of Rubber, Plastic, Alclad Aluminum Sheet and Fabric. The 72 new fuel packs took 9 Power Shards. The log has the rest."
+  },
+  {
+   "n": 22,
+   "when": "2026-12-16, 00:40",
+   "title": "You made the last launch, and the game is finished",
+   "text": [
+    "You pulled the last launch at the elevator's console at 00:40. The game now marks the save as completed: five phases sent and all 42 milestones bought, starting from a coal plant that made 225 MW.",
+    "The factory keeps running. The makers of elevator-only parts are on standby, and the ordinary parts makers still fill their boxes. The base uses about 12 GW of the 71 it can make, and the batteries are nearly full."
+   ],
+   "shots": [
+    {
+     "src": "img/022-base.jpg",
+     "caption": "The home base and the space elevator, just after the last launch"
+    }
+   ]
   }
  ]
 }
