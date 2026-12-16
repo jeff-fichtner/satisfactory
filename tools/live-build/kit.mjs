@@ -419,12 +419,12 @@ const MK3 = "Conveyor Belt Mk.3";
 const MK4 = "Conveyor Belt Mk.4";
 
 /**
- * Eight smelters and sixteen makers on one line of `ore` a minute, 360 at most. The line runs east along oreY
+ * Eight smelters and sixteen makers on one line of `ore` a minute, 480 at most; `clock` is the smelters'. The line runs east along oreY
  * from ore0's Input1; each of its four splitters, 18 m apart from x0, feeds a smelter to the south (s)
  * and one to the north (n), and each smelter two makers. The south row's line runs east and ends at
  * "end", the north row's west to the box `north.box`. Ids begin with `id`, then the row's letter.
  */
-export function smeltery({ id = "", x0, oreY, P, ore, ingot, south, north }) {
+export function smeltery({ id = "", x0, oreY, P, ore, ingot, south, north, clock }) {
   const held = { flatZ: P, force: true };
   const cols = [0, 1, 2, 3].map((i) => x0 + 18 * i);
   const makers = cols.flatMap((x) => [x - 5, x + 5]);
@@ -438,7 +438,7 @@ export function smeltery({ id = "", x0, oreY, P, ore, ingot, south, north }) {
       ...cols.map((x, i) => ({ id: `${id}ore${i}`, part: "splitter", x, y: oreY, yaw: 0 })),
       ...sides.flatMap(({ s, dir, recipe }) => [
         ...cols.flatMap((x, i) => [
-          { id: `${s}sm${i}`, part: "smelter", x, y: at(dir, 6), yaw: dir > 0 ? 0 : 180, recipe: ingot, ...held },
+          { id: `${s}sm${i}`, part: "smelter", x, y: at(dir, 6), yaw: dir > 0 ? 0 : 180, recipe: ingot, ...(clock === undefined ? {} : { clock, shards: true }), ...held },
           { id: `${s}in${i}`, part: "splitter", x, y: at(dir, 11), yaw: 90 * dir },
           { id: `${s}pa${i}`, part: "pole", x: x - 5, y: at(dir, 7) },
           { id: `${s}pb${i}`, part: "pole", x: x + 5, y: at(dir, 7) },

@@ -1,4 +1,4 @@
-// The eastern sheet works, south of the wire works: a Mk.3 miner on a pure copper node fills a box with 480
+// The eastern sheet works, south of the wire works: a Mk.3 miner on a pure copper node fills a box with 780
 // ore a minute. haul.mjs brings half to the upper powder works (specs/powder-upper.mjs) and half to eight smelters and sixteen makers of Copper Sheet (kit.mjs,
 // smeltery), 120 sheets a minute, half into each box.
 import { cells, smeltery } from "../kit.mjs";
@@ -20,14 +20,14 @@ export default {
   P,
   pads: [{ id: "floor", t: 4, P, cells: cells(X0 - 22, ORE_Y - 30, 13, 9), force: true }],
   pieces: [
-    { id: "miner", part: "miner3", ...NODE, yaw: 0, force: true },
+    { id: "miner", part: "miner3", ...NODE, yaw: 0, clock: 162, shards: true, force: true },
     { id: "mined", part: "box", x: MINED[0], y: MINED[1], z: MINED[2], yaw: 0, flatZ: MINED[2], force: true },
     { id: "ore", part: "box", x: ORE_BOX[0], y: ORE_BOX[1], yaw: -90, flatZ: P, force: true },
     { id: "between", part: "poleAt", x: 1562, y: 55, z: 151 },
     ...works.pieces,
   ],
   belts: [
-    { id: "toMined", from: "miner.Output0", to: "mined.Input0", query: "Conveyor Belt Mk.4", mode: "curve" },
+    { id: "toMined", from: "miner.Output0", to: "mined.Input0", query: "Conveyor Belt Mk.5", mode: "curve" },
     { id: "oreIn", from: "ore.Output1", to: "ore0.Input1", query: "Conveyor Belt Mk.3" },
     ...works.belts,
   ],
