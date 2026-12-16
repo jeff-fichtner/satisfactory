@@ -28,7 +28,7 @@ interface Progression {
   /** No activeMilestone when none is picked at the HUB. */
   hub: { activeMilestone?: { name: string; remaining: { item: string; amount: number }[]; paidOff: boolean } };
   research: { ongoing: { name: string; readyToClaim: boolean }[]; unclaimedHardDrives: unknown[] };
-  schematicCounts: Record<string, { purchased: number }>;
+  schematicCounts: Record<string, { purchased: number; total: number }>;
 }
 
 const config = loadConfig();
@@ -57,12 +57,18 @@ interface Pin { recipe: string; amount: number }
 /** One thing to do: what it is, in a few words, why, and what to put on the to-do list for it. */
 interface Task { title: string; why: string; list?: Pin }
 
-/** What takes only a click at the HUB or the MAM. */
-function clicks({ hub, research }: Progression): Task[] {
+/** What takes only a click at the Space Elevator, the HUB or the MAM. */
+function clicks({ spaceElevator, hub, research, schematicCounts }: Progression, completed: boolean): Task[] {
   const active = hub.activeMilestone;
+  const { purchased, total } = schematicCounts.milestone!;
+  // The last phase asks for no parts: it is the launch that ends the story.
+  const last = spaceElevator.remainingCost.length === 0;
+  const paid = spaceElevator.remainingCost.every((c) => c.remaining === 0);
   return [
+    ...(last && !completed ? [{ title: "launch at the Space Elevator's console", why: "Every part is sent. It plays the ending." }] : []),
+    ...(paid && !last ? [{ title: "send the Space Elevator", why: `${spaceElevator.target} is paid.` }] : []),
     ...(active?.paidOff === true ? [{ title: "launch the ship at the HUB", why: `${active.name} is paid.` }] : []),
-    ...(active === undefined ? [{ title: "pick a milestone at the HUB", why: "None is picked." }] : []),
+    ...(active === undefined && purchased < total ? [{ title: "pick a milestone at the HUB", why: "None is picked." }] : []),
     ...research.ongoing.filter((r) => r.readyToClaim).map((r) => ({ title: `claim ${r.name} at the MAM`, why: "The research is done." })),
     ...(research.unclaimedHardDrives.length > 0 ? [{ title: "pick a hard drive recipe at the MAM", why: "One is waiting." }] : []),
   ];
@@ -126,6 +132,15 @@ function merged(text: string, block: string): string {
     return text === "" ? block : `${block}\n\n${text}`;
   }
   return text.slice(0, start) + block + text.slice(end + END.length);
+}
+
+/** True once the Space Elevator's last launch has been made. */
+async function gameCompleted(): Promise<boolean> {
+  const { objects } = await call("find_objects", { class: "GamePhaseManager", limit: 1 });
+  if (objects.length === 0) {
+    throw new Error("the game has no phase manager");
+  }
+  return (await call("call_function", { object: objects[0].object, function: "GetGameIsCompleted" })).outputs.return === "True";
 }
 
 async function playerState(): Promise<string> {
@@ -202,12 +217,13 @@ let written = "";
 do {
   const live: Progression = await call("progression", {});
   const ref = saves.choose("latest");
-  const state = JSON.stringify([ref.path, ref.saveTime, live.hub.activeMilestone, live.spaceElevator, live.research, live.schematicCounts]);
+  const completed = await gameCompleted();
+  const state = JSON.stringify([completed, ref.path, ref.saveTime, live.hub.activeMilestone, live.spaceElevator, live.research, live.schematicCounts]);
   if (state !== shown) {
     const { save } = await saves.load(ref);
     const goals = goalsOf(live);
     const moves = nextMoves(goals.flatMap((g) => g.owed), standingOf(save, catalog, world.forBuild(ref.buildVersion)), catalog);
-    const tasks = [...clicks(live), ...moves.map((m) => taskOf(m, goals))];
+    const tasks = [...clicks(live, completed), ...moves.map((m) => taskOf(m, goals))];
     const block = note(tasks);
     if (print) {
       console.log(block, tasks[0]?.list ?? "");
