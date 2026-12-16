@@ -1450,3 +1450,11 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
 - 22:46: a second Power Augmenter (10 Somersloops, 50 SAM Fluctuator, 101 Cable, 50 Encased Industrial Beam, 25 Motor,
   10 Computer): the ceiling rose from 66 to 72 GW. The Somersloops came from three resting casing makers, the Stator
   maker, two motor makers and the Time Crystal Converter, which rests with 688 in store. The pasta accelerators at 175%.
+- 22:51: two Hard Drives from the crash sites (303, 2669) and (460, 1419); the character was moved there and put back where
+  it stood. Rocket Fuel researched (1 Hard Drive, 10 Empty Fluid Tank, 100 Packaged Turbofuel).
+- 22:55: the jet fuel works north of the nitrogen works (20 Computer, 20 Heavy Modular Frame, 50 Motor, 100 Casing, 60 Steel
+  Beam, 30 Steel Pipe, 10 Encased Industrial Beam, 30 Rubber, 30 Plastic, 64 Copper Sheet, 210 Concrete, 84 Iron Plate).
+  213 Rocket Fuel packed by 23:01; 310 Empty Fluid Tanks and 1 Iron Plate a cycle of Nitric Acid.
+- 22:54: the milestone rests and the steward pays only the elevator, as Monorail took every Steel Beam.
+- 23:01: Ionized Fuel researched (1 Hard Drive, 100 Power Shard, 200 Packaged Rocket Fuel). The shards came out of makers
+  that stand idle (Stators, Radio Control Units, Alclad, Control Rods, the fuel bench) and four copper smelters.
