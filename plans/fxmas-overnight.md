@@ -1444,3 +1444,9 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
   Concrete, 136 Iron Plate, 31 Iron Rod, a few Wire, Beams and Cable), with four Somersloops from two motor makers.
 - 22:28: four at 200% drew 7 GW more than the grid makes, so all four run at 150%: 6 a minute, what three made at 200%.
 - 22:33: the rod makers' boxes are filled sooner, as they stood idle a third of the time waiting for cells.
+- 22:37: the fuel bench fed again (200 Coal, 200 Sulfur, 146 canisters), for the Rocket Fuel research.
+- 22:41: the hauler reads the boxes in about 30 calls instead of 1,809 a round: the PC had run out of local ports and it
+  stopped for two minutes.
+- 22:46: a second Power Augmenter (10 Somersloops, 50 SAM Fluctuator, 101 Cable, 50 Encased Industrial Beam, 25 Motor,
+  10 Computer): the ceiling rose from 66 to 72 GW. The Somersloops came from three resting casing makers, the Stator
+  maker, two motor makers and the Time Crystal Converter, which rests with 688 in store. The pasta accelerators at 175%.

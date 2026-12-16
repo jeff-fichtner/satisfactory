@@ -4,7 +4,7 @@ import { cells } from "../kit.mjs";
 
 const P = 107;
 const Y = 850;
-const AUGMENTERS = [1112].map((x, i) => ({ id: `augmenter${i + 1}`, x }));
+const AUGMENTERS = [1112, 1144].map((x, i) => ({ id: `augmenter${i + 1}`, x }));
 
 export default {
   name: "Power augmenters",
@@ -15,5 +15,6 @@ export default {
   wires: [
     // From the pole of the residue Converter (specs/quantum-works.mjs).
     { id: "feed", a: { x: 1062.3, y: 832.3, z: 114 }, b: "augmenter1" },
+    { id: "next", a: "augmenter1", b: "augmenter2" },
   ],
 };
