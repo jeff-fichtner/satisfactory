@@ -1473,3 +1473,10 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
   makers rest since 23:29, which gave it 130 to 160 Steel Beam a minute; 603 Heavy Modular Frames are in store.
 - 23:29-23:45: parts for Blueprints Mk.3 start: eight casing makers awake again, two Fused Modular Frame blenders doubled
   with the Somersloops and shards of the Sculptor blender, and the Time Crystal converter awake.
+- 23:54: the parts phase 5 left over went to the AWESOME Sink: 76 Biochemical Sculptor, 25 Thermal Propulsion Rocket, 10 AI
+  Expansion Server, 1 Ballistic Warp Drive, about 50 million points, 17 FICSIT Coupons. 6 of them bought 200 Fabric. The shop
+  sells no Gas Filters before its own unlock, so 75 were bench-made (150 Fabric, 300 Coal, 150 Iron Plate).
+- 23:55:43: Hazmat Suit launched (41 of 42 milestones). Jeff wears the suit (50 Rubber, 50 Plastic, 50 Alclad Aluminum
+  Sheet, 50 Fabric) and carries 25 Iodine-Infused Filters (25 Gas Filter, 200 Quickwire, 25 Aluminum Casing).
+- 23:56-23:57: MAM research from stock: Smart Splitter, Programmable Splitter, Radar Technology, The Explorer, Material
+  Resonance Screening, Experimental Power Generation, Nutritional Processor.
