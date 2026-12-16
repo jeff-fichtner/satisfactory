@@ -1,5 +1,5 @@
 // The northern nuclear works, on platforms over the lake north of the first (specs/nuclear-works.mjs): four more Nuclear
-// Power Plants, 10,000 MW, back to back with the first four, and a fuel chain of their own. Nine pumps in the lake feed one
+// Power Plants, 10,000 MW, back to back with the first four, and a fuel chain of their own. Eleven pumps in the lake feed one
 // pipe along the plants' north side, which gives the chain its water too. Each plant has a pier for its boxes, and the
 // water between the piers is left open for pumps. Everything here is radioactive.
 import { cells } from "../kit.mjs";
@@ -19,9 +19,9 @@ const joint = (id, x, y, z) => ({ id, part: "junction", x, y, z, yaw: 0, force: 
 const WATER = { y: 862, z: P + 5.75 };
 // Along the pipe, west to east: the joints, and the pumps north and south of it by the joint and port they lead to. A
 // pipe from a pump climbs 6 m, so it needs 12 m along the ground.
-const JOINTS = [360, 372, 400, 420, 440, 460, 480, 500, 520];
+const JOINTS = [360, 372, 400, 420, 440, 460, 480, 500, 520, 540];
 const NORTH_PUMPS = [[348, "w360.Connection0"], [372, "w360.Connection3"], [396, "w372.Connection3"], [420, "w400.Connection3"]];
-const SOUTH_PUMPS = [[360, 880, "w360.Connection2"], [384, 880, "w372.Connection2"], [420, 880, "w420.Connection2"], [460, 880, "w460.Connection2"], [500, 880, "w500.Connection2"]];
+const SOUTH_PUMPS = [[360, 880, "w360.Connection2"], [384, 880, "w372.Connection2"], [420, 880, "w420.Connection2"], [460, 880, "w460.Connection2"], [500, 880, "w500.Connection2"], [540, 880, "w540.Connection2"], [564, 880, "w540.Connection1"]];
 const pumps = [...NORTH_PUMPS.map(([x, to]) => ({ id: `pumpN${x}`, x, y: 850, yaw: 180, to })), ...SOUTH_PUMPS.map(([x, y, to]) => ({ id: `pumpS${x}`, x, y, yaw: 0, to }))];
 const pole = (id, x, y) => ({ id, part: "poleAt", x, y, z: P, force: true });
 
@@ -50,6 +50,7 @@ export default {
     pole("pierA2", 396.7, 866.3),
     pole("pierB", 443.3, 866.3),
     pole("pierC", 516.7, 866.3),
+    pole("pierD", 523.3, 866.3),
     pole("chainPole", 455.3, 855.3),
   ],
   belts: [
@@ -79,6 +80,9 @@ export default {
     { id: "toPierC", a: "poleB", b: "pierC" },
     { id: "wpS500", a: "pierC", b: "pumpS500" },
     { id: "toChain", a: "pierC", b: "chainPole" },
+    { id: "toPierD", a: "pierC", b: "pierD" },
+    { id: "wpS540", a: "pierD", b: "pumpS540" },
+    { id: "wpS564", a: "pierD", b: "pumpS564" },
     { id: "chainIn", a: "chainPole", b: "nrod_pole" },
     { id: "toPierB", a: "chainPole", b: "pierB" },
     { id: "wpS420", a: "pierB", b: "pumpS420" },

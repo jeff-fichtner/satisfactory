@@ -1,6 +1,6 @@
-// The pasta works, on the sand north of the eastern quickwire works: four Particle Accelerators. The
+// The pasta works, on the sand north of the eastern quickwire works: five Particle Accelerators. The
 // two western ones make Diamonds, one from Coal alone, 30 a minute, and one from Coal and Limestone, 20 a minute, which
-// takes 12 Coal for each where the other takes 20; the two eastern ones, one north of the other, make Nuclear Pasta from
+// takes 12 Coal for each where the other takes 20; the three eastern ones, in a row northward, make Nuclear Pasta from
 // Copper Powder and Pressure Conversion Cubes, out of the two boxes on the west side. An assembler east of
 // them makes the cubes. The hauler (haul.mjs) fills every box.
 import { cells, boxFedRow } from "../kit.mjs";
@@ -9,7 +9,7 @@ const P = 98;
 const Y = 1085;
 const CLOUDY = { id: "diamonds2", x: 1062, y: Y, recipe: "Diamonds", alternate: "Cloudy Diamonds" };
 const DIAMONDS = [{ id: "diamonds", x: 1104, y: Y, recipe: "Diamonds" }, CLOUDY];
-const PASTA = [Y, Y - 65].map((y, i) => ({ id: `pasta${i + 2}`, x: 1146, y, recipe: "Nuclear Pasta" }));
+const PASTA = [Y, Y - 65, Y - 130].map((y, i) => ({ id: `pasta${i + 2}`, x: 1146, y, recipe: "Nuclear Pasta" }));
 const MAKERS = [...DIAMONDS, ...PASTA];
 const held = { flatZ: P, force: true };
 const CUBES_AT = { part: "assembler", x0: 1186, row: 1092, P };
@@ -36,7 +36,7 @@ export const PASTA_BOXES = out.slice(DIAMONDS.length).map(point);
 export default {
   name: "Pasta works",
   P,
-  pads: [{ id: "floor", t: 4, P, cells: cells(1054, Y - 32, 20, 8), force: true }, { id: "north", t: 4, P, cells: cells(1130, Y - 97, 6, 8), force: true }],
+  pads: [{ id: "floor", t: 4, P, cells: cells(1054, Y - 32, 20, 8), force: true }, { id: "north", t: 4, P, cells: cells(1130, Y - 97, 6, 8), force: true }, { id: "north2", t: 4, P, cells: cells(1130, Y - 161, 6, 8), force: true }],
   pieces: [
     ...MAKERS.map(({ id, x, y, recipe, alternate }) => ({ id, part: "accelerator", x, y, yaw: 0, recipe, alternate, ...held })),
     ...coal,
@@ -64,6 +64,7 @@ export default {
     { id: "west", a: "pasta2_pole", b: "diamonds_pole" },
     { id: "west2", a: "diamonds_pole", b: "diamonds2_pole" },
     { id: "north", a: "diamonds_pole", b: "pasta3_pole" },
+    { id: "north2", a: "pasta3_pole", b: "pasta4_pole" },
     { id: "toCubes", a: "pasta2_pole", b: "cube1_pole" },
     ...cubeRow.wires,
     ...MAKERS.map(({ id }) => ({ id: `w_${id}`, a: `${id}_pole`, b: id })),
