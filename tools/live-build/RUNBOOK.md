@@ -174,6 +174,10 @@ hand, power through rock by a pole midway, and a ladder route on ledges.
   reset circuit 10, wait for the generators to hold a few minutes, then reset 11 and close it.
 - Fuel goes into a generator with `call move_items` naming `to_class` and `to_inventory:
   "FuelInventory"`; `give_item` picks its own target among nearby generators.
+- A Particle Accelerator's draw climbs through each cycle (Nuclear Pasta: to five times its start), so several on one grid
+  start an even share of a cycle apart; together they then draw a level load. A standby of one puts it out of step.
+- A peak above capacity drains batteries in minutes, and they charge at a few hundred MW at most: size the load to the
+  lowest capacity the grid shows, not to its average.
 
 ## Rules while building
 
@@ -199,6 +203,8 @@ hand, power through rock by a pole midway, and a ladder route on ledges.
 - Nothing radioactive stays in Jeff's hands (Uranium, cells, rods, waste): it kills the character. Carry box to box.
 - Teleport close to the floor, or the fall costs health.
 - A machine on standby still has its boxes filled by the hauler, unless its routes are skipped.
+- Every call opens its own connection, and Windows runs out of local ports at a few thousand within minutes (`ENOBUFS`):
+  read many boxes or machines with one wide call, not one call each.
 
 ## The mod's quirks (1.13.0)
 
