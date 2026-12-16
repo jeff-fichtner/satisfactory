@@ -4,26 +4,22 @@ import { howToMake, type Standing } from '../start/parts.js';
 
 /**
  * What to do next toward a list of wanted parts, as things the player can act on: carry what is held, set up
- * a part nobody makes yet, or add a machine where the factory is slow. Each names its supplies with what is
- * held of them.
+ * a part nobody makes yet, or add a machine where the factory is slow. A part to bring is held in full, one
+ * to automate is made by nothing yet, and one to speed up takes the factory over an hour.
  */
 
-export interface Supply {
+export type Move = {
   item: string;
-  needed: number;
-  held: number;
-}
-
-export type Move =
-  /** All that is wanted of it is held. */
-  | { kind: 'bring'; item: string; amount: number }
-  /** Nothing makes it yet: build the machine, then feed it. */
-  | { kind: 'automate'; item: string; machine: string; build: Supply[]; feed: Supply[] }
-  /** Made too slowly: one more machine. */
-  | { kind: 'speed up'; item: string; perMin: number; minutes: number; machine: string; build: Supply[] }
-  | { kind: 'craft'; item: string; amount: number; feed: Supply[] }
-  | { kind: 'mine'; item: string; amount: number }
-  | { kind: 'unlock'; item: string };
+  /** The wanted part this is done for: the item itself, or what it goes into. */
+  wanted: string;
+} & (
+  | { kind: 'bring' }
+  | { kind: 'automate'; machine: string }
+  | { kind: 'speed up'; machine: string; minutes: number }
+  | { kind: 'craft'; recipe: string; crafts: number }
+  | { kind: 'mine' }
+  | { kind: 'unlock' }
+);
 
 /** Minutes the factory may take over a part before one more machine is worth building. */
 const slowMinutes = 60;
@@ -32,17 +28,14 @@ const order: Move['kind'][] = ['bring', 'automate', 'craft', 'mine', 'unlock', '
 
 /** The moves toward the wanted parts (item classes, with what is still owed), the one to do first in front. */
 export function nextMoves(wants: ItemAmount[], { held, made, unlocked }: Standing, catalog: Catalog): Move[] {
-  const supplies = (parts: ItemAmount[], times = 1): Supply[] =>
-    parts.map((p) => ({ item: p.item, needed: Math.ceil(p.amount * times), held: held.get(p.item) ?? 0 }));
-  const buildCost = (machine: string): Supply[] => supplies(catalog.buildings.get(machine)?.buildCost ?? []);
-
   /** The first part down the chain of `item` that is short and that nothing makes; null when all of it is. */
   const setUp = (item: string, amount: number, above: string[]): Move | null => {
     const short = amount - (held.get(item) ?? 0);
     if (short <= 0 || (made.get(item) ?? 0) > 0 || above.includes(item)) return null;
+    const wanted = above[0] ?? item;
     const how = howToMake(catalog, unlocked, item);
-    if (how.kind === 'mined') return { kind: 'mine', item, amount: Math.ceil(short) };
-    if (how.kind === 'none') return { kind: 'unlock', item };
+    if (how.kind === 'mined') return { kind: 'mine', item, wanted };
+    if (how.kind === 'none') return { kind: 'unlock', item, wanted };
     const recipe = catalog.recipes.get(how.recipe);
     const perCraft = recipe?.products.find((p) => p.item === item)?.amount;
     if (recipe === undefined || perCraft === undefined)
@@ -52,19 +45,17 @@ export function nextMoves(wants: ItemAmount[], { held, made, unlocked }: Standin
       const first = setUp(i.item, i.amount * crafts, [...above, item]);
       if (first !== null) return first;
     }
-    const feed = supplies(recipe.ingredients, crafts);
     return how.kind === 'craft bench'
-      ? { kind: 'craft', item, amount: Math.ceil(short), feed }
-      : { kind: 'automate', item, machine: how.machine, build: buildCost(how.machine), feed };
+      ? { kind: 'craft', item, wanted, recipe: how.recipe, crafts }
+      : { kind: 'automate', item, wanted, machine: how.machine };
   };
 
   const moves: Move[] = [];
   for (const { item, amount } of wants) {
     const short = amount - (held.get(item) ?? 0);
-    const perMin = made.get(item) ?? 0;
     if (amount <= 0) continue;
     if (short <= 0) {
-      moves.push({ kind: 'bring', item, amount });
+      moves.push({ kind: 'bring', item, wanted: item });
       continue;
     }
     const start = setUp(item, amount, []);
@@ -73,16 +64,9 @@ export function nextMoves(wants: ItemAmount[], { held, made, unlocked }: Standin
       continue;
     }
     const how = howToMake(catalog, unlocked, item);
-    const minutes = Math.ceil(short / perMin);
+    const minutes = Math.ceil(short / (made.get(item) ?? 0));
     if (how.kind === 'machine' && minutes > slowMinutes) {
-      moves.push({
-        kind: 'speed up',
-        item,
-        perMin,
-        minutes,
-        machine: how.machine,
-        build: buildCost(how.machine),
-      });
+      moves.push({ kind: 'speed up', item, wanted: item, minutes, machine: how.machine });
     }
   }
   const slowness = (m: Move): number => (m.kind === 'speed up' ? -m.minutes : 0);

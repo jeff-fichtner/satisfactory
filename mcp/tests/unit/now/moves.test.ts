@@ -27,33 +27,22 @@ const moves = (wants: Record<string, number>, over: Parameters<typeof standing>[
 describe('the next moves', () => {
   it('bring a part that is all held', () => {
     expect(moves({ [motor]: 10 }, { held: { [motor]: 12 } })).toEqual([
-      { kind: 'bring', item: motor, amount: 10 },
+      { kind: 'bring', item: motor, wanted: motor },
     ]);
   });
 
-  it('automate a part nothing makes, with its machine and what feeds it against what is held', () => {
-    const [move] = moves(
-      { [motor]: 10 },
-      { held: { [motor]: 4, [stator]: 5 }, made: { [stator]: 5, Desc_Rotor_C: 4 } },
-    );
-    if (move?.kind !== 'automate') throw new Error(`not automate: ${JSON.stringify(move)}`);
-    expect(move).toMatchObject({ item: motor, machine: 'Build_AssemblerMk1_C' });
-    expect(move.feed).toEqual([
-      { item: 'Desc_Rotor_C', needed: 12, held: 0 },
-      { item: stator, needed: 12, held: 5 },
+  it('automate a part nothing makes, with its machine', () => {
+    expect(moves({ [motor]: 10 }, { made: { [stator]: 5, Desc_Rotor_C: 4 } })).toEqual([
+      { kind: 'automate', item: motor, wanted: motor, machine: 'Build_AssemblerMk1_C' },
     ]);
-    expect(move.build.map((b) => b.item)).toEqual(
-      sampleCatalog()
-        .buildings.get('Build_AssemblerMk1_C')
-        ?.buildCost.map((i) => i.item),
-    );
   });
 
-  it('start with the first part down the chain that nothing makes', () => {
+  it('start with the first part down the chain that nothing makes, saying what it is for', () => {
     const made = { Desc_Rotor_C: 4, Desc_SteelPipe_C: 20 };
     expect(moves({ [motor]: 10 }, { made, held: { Desc_Wire_C: 500 } })[0]).toMatchObject({
       kind: 'automate',
       item: stator,
+      wanted: motor,
     });
   });
 
@@ -72,16 +61,23 @@ describe('the next moves', () => {
       ['speed up', motor],
       ['speed up', stator],
     ]);
-    expect(list[1]).toMatchObject({ perMin: 2, minutes: 500, machine: 'Build_AssemblerMk1_C' });
+    expect(list[1]).toMatchObject({ minutes: 500, machine: 'Build_AssemblerMk1_C' });
   });
 
   it('leave out a part the factory finishes within the hour', () => {
     expect(moves({ [motor]: 100 }, { made: { [motor]: 5 } })).toEqual([]);
   });
 
+  it('craft a part at the bench while its machine is locked', () => {
+    const unlocked = new Set(['Recipe_IronRod_C']);
+    expect(moves({ Desc_IronRod_C: 10 }, { unlocked, made: { Desc_IronIngot_C: 30 } })).toMatchObject([
+      { kind: 'craft', item: 'Desc_IronRod_C', recipe: 'Recipe_IronRod_C', crafts: 10 },
+    ]);
+  });
+
   it('say a part has to be unlocked when nothing unlocked makes it', () => {
     expect(moves({ Desc_SpaceElevatorPart_2_C: 5 }, { unlocked: new Set() })).toEqual([
-      { kind: 'unlock', item: 'Desc_SpaceElevatorPart_2_C' },
+      { kind: 'unlock', item: 'Desc_SpaceElevatorPart_2_C', wanted: 'Desc_SpaceElevatorPart_2_C' },
     ]);
   });
 });

@@ -8,6 +8,9 @@ saves/*
 # Node tooling in tools/
 node_modules/
 
+# The planner's own pin on the in-game to-do list
+tools/live-build/.pinned.json
+
 # OS / editor
 Thumbs.db
 desktop.ini

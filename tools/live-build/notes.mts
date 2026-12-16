@@ -1,23 +1,27 @@
-// Keeps "what's next" in the player's in-game notes (the public notes of the to-do list): the next thing to do toward
-// the active milestone and the Space Elevator, with its supplies as needed, held, and still to get or spare; what comes
-// after it; and each goal's parts. The moves come from mcp/src/now/moves.ts: what is held, made and unlocked from the
-// newest save, what is still owed from the running game. It writes again when the game saves and when the progression
-// changes. Text the player wrote in the notes stays: only the block between START and END is replaced.
+// Keeps the player's to-do panel on the one thing to do now, toward the active milestone and the Space Elevator. The
+// private notes name the task, why it is next and what follows; the to-do list gets what that task builds or crafts, so
+// the game itself counts its parts (it counts what the player carries and the Dimensional Depot, not boxes). The moves
+// come from mcp/src/now/moves.ts: what is held, made and unlocked from the newest save, what is still owed from the
+// running game. Both change together when the task does. The player's own text and pins stay: only the block between
+// START and END is replaced, and only the pin kept in PINNED is taken off the list.
 // Usage, from the repo root: node --env-file=mcp/.env mcp/node_modules/tsx/dist/cli.mjs tools/live-build/notes.mts [--once] [--print]
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadConfig } from "../../mcp/src/config.js";
 import { loadCatalog } from "../../mcp/src/gamedata/catalog.js";
-import { nextMoves, type Move, type Supply } from "../../mcp/src/now/moves.js";
+import { nextMoves, type Move } from "../../mcp/src/now/moves.js";
 import { SaveStore } from "../../mcp/src/save/saves.js";
-import { standingOf, type Standing } from "../../mcp/src/start/parts.js";
+import { standingOf } from "../../mcp/src/start/parts.js";
 import { WorldStore } from "../../mcp/src/world/world.js";
 import { call, sleep } from "./live.mjs";
 
-const START = "=== WHAT'S NEXT ===";
-const END = "===================";
+const START = "NOW: ";
+const END = "- - - - -";
 const LOOK_EVERY_MS = 10_000;
-/** How many moves after the first the note names. */
-const LATER = 4;
+/** The pin this script put on the to-do list, kept through a restart so that it is known from the player's. */
+const PINNED = new URL(".pinned.json", import.meta.url);
+/** How many tasks after the first the note names. The panel has room for six lines of note over a list of five parts. */
+const LATER = 2;
 
 interface Progression {
   spaceElevator: { target: string; remainingCost: { item: string; remaining: number }[] };
@@ -44,70 +48,63 @@ function classOf(item: string): string {
   return found;
 }
 
-const spell = (minutes: number): string => (minutes < 90 ? `${String(minutes)} min` : `${String(Math.round(minutes / 60))} h`);
-const supply = ({ item, needed, held }: Supply): string =>
-  `- ${String(needed)} ${name(item)}: have ${String(held)}, ${held < needed ? `get ${String(needed - held)}` : `${String(held - needed)} spare`}`;
-
-/** A move in full, its supplies a line each. */
-function inFull(move: Move): string[] {
-  switch (move.kind) {
-    case "bring":
-      return [`BRING ${String(move.amount)} ${name(move.item)}`, "You have all of them."];
-    case "automate":
-      return [
-        `AUTOMATE ${name(move.item)}`,
-        `Build a ${name(move.machine)}:`,
-        ...move.build.map(supply),
-        "Then feed it, in all:",
-        ...move.feed.map(supply),
-      ];
-    case "speed up":
-      return [
-        `SPEED UP ${name(move.item)}`,
-        `${String(Math.round(move.perMin * 10) / 10)}/min takes ${spell(move.minutes)}. Build one more ${name(move.machine)}:`,
-        ...move.build.map(supply),
-      ];
-    case "craft":
-      return [`CRAFT ${String(move.amount)} ${name(move.item)} at the craft bench:`, ...move.feed.map(supply)];
-    case "mine":
-      return [`MINE ${name(move.item)}: ${String(move.amount)} more`];
-    case "unlock":
-      return [`UNLOCK a recipe for ${name(move.item)}`];
-  }
-}
-
-const inShort = (move: Move): string => {
-  const [first = ""] = inFull(move);
-  return move.kind === "speed up" ? `- ${first} (${spell(move.minutes)} to go)` : `- ${first}`;
-};
-
 /** What the milestone and the Space Elevator still ask for, by item class. */
 interface Goal { name: string; owed: { item: string; amount: number }[] }
 
-/** The note: what wants a click now, the next move in full, the moves after it by title, and each goal's parts as have/need. */
-function note(goals: Goal[], standing: Standing, live: Progression): string {
-  const lines: string[] = [];
-  const active = live.hub.activeMilestone;
-  for (const r of live.research.ongoing.filter((o) => o.readyToClaim)) {
-    lines.push(`! Claim ${r.name} at the MAM`);
+/** A recipe on the to-do list, how many times. */
+interface Pin { recipe: string; amount: number }
+
+/** One thing to do: what it is, in a few words, why, and what to put on the to-do list for it. */
+interface Task { title: string; why: string; list?: Pin }
+
+/** What takes only a click at the HUB or the MAM. */
+function clicks({ hub, research }: Progression): Task[] {
+  const active = hub.activeMilestone;
+  return [
+    ...(active?.paidOff === true ? [{ title: "launch the ship at the HUB", why: `${active.name} is paid.` }] : []),
+    ...(active === undefined ? [{ title: "pick a milestone at the HUB", why: "None is picked." }] : []),
+    ...research.ongoing.filter((r) => r.readyToClaim).map((r) => ({ title: `claim ${r.name} at the MAM`, why: "The research is done." })),
+    ...(research.unclaimedHardDrives.length > 0 ? [{ title: "pick a hard drive recipe at the MAM", why: "One is waiting." }] : []),
+  ];
+}
+
+/** The recipe that builds one of the machine. */
+function building(machine: string): Pin {
+  const recipe = catalog.buildings.get(machine)?.buildRecipe;
+  if (recipe === undefined || recipe === null) {
+    throw new Error(`no recipe builds ${machine}`);
   }
-  if (live.research.unclaimedHardDrives.length > 0) {
-    lines.push(`! Pick a recipe from ${String(live.research.unclaimedHardDrives.length)} hard drive(s)`);
+  return { recipe, amount: 1 };
+}
+
+/** The move as a task for the goal that asks for its part. */
+function taskOf(move: Move, goals: Goal[]): Task {
+  const goal = goals.find((g) => g.owed.some((o) => o.item === move.wanted))?.name ?? "";
+  const item = name(move.item);
+  const use = move.item === move.wanted ? `For ${goal}` : `For ${name(move.wanted)}, for ${goal}`;
+  switch (move.kind) {
+    case "bring":
+      return { title: `deliver ${item}`, why: `${use}: you have it all.` };
+    case "automate":
+      return { title: `automate ${item}`, why: `${use}: nothing makes it yet.`, list: building(move.machine) };
+    case "speed up":
+      return { title: `speed up ${item}`, why: `${use}: the slowest part. Add a machine.`, list: building(move.machine) };
+    case "craft":
+      return { title: `craft ${item} at the bench`, why: `${use}: nothing makes it yet.`, list: { recipe: move.recipe, amount: move.crafts } };
+    case "mine":
+      return { title: `mine ${item}`, why: `${use}: nothing mines it yet.` };
+    case "unlock":
+      return { title: `unlock a recipe for ${item}`, why: `${use}: no recipe you have makes it.` };
   }
-  if (active === undefined) {
-    lines.push("! Pick the next milestone at the HUB");
-  } else if (active.paidOff) {
-    lines.push(`! ${active.name} is paid: launch the ship`);
+}
+
+/** The note: the task at hand, why, and the titles of the next ones. */
+function note([now, ...later]: Task[]): string {
+  const lines = now === undefined ? [`${START}nothing`, "Every part is made or on its way."] : [START + now.title, now.why];
+  if (later.length > 0) {
+    lines.push(`NEXT: ${later.slice(0, LATER).map((t) => t.title).join("; ")}`);
   }
-  const [first, ...rest] = nextMoves(goals.flatMap((g) => g.owed), standing, catalog);
-  lines.push(...(first === undefined ? ["Every part is made or on its way within the hour."] : inFull(first)));
-  if (rest.length > 0) {
-    lines.push("AFTER THAT:", ...rest.slice(0, LATER).map(inShort));
-  }
-  for (const { name: goal, owed } of goals) {
-    lines.push(`${goal} (have/need):`, ...owed.map((o) => `- ${name(o.item)} ${String(standing.held.get(o.item) ?? 0)}/${String(o.amount)}`));
-  }
-  return [START, ...lines, END].join("\n");
+  return [...lines, END].join("\n");
 }
 
 /** The active milestone and the Space Elevator's phase, with what each still asks for. */
@@ -115,7 +112,7 @@ function goalsOf({ hub, spaceElevator }: Progression): Goal[] {
   const active = hub.activeMilestone;
   return [
     ...(active === undefined ? [] : [{ name: active.name, owed: active.remaining.map((p) => ({ item: classOf(p.item), amount: p.amount })) }]),
-    { name: "Space Elevator", owed: spaceElevator.remainingCost.map((c) => ({ item: classOf(c.item), amount: c.remaining })) },
+    { name: "the Space Elevator", owed: spaceElevator.remainingCost.map((c) => ({ item: classOf(c.item), amount: c.remaining })) },
   ]
     .map((g) => ({ ...g, owed: g.owed.filter((o) => o.amount > 0) }))
     .filter((g) => g.owed.length > 0);
@@ -139,32 +136,87 @@ async function playerState(): Promise<string> {
   return objects[0].object;
 }
 
-async function write(block: string): Promise<boolean> {
-  const object = await playerState();
-  const text: string = (await call("call_function", { object, function: "GetPublicTodoList" })).outputs.return;
-  const next = merged(text, block);
-  if (next === text) {
-    return false;
+/** Puts the block in the private notes and redraws them: the game draws a note again only when its player edits it. */
+async function writeNote(object: string, block: string): Promise<void> {
+  const text: string = (await call("call_function", { object, function: "GetPrivateTodoList" })).outputs.return;
+  await call("call_function", { object, function: "SetPrivateTodoList", args: { newTodoList: merged(text, block) } });
+  const { objects } = await call("find_objects", { class: "Widget_ShoppingList_C", limit: 1, include_non_actors: true });
+  if (objects.length === 0) {
+    throw new Error("the to-do panel is not on the screen");
   }
-  const by = (await call("call_function", { object, function: "GetPublicTodoListLastEditedBy" })).outputs.return;
-  await call("call_function", { object, function: "SetPublicTodoList", args: { newTodoList: next, lastEditedBy: by } });
-  return true;
+  for (const redraw of ["UpdatePrivateNotes", "UpdateContentVisibility"]) {
+    await call("call_function", { object: objects[0].object, function: redraw });
+  }
+}
+
+/** How many of a recipe the to-do list asks for, and the entry that holds it; no entry when there is none. */
+async function pinned(list: string, recipe: string): Promise<{ inClass: string; amount: number; entry?: string }> {
+  const path = catalog.recipes.get(recipe)?.path;
+  if (path === undefined) {
+    throw new Error(`the game data has no recipe ${recipe}`);
+  }
+  const inClass = `/Script/Engine.BlueprintGeneratedClass'${path}'`;
+  const found = (await call("call_function", { object: list, function: "GetShoppingListObjectFromClass", args: { ObjectClass: inClass } })).outputs;
+  const entry: string | undefined = /'(.+)'/.exec(found.return)?.[1];
+  if (entry === undefined) {
+    return { inClass, amount: 0 };
+  }
+  return { inClass, entry, amount: Number((await call("call_function", { object: entry, function: "GetAmount" })).outputs.return) };
+}
+
+async function setPin(list: string, recipe: string, totalAmount: number): Promise<void> {
+  const { inClass, entry } = await pinned(list, recipe);
+  if (entry !== undefined) {
+    await call("call_function", { object: entry, function: "SetAmount", args: { totalAmount } });
+  } else if (totalAmount > 0) {
+    await call("call_function", { object: list, function: "Server_SetNumForClassInShoppingList", args: { inClass, totalAmount } });
+    // The list's entries on screen are made from the saved ones here; setting the amount alone shows nothing.
+    await call("call_function", { object: list, function: "OnRep_ShoppingListClassEntries" });
+  }
+}
+
+/** Swaps this script's pin on the to-do list for the wanted one, or for none, on top of what the player pinned. */
+async function writeList(player: string, wanted: Pin | undefined): Promise<void> {
+  const list = `${player}.ShoppingListComponent`;
+  if (existsSync(PINNED)) {
+    const mine: Pin & { players: number } = JSON.parse(readFileSync(PINNED, "utf8"));
+    if (mine.recipe === wanted?.recipe && mine.amount === wanted.amount) {
+      return;
+    }
+    // Building or crafting it takes it off the list, and that comes out of this pin before the player's.
+    const { amount } = await pinned(list, mine.recipe);
+    await setPin(list, mine.recipe, Math.max(amount - mine.amount, Math.min(amount, mine.players)));
+    rmSync(PINNED);
+  }
+  if (wanted !== undefined) {
+    const { amount: players } = await pinned(list, wanted.recipe);
+    writeFileSync(PINNED, JSON.stringify({ ...wanted, players }));
+    await setPin(list, wanted.recipe, players + wanted.amount);
+  }
 }
 
 const once = process.argv.includes("--once");
 const print = process.argv.includes("--print");
 let shown = "";
+let written = "";
 do {
   const live: Progression = await call("progression", {});
   const ref = saves.choose("latest");
   const state = JSON.stringify([ref.path, ref.saveTime, live.hub.activeMilestone, live.spaceElevator, live.research, live.schematicCounts]);
   if (state !== shown) {
     const { save } = await saves.load(ref);
-    const block = note(goalsOf(live), standingOf(save, catalog, world.forBuild(ref.buildVersion)), live);
+    const goals = goalsOf(live);
+    const moves = nextMoves(goals.flatMap((g) => g.owed), standingOf(save, catalog, world.forBuild(ref.buildVersion)), catalog);
+    const tasks = [...clicks(live), ...moves.map((m) => taskOf(m, goals))];
+    const block = note(tasks);
     if (print) {
-      console.log(block);
-    } else {
-      console.log(new Date().toLocaleTimeString(), (await write(block)) ? "notes updated" : "no change");
+      console.log(block, tasks[0]?.list ?? "");
+    } else if (block !== written) {
+      const player = await playerState();
+      await writeNote(player, block);
+      await writeList(player, tasks[0]?.list);
+      console.log(new Date().toLocaleTimeString(), tasks[0]?.title ?? "nothing to do");
+      written = block;
     }
     shown = state;
   }
