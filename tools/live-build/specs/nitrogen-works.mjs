@@ -13,7 +13,7 @@ const SINKS_EAST_AT = { part: "assembler", x0: 944, row: 1135, P: 102 };
 const SINKS_AT = { part: "assembler", x0: 884, row: 1135, P: 102 };
 // The Cooling makers rest at 80 a box, which leaves the Fused Frames their nitrogen.
 const COOLING = { recipe: "Cooling System", most: 80, parts: [["Heat Sink", 24, 72], ["Rubber", 24, 72]] };
-const FUSED = { recipe: "Fused Modular Frame", most: 100, parts: [["Heavy Modular Frame", 3, 9], ["Aluminum Casing", 50, 150, "Conveyor Belt Mk.2"]] };
+const FUSED = { recipe: "Fused Modular Frame", most: 300, parts: [["Heavy Modular Frame", 6, 20], ["Aluminum Casing", 200, 600, "Conveyor Belt Mk.2"]] };
 const SINK = { recipe: "Heat Sink", most: 40, parts: [["Alclad Aluminum Sheet", 40, 120], ["Copper Sheet", 24, 72]] };
 
 const blenders = boxFedRow([{ id: "cooling1", ...COOLING }, { id: "cooling2", ...COOLING }, { id: "fused1", ...FUSED }, { id: "fused2", ...FUSED }, { id: "fused3", ...FUSED }], BLENDERS_AT);
