@@ -11,7 +11,7 @@ const line = aluminiumLine({ x0: 514, y: Y, P, pumps: [
 ] });
 
 export const ALCLAD = { recipe: "Alclad Aluminum Sheet", parts: [["Aluminum Ingot", 60, 200], ["Copper Ingot", 20, 60]] };
-export const CASING = { recipe: "Aluminum Casing", parts: [["Aluminum Ingot", 180, 400, "Conveyor Belt Mk.2"]] };
+export const CASING = { recipe: "Aluminum Casing", most: 100, parts: [["Aluminum Ingot", 180, 400, "Conveyor Belt Mk.2"]] };
 const place = (part, x0) => ({ part, x0, row: Y, P });
 const MAKERS = [
   // The Casing maker takes all the ingots it can get, so the hauler serves the sheets' maker before it.
