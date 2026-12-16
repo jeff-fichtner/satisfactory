@@ -1480,3 +1480,13 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
   Sheet, 50 Fabric) and carries 25 Iodine-Infused Filters (25 Gas Filter, 200 Quickwire, 25 Aluminum Casing).
 - 23:56-23:57: MAM research from stock: Smart Splitter, Programmable Splitter, Radar Technology, The Explorer, Material
   Resonance Screening, Experimental Power Generation, Nutritional Processor.
+- 00:02-00:15: more MAM research from stock: Priority Power Switch, Power Poles Mk.3, Upgraded Power Connectors, Stun
+  Rebar, Explosive Resonance Application. Bench-made: 400 Black Powder (200 Coal, 200 Sulfur), 200 Nobelisk (with 400 Steel
+  Pipe; 100 went into research, 100 to Jeff), an Object Scanner.
+- 00:10:01: **phase 5 paid**; saved as `fxmas_161226-001003`, the elevator sent at 00:10:09. The game's target is now
+  "Launch", which costs nothing: the launch at the elevator's console plays the ending and is left for Jeff.
+- 00:10-00:12: the pasta, cube and powder makers rest, and their 28 shards and Somersloops went to the Fused Modular
+  Frame blenders, the Neural-Quantum Processor encoder and the Time Crystal converter for Blueprints Mk.3. The ordinary
+  parts makers are awake again.
+- 00:18: 72 Packaged Ionized Fuel (9 Power Shards, 70 Packaged Turbofuel, 80 Empty Fluid Tank): Jeff carries 100, and 30
+  lie in the yard box.
