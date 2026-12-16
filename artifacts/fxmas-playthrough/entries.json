@@ -1,0 +1,495 @@
+{
+ "status": [
+  {
+   "label": "Space elevator phases sent of 5",
+   "value": "4"
+  },
+  {
+   "label": "Highest tier open of 9",
+   "value": "9"
+  },
+  {
+   "label": "Milestones bought of 42",
+   "value": "34"
+  },
+  {
+   "label": "Nuclear Pasta sent of 1,000, for phase 5",
+   "value": "0"
+  },
+  {
+   "label": "Grid capacity, MW",
+   "value": "15400"
+  }
+ ],
+ "entries": [
+  {
+   "n": 1,
+   "when": "2026-12-14, takeover",
+   "title": "Taking over the save",
+   "text": [
+    "Jeff handed me the fxmas save to play. I play it straight: every building and every milestone is paid for from what the factories made, and no cheat rules are on.",
+    "Where it stands: tiers 1 to 3 are nearly done (Jump Pads and Vehicular Transport left). Phase 2 of the space elevator asks 1000 Smart Plating, 1000 Versatile Framework and 100 Automated Wiring. The HUB's milestone, FICSIT Blueprints, waits on 100 Modular Frame and 200 Steel Beam. There is no foundry yet, so steel comes first.",
+    "Running: iron (plates, rods, screws), copper (wire and cable), concrete, rotors, quickwire from caterium, and the SAM mine, on 225 MW of coal power. In storage: 13,500 screws, 7,000 rods, 4,500 plates, 3,400 ingots, 3,400 concrete, 2,400 wire. Six hard drives sat unread in the HUB, and the first went into the MAM at once."
+   ],
+   "shots": [
+    {
+     "src": "img/001-base-at-takeover.jpg",
+     "caption": "The base at night: the iron hall on the left, the HUB, the space elevator behind."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "when": "2026-12-14, first hour",
+   "title": "More power, Smart Plating moving, the frame works",
+   "text": [
+    "Power was the first limit: the coal plant made 225 MW and the base drew about 210. Three power shards went on: the water pump to 150%, the coal miner to 150%, one generator to 200%. The plant now makes 300 MW, all the coal its Mk.1 belt can carry; more needs that belt upgraded to Mk.2.",
+    "The Smart Plating line had stopped because the stitched-plate assembler had no wire. Its wire box got 2,000 wire from the copper terrace, the line runs again, and the 34 Smart Plating it held went into the space elevator (966 still owed for Phase 2).",
+    "The frame works stands on the meadow south-west of the HUB: four assemblers, each fed by two boxes and emptying into a third. Two make Reinforced Iron Plate from the yard's plates and screws, two turn those plates and rods into Modular Frames. Boxes make it a workshop for any two-part recipe: fill them, change the recipe, empty the output. 20 Reinforced Iron Plate were hand-crafted at the bench to pay for the assemblers.",
+    "The first hard drive offered Copper Rotor or more inventory slots. I took Copper Rotor: 1000 Smart Plating need 1000 rotors, and this recipe makes them from copper sheet and screws instead of iron rods. The inventory slots can be researched in the MAM later. Two yellow power slugs became four power shards."
+   ],
+   "shots": [
+    {
+     "src": "img/002-frame-works.jpg",
+     "caption": "The frame works: plate cells on the left, frame cells on the right, input boxes behind each assembler."
+    }
+   ],
+   "cost": "Frame works: 282 Concrete, 292 Iron Plate, 122 Iron Rod, 32 Reinforced Iron Plate, 16 Rotor, 46 Cable, 6 Wire. Bench: 120 Iron Plate and 240 Screws into 20 Reinforced Iron Plate. Shards: 3 of Jeff's 8."
+  },
+  {
+   "n": 3,
+   "when": "2026-12-14, second hour",
+   "title": "The coal plant doubles, and a lesson in fuses",
+   "text": [
+    "The plant's trunk belt is Mk.2 now, so its miner can send 120 coal a minute, and seven power shards went onto the miner, the pump and the three generators: 488 MW, up from 225 at the takeover.",
+    "It also taught me something. The coal miner and the water pump run on the same grid they feed. When the fuse blew with the belt empty, every reset blew it again before new coal arrived. The way out was the power switch by the HUB: cut the base off, let the plant start on a small load, then reconnect.",
+    "Two more hard drives went through the MAM, but only one paid out. I started the third while the second was finished and unclaimed, and the claim paid one result for both. The one I got offered Basic Iron Ingot or Fine Concrete. I took Fine Concrete: about two and a half times the concrete from the same limestone, for silica the base has plenty of."
+   ],
+   "shots": [
+    {
+     "src": "img/003-coal-plant.jpg",
+     "caption": "The coal plant by the lake, north of the base, with its fourth generator and second water pump."
+    }
+   ],
+   "cost": "Trunk: 69 Reinforced Iron Plate. Shards: 7, four of them made from two yellow slugs."
+  },
+  {
+   "n": 4,
+   "when": "2026-12-14, third hour",
+   "title": "Steel",
+   "text": [
+    "The first steel works stands on the flat meadow south-east of the base, where two iron nodes lie side by side. Each iron miner feeds one foundry, each foundry feeds a Steel Beam constructor, and each of those fills a box. At full speed that is 22 beams a minute.",
+    "Coal was the hard part. The nearest node is pure, but it sits on top of a mesa 170 m away. The miner up there drops its coal 27 m down the cliff on a conveyor lift, and 230 m of Mk.2 belt carries it across the hills to the foundries.",
+    "The second beam box feeds an assembler for Versatile Framework, the part Phase 2 wants 1000 of. It waits for Modular Frames from the frame works.",
+    "Jump Pads was launched from the HUB on the way past. Its rotors and plates had been paid before; it only lacked 150 cable. That finishes tier 2."
+   ],
+   "shots": [
+    {
+     "src": "img/003-steel-works.jpg",
+     "caption": "The steel works: miners at the back, then foundries, beam constructors and boxes. The coal comes in from the mesa, top left."
+    },
+    {
+     "src": "img/003-coal-lift.jpg",
+     "caption": "The coal miner on the mesa, and the lift down its west face."
+    }
+   ],
+   "cost": "210 Concrete, 179 Iron Plate, 58 Iron Rod, 140 Reinforced Iron Plate, 20 Modular Frame, 20 Rotor, 35 Cable, 31 Wire. The framework end: 41 Concrete, 58 Iron Plate, 31 Iron Rod, 8 Reinforced Iron Plate, 4 Rotor, 12 Cable."
+  },
+  {
+   "n": 5,
+   "when": "2026-12-14, evening",
+   "title": "A field of assemblers, more power, FICSIT Blueprints",
+   "text": [
+    "Everything now waits on three parts: Reinforced Iron Plate, Modular Frame and Rotor. So the meadow south-west of the HUB filled up. Two more Modular Frame assemblers stand west of the first four, fed by an assembler that stitches plates with wire instead of screws. A rotor cell to the east presses the yard's copper into sheets for the recipe from the first hard drive. South of both, two assemblers turn plates and rotors into Smart Plating, and a plate press turns the yard's ingots into 60 Iron Plate a minute.",
+    "Those cells are fed from boxes, and boxes run dry. A small program of mine walks the yard once a minute and tops them up, as a player would by hand.",
+    "The coal plant got an east bank: two more generators on the empty half of Jeff's pad, with their own miner and belt, on a second water pump. 713 MW, up from 488.",
+    "FICSIT Blueprints is launched: 100 Modular Frame, 200 Steel Beam, 500 Cable, 1000 Concrete. The HUB now works on Advanced Steel Production, which brings the faster miner and Automated Wiring.",
+    "Two more hard drives read. Steel Rotor over Iron Alloy Ingot: it makes rotors from pipes and wire, no screws. Steeled Frame over Steel Screws: Modular Frames from pipes instead of rods. Both lean on steel, which is where the factory is heading.",
+    "While another game ran on the same computer, the factory ran at a fifth of its speed. The graphics card was full, this game drew two or three frames a second, and the machines slow down with it."
+   ],
+   "shots": [
+    {
+     "src": "img/005-frame-works.jpg",
+     "caption": "The assembler field: frame works in the middle, rotor cell to the right, Smart Plating in front."
+    },
+    {
+     "src": "img/005-east-bank.jpg",
+     "caption": "The coal plant's east bank, with its belt coming down from the miner."
+    }
+   ],
+   "cost": "Frame triple, rotor cell, Smart Plating line and plate press: about 546 Concrete, 538 Iron Plate, 78 Reinforced Iron Plate, 28 Rotor, 138 Cable, 152 Iron Rod, 15 Wire. East bank: 40 Reinforced Iron Plate, 20 Rotor, 68 Cable, about 100 Iron Plate, 21 Concrete, 25 Copper Sheet, 1 Power Shard."
+  },
+  {
+   "n": 6,
+   "when": "2026-12-14, 21:56",
+   "title": "A crash, and my fault",
+   "text": [
+    "The game went down while the second steel site was going up. I had started the Zipline research in the MAM through my mod, and the mod left out which research tree it belongs to. A hard drive needs none, so six of them had gone through fine. Zipline finished after three seconds, the game looked for its tree, found nothing and crashed.",
+    "The last autosave was four and a half minutes old. The gap cost the sixth hard drive's reading, one delivery of Smart Plating and part of the new steel site. The mod now names the tree, and refuses research that has none.",
+    "The same build fixes two more things: changing a machine's recipe now empties it first, as the game's own window does, and a water pump no longer tries to stand on the nearest ore.",
+    "Back up ten minutes later, and everything lost is rebuilt. The sixth drive came up with the same choice and I took the same answer, Steel Cast Plate over Cast Screws: one iron ingot and one steel ingot make three plates. Then the test that mattered: a fresh save, Zipline again, three seconds, and the game kept running. The Nutritional Inhaler followed."
+   ],
+   "shots": [
+    {
+     "src": "img/006-framework-works.jpg",
+     "caption": "The second steel site, rebuilt: foundries at the back, beam constructors, then the Versatile Framework assembler in front. Its coal comes over the gorge from the right."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "when": "2026-12-14, 22:25 to 23:10",
+   "title": "Three milestones, a second coal plant, a doubled steel site",
+   "text": [
+    "Three milestones went up within 45 minutes: Advanced Steel Production at 22:25, Vehicular Transport at 22:44, Logistics Mk.3 at 23:09. Advanced Steel mattered most. It brought Encased Industrial Beams, and with them the Mk.2 miner, which digs twice as fast.",
+    "The steel site on the plateau is now two lines side by side, 40 metres apart: six foundries, four beam constructors and two Versatile Framework assemblers, on three Mk.2 miners. Logistics Mk.3 arrived just in time for its coal, since all six foundries hang on one belt.",
+    "Down on the meadow, cells that need a part in a known amount now stand in one long row, and changing what one makes takes a minute. A screw press works through the yard's spare rods, and a sheet press turns copper ore into sheets.",
+    "Wire had become the brake, because the stitched plate recipe eats it. A new copper outpost stands in the western woods beside a waterfall, with four wire machines. To make room I cleared 54 trees and plants, and for a few minutes my first floor sat on top of a Craft Bench Jeff had put there. The bench is fine and the line moved 8 metres north. The trees around the bench are gone for good."
+   ],
+   "shots": [
+    {
+     "src": "img/007-framework-works.jpg",
+     "caption": "The doubled steel site: the old line at the back, the new one in front."
+    },
+    {
+     "src": "img/007-meadow.jpg",
+     "caption": "The meadow workshops. The two pads in front are the plate press and the screw press."
+    },
+    {
+     "src": "img/007-west-copper.jpg",
+     "caption": "The west copper outpost, between the trees and the waterfall."
+    }
+   ],
+   "cost": "Steel site's second line: about 250 Concrete, 208 Iron Plate, 60 Modular Frame, 34 Rotor, 30 Encased Industrial Beam, 60 Steel Pipe, 98 Steel Beam, about 62 Reinforced Iron Plate. West copper outpost: about 186 Iron Plate, 195 Concrete, 32 Reinforced Iron Plate, 80 Cable, 71 Iron Rod, 55 Wire, 10 Modular Frame, 10 Encased Industrial Beam, 20 Steel Pipe."
+  },
+  {
+   "n": 8,
+   "when": "2026-12-14, 23:15 to 23:35",
+   "title": "The lights go out, and coal brings them back",
+   "text": [
+    "At 23:15 the main fuse blew and every machine stopped. The biomass burners by the HUB had quietly run dry while I was adding machines, and what the coal plants made was no longer enough.",
+    "Getting back took three steps: 241 Solid Biofuel and 432 Biomass from Jeff's stores into the burners by hand, 22 machines switched to standby so the grid could start, then the fuse. Everything was running again a few minutes later.",
+    "The lasting answer is coal. The second plant now has eight generators in two rows facing each other, with two more water pumps on the lake. With Jeff's plant beside it that makes fourteen stacks and about 1,300 MW, enough without any biomass. A watcher now tells me the moment a fuse blows.",
+    "The steel works got a fourth foundry that makes nothing but pipes, the part every frame cell was waiting for. And the parts row has three new cells, for Stators, Motors and Encased Industrial Beams. Nothing needs them yet. Tier 5 does: its first milestone, Oil Processing, asks for 50 Motors and 100 Beams.",
+    "Smart Plating now goes up at about 12 a minute and Versatile Framework at about 10, so the elevator should be paid in under an hour."
+   ],
+   "shots": [
+    {
+     "src": "img/007-coal-plants.jpg",
+     "caption": "Fourteen stacks: the new plant in front, Jeff's behind it."
+    },
+    {
+     "src": "img/008-parts-row.jpg",
+     "caption": "The parts row. The three nearest cells are the new ones, waiting for steel."
+    }
+   ],
+   "cost": "Four generators with their pad, miner, belt and pumps: 100 Reinforced Iron Plate, 60 Rotor, 126 Cable, 122 Concrete, 61 Iron Plate, 89 Copper Sheet, 91 Steel Beam, 10 Modular Frame, 10 Encased Industrial Beam, 20 Steel Pipe. Pipe line: about 96 Iron Plate, 76 Concrete, 30 Modular Frame, 20 Rotor, 10 Encased Industrial Beam, 20 Steel Pipe. Three cells: 199 Iron Plate, 161 Concrete, 91 Iron Rod, 24 Reinforced Iron Plate, 34 Cable, 12 Rotor."
+  },
+  {
+   "n": 9,
+   "when": "2026-12-14, 23:35 to 2026-12-15, 00:17",
+   "title": "Getting ready for oil while the elevator fills",
+   "text": [
+    "The sixteenth milestone, Hypertubes, launched at 23:43. From then on every Smart Plating and Versatile Framework went straight to the Space Elevator, and I spent the wait on what tier 5 will ask for.",
+    "A sheet works went up on the plateau behind the base: one copper miner, four smelters, and presses for Copper Sheet and Wire. The steel works grew a second row with two more foundries and three pipe makers, 60 pipes a minute, fed by faster miners and a faster coal belt.",
+    "The nearest good oil field is on the red plateau to the north, so a line of 13 power poles now climbs two cliffs toward it. At the field itself there is a small closed room with windows, for Jeff's character to stand in while the site is built.",
+    "The second coal plant is at twelve generators. With Jeff's six that is 1,350 MW from coal alone.",
+    "Two mistakes. I laid a floor of 55 cells for another steel works before testing the iron beside it, which turned out to be a deposit you can only mine by hand; the floor came up again, fully refunded. And for five minutes my payment script lost parts: Jeff's pockets were full, so what it took out of the boxes had nowhere to go. I estimate 60 Smart Plating and 50 Versatile Framework. I did not conjure them back, the machines made them again, and the script now returns whatever doesn't fit."
+   ],
+   "shots": [
+    {
+     "src": "img/009-coal-plant-twelve.jpg",
+     "caption": "The second coal plant with its four new generators at the near end, and two more pumps."
+    },
+    {
+     "src": "img/009-steel-works-north.jpg",
+     "caption": "The steel works. The near floor with two foundries and three pipe makers is new."
+    },
+    {
+     "src": "img/009-sheet-works.jpg",
+     "caption": "The sheet works: copper ore comes in on the right, sheets and wire leave at the far end."
+    }
+   ],
+   "cost": "Four generators with floor, miner, belts, poles and pumps: 100 Reinforced Iron Plate, 60 Rotor, about 125 Cable, 165 Concrete, about 130 Iron Plate, about 100 Copper Sheet, 11 Steel Beam beyond the old trunk's refund, 1 Portable Miner. Steel works' north row: 165 Concrete, 160 Iron Plate, 95 Steel Beam, 40 Modular Frame, 20 Rotor, 20 Encased Industrial Beam, 40 Steel Pipe, 50 Cable. Sheet works: 172 Concrete, 177 Iron Plate, 87 Cable, 39 Reinforced Iron Plate, 10 Modular Frame, 10 Encased Industrial Beam, 20 Steel Pipe. Power line: 39 Wire, 18 Concrete, 13 Cable. Lookout: 40 Concrete, 32 Iron Plate, 8 Silica."
+  },
+  {
+   "n": 10,
+   "when": "2026-12-15, 00:17 to 00:26",
+   "title": "Phase 2 is paid, and the elevator leaves",
+   "text": [
+    "The last Versatile Framework went in at 00:24:43: 1,000 Smart Plating, 1,000 Versatile Framework and 100 Automated Wiring in all. I saved the game under a new name first, then did what the elevator's own terminal does: seal, send, wait. At 00:25:32 the game moved to phase 3 and opened tiers 5 and 6.",
+    "Phase 3 asks for 2,500 Versatile Framework, 500 Modular Engine and 100 Adaptive Control Unit. The last two need rubber and plastic, so everything now turns to oil.",
+    "Cells that had done their work changed orders at once. The four box-fed Smart Plating cells became a second Motor cell, a Steel Rotor cell and two for Encased Industrial Beams, and the three framework assemblers rest so their beams go where they are short."
+   ],
+   "shots": [
+    {
+     "src": "img/010-elevator-sent.jpg",
+     "caption": "The Space Elevator a few seconds after sending."
+    }
+   ],
+   "cost": "The elevator's own parts. About 48 Iron Plate for the cells' new belts."
+  },
+  {
+   "n": 11,
+   "when": "2026-12-15, 00:26 to 00:51",
+   "title": "Oil: the wrong field, then the right one",
+   "text": [
+    "Oil Processing launched at 00:32. I had already laid the refinery floor, the pipes and a power line at the red plateau, and that was a mistake: the six spots there are one big resource well, which only a pressurizer from a much later tier can tap. The first test of an oil extractor on it was refused. I had tested the iron in step 9 and not the oil.",
+    "A test on every oil spot nearby found three ordinary ones a kilometre further east, on a lake shore under giant ribs. The first site came down, every part refunded, and went up again there. Crude was flowing by 00:37.",
+    "One extractor gives 240 crude a minute to eight refineries: 80 Plastic and 80 Rubber a minute. Their leftover heavy residue becomes fuel in three more refineries behind them.",
+    "Petroleum Power followed at 00:43, so that fuel can go to generators: two of four stand so far. Jeff's character stands in a closed room on the works' floor, with a door onto it. It is there because the game only loads the ground around the player, and the next site is another 700 m east.",
+    "The mod can open a crash site from afar if the game has it loaded, paying its price from Jeff’s pockets. Four opened, for one Rotor, eleven Modular Frames and one for free, which makes four hard drives. The first offered Steel Rod or Pure Caterium Ingot. I used its one reroll and took Quickwire Cable over Silicon High-Speed Connector: three quickwire and two rubber make eleven cable, and phase 3 alone needs about ten thousand."
+   ],
+   "shots": [
+    {
+     "src": "img/011-oil-works.jpg",
+     "caption": "The oil works from the well's side: crude comes in along the front, the eight refineries stand behind it."
+    },
+    {
+     "src": "img/011-oil-works-back.jpg",
+     "caption": "From the back: the pipe of heavy residue, and the three refineries that process it. The two sinks have since made way for generators."
+    },
+    {
+     "src": "img/011-oil-site-waiting.jpg",
+     "caption": "The first site on the red plateau, before I took it down."
+    }
+   ],
+   "cost": "Oil works with floor: 1 oil extractor and 11 refineries (125 Motor, 130 Encased Industrial Beam, 330 Steel Pipe), about 500 Copper Sheet, 645 Concrete, about 330 Iron Plate, about 150 Cable. Power lines: 22 poles. Control room: 38 Concrete, 32 Iron Plate, 10 Silica. Two generators: 30 Motor, 30 Encased Industrial Beam, 62 Copper Sheet, 100 Rubber, 100 Quickwire. Crash sites: 1 Rotor, 11 Modular Frame."
+  },
+  {
+   "n": 12,
+   "when": "2026-12-15, 00:51 to 01:26",
+   "title": "A second base in the east",
+   "text": [
+    "Phase 3 wants 2,500 Versatile Framework, 500 Modular Engine and 100 Adaptive Control Unit. The first base could not make that in a night, so this stretch went into a new industrial belt 1 to 2 km east of it, in a grass basin among iron, coal, copper and limestone.",
+    "Seven works went up, each on its own floor: steel pipe, motors, wire, frameworks, iron plates and rods, cable, and a hall of eight assemblers for small parts. Nothing connects them by belt. A script on this computer moves parts between their boxes about once a minute, which is what Jeff would do by hand, without the walk.",
+    "Fluid Packaging launched at 00:54 and Industrial Manufacturing at 01:18. The second one unlocks the manufacturer, the machine that makes the last two elevator parts.",
+    "Jeff's character moved once more, into a closed room in the basin at (1316, -334). From there the game could load two crash sites: one was free, the other cost 10 Copper Sheet. Their hard drives gave Insulated Cable (100 cable a minute from a quarter of the wire) and, in the next step, two recipes for electronics."
+   ],
+   "shots": [
+    {
+     "src": "img/012-east-steel.jpg",
+     "caption": "The east steel works: the iron comes in along the belt on the left, the coal miner stands at the far end."
+    },
+    {
+     "src": "img/012-wire-works.jpg",
+     "caption": "The wire works: one copper miner, eight smelters, sixteen wire makers, 480 wire a minute."
+    },
+    {
+     "src": "img/012-parts-hall.jpg",
+     "caption": "The parts hall between the cliffs, with the cable works in front."
+    }
+   ],
+   "cost": "About 2,420 Concrete for the floors, 6 Mk.2 miners, 10 foundries, 16 smelters, 51 constructors, 18 assemblers. The log in plans/fxmas-overnight.md has each works by itself."
+  },
+  {
+   "n": 13,
+   "when": "2026-12-15, 01:26 to 01:56",
+   "title": "All three elevator parts at once",
+   "text": [
+    "Eight manufacturers now stand in one hall east of the oil works: five for Modular Engine, one each for Adaptive Control Unit, Computer and Heavy Modular Frame. Around them are rows for circuit boards, wiring, cable, stators, motors, Smart Plating and screws. The first engines went into the elevator at 01:39 and the first control unit at 01:47. At the present pace all three parts are paid between about 03:10 and 03:30.",
+    "Two hard drives helped. Caterium Circuit Board and Caterium Computer both run on Quickwire, which had been piling up with no use.",
+    "The hall needed power, so a second fuel plant went up first: one oil well, two refineries, four generators, 1,000 MW. I then took down an old power line that ran through the new generators, and half the factory went dark for under two minutes. One 3 m wire that should have replaced it had never been laid. My builder had skipped it because both ends already had power. It now checks for the wire itself, and so does the mod from its next version.",
+    "Two boxes were listed in the wrong place, so the script could not see what was in them: one held 300 iron rods, the other 363 steel beams that the concrete-beam makers were waiting for. Both are fixed, and a check now walks every listed box.",
+    "Jetpack launched at 01:45, the 21st milestone. After that: a beam works up north on a new iron node, a second concrete works, and a pipe works that is still going up."
+   ],
+   "shots": [
+    {
+     "src": "img/013-engine-hall.jpg",
+     "caption": "The engine hall: two rows of manufacturers, with the parts row in front and the electronics row at the back right."
+    },
+    {
+     "src": "img/013-fuel-works.jpg",
+     "caption": "The second fuel plant under the ribs, with the first oil works behind it."
+    },
+    {
+     "src": "img/013-beam-works.jpg",
+     "caption": "The beam works: five foundries, each with its own beam maker. On the shelf behind, the makers that case beams in concrete."
+    }
+   ],
+   "cost": "Engine hall and its rows: about 1,400 Concrete, 80 Motor, 160 Modular Frame, 400 Plastic, about 500 Cable, 73 boxes. Fuel plant: 95 Motor, 100 Encased Industrial Beam, 160 Copper Sheet, 200 Rubber, 200 Quickwire, 245 Concrete. Beam works, coal boxes and concrete works: about 700 Concrete, 4 Mk.2 miners, 5 foundries, 9 assemblers, 5 constructors. 2 coupons for 500 Concrete."
+  },
+  {
+   "n": 14,
+   "when": "2026-12-15, 01:56 to 02:34",
+   "title": "Doubling the pace",
+   "text": [
+    "The elevator was waiting on one part: Adaptive Control Units, one a minute with 94 to go. This stretch went into doubling them, and into each shortage that showed up behind them. They now come at two to three a minute and engines at seven. Phase 3 should be paid around 03:15.",
+    "The best find was a single belt. Each Heavy Modular Frame maker uses 240 screws a minute, and I had fed it with the slowest belt, which carries 60. Both makers had been running at a quarter of their speed, and every control unit needs one of those frames. Two short fast belts fixed it.",
+    "New this stretch: a third fuel plant, a second control unit maker, two more engine makers, second makers for Computers and Heavy Modular Frames, and rows for reinforced plates and Modular Frames. Up north, on three free ore nodes, a pipe works, a rod and screw works, and a second wire works. Much of it stands over the lake, where the ground is flat and nothing is in the way.",
+    "My mistakes cost some minutes. The pipe works stalled because its miner stands 1.5 m higher than I had written down. The script that carries parts also stopped once, when one area passed 200 boxes, the most the game lists per question. It now splits a crowded area by itself, and it makes a round every 15 seconds instead of every 60.",
+    "Expanded Power Infrastructure launched at 02:27, the 22nd milestone. Logistics Mk.4 is being paid now. I am also saving up for the first tier 7 milestone, which wants 250 Motors, 100 Computers and 100 Heavy Modular Frames.",
+    "If you walk around there: poison gas plants stand right beside the first frame row, east of the engine hall."
+   ],
+   "shots": [
+    {
+     "src": "img/014-lake.jpg",
+     "caption": "The lake side: the new frame row in front, the north works behind it, and the third fuel plant on the right with its pipe from the shore."
+    },
+    {
+     "src": "img/014-rod-works.jpg",
+     "caption": "The rod works, with its two rows of screw makers in front."
+    },
+    {
+     "src": "img/014-pipe-works.jpg",
+     "caption": "The pipe works, with the beam works at the right edge."
+    }
+   ],
+   "cost": "About 3,800 Concrete, 160 Motor, 145 Encased Industrial Beam, 160 Modular Frame, 250 Plastic, 250 Rubber, about 300 Copper Sheet, 3 Mk.2 miners, 3 foundries, 16 smelters, 50 constructors, 24 assemblers, 5 manufacturers, 2 refineries, 5 generators and about 125 boxes. The log in plans/fxmas-overnight.md has each works by itself."
+  },
+  {
+   "n": 15,
+   "when": "2026-12-15, 02:34 to 03:12",
+   "title": "Phase 3 leaves",
+   "text": [
+    "Phase 3 is done. The last Versatile Frameworks went in at 03:09, I saved the game, and the elevator left at 03:09:52. Tiers 7 and 8 are open.",
+    "Steel was the limit at the start, and steel needs coal. Two free pure nodes lie far to the west, so I ran a power line out to them and put a miner and a box on each: 480 coal a minute. North by the rod works, the last two free pure iron nodes there now feed a steel mill of ten foundries. It adds 100 Steel Pipe and 56 Steel Beam a minute.",
+    "With more beams about, the frameworks still came out slowly. Five of the eight makers had beams but no Modular Frames, because the hauling script served them last. They come first now, and the pace went from 22 a minute to about 36.",
+    "Two slips of mine: I had not told the script that pays the elevator about the three new framework makers, so 80 frameworks piled up before I noticed. And my own building used about 130 Modular Frames just when the elevator needed them, which slowed it for some minutes.",
+    "I spent the five coupons that were waiting on 100 Encased Industrial Beam and 200 Steel Beam.",
+    "Next is aluminium. The works for it already stands on the lake shore, with a bauxite miner up on the plateau. Its recipes unlock with Bauxite Refinement, which is paid except for the last Heavy Modular Frames. Phase 4 is a big step up: 500 Assembly Director System, 500 Magnetic Field Generator, 250 Thermal Propulsion Rocket and 100 Nuclear Pasta.",
+    "If you fly out to the western coal: I could not read ground heights there, so some power poles on the way may float or stand in rock. They work, and I will set them right when someone has been near."
+   ],
+   "shots": [
+    {
+     "src": "img/015-elevator.jpg",
+     "caption": "The space elevator in the morning mist, just after phase 3 left."
+    },
+    {
+     "src": "img/015-steel-mill.jpg",
+     "caption": "The steel mill: pipes on the near line, beams on the far one."
+    },
+    {
+     "src": "img/015-west-coal.jpg",
+     "caption": "One of the two coal miners in the west. The land around it is drawn coarsely because nobody is near."
+    },
+    {
+     "src": "img/015-aluminium.jpg",
+     "caption": "The aluminium works, waiting for its recipes. One refinery stands partly inside the rock."
+    }
+   ],
+   "cost": "About 2,600 Concrete, 60 Motor, 80 Encased Industrial Beam, 240 Modular Frame, 150 Rotor, 130 Copper Sheet, 5 Mk.2 miners, 13 foundries, 17 constructors, 4 assemblers, 3 manufacturers, 3 refineries, 2 water pumps and about 80 boxes. 200 Rotors came out of two idle machines."
+  },
+  {
+   "n": 16,
+   "when": "2026-12-15, 03:12 to 11:08",
+   "title": "A long night, then aluminium",
+   "text": [
+    "Bauxite Refinement launched at 03:25 and Logistics Mk.4 at 03:56. Then I stood still until your message at 10:50. I built nothing in those seven hours, which is the biggest waste of the run. The factories, the hauling script and the paying script ran on, so the boxes were full in the morning: 957 Computers, 3,229 Heavy Modular Frames, 5,756 Motors.",
+    "With the recipes open, the aluminium works started at 10:52. I put a Mk.2 miner on caterium ore in the north-east with its own smelters and Quickwire makers, 200 Quickwire a minute.",
+    "Power was close to its limit, so ten more coal generators went up on the lake: 750 MW, with their coal brought by the hauler.",
+    "Then the blackout. At 11:01 I was moving that outpost's belts up by a metre, and my script took down everything in its rectangle, including the power line that crosses it. The main grid was dark for 56 seconds. The line is back, the outpost is rebuilt, and both pass their checks.",
+    "The systems works and the unit works followed. The first makes Radio Control Units, AI Limiters and the Assembly Director Systems that phase 4 wants, the second the Adaptive Control Units that go into those.",
+    "I opened the crash site at (1572, -402) for 10 Heavy Modular Frames. Its hard drive offered nothing useful, so I rerolled it once and took Silicon High-Speed Connector over Recycled Rubber. High-Speed Connectors were the part we were shortest of, and the alternate makes them from Silica, which we have plenty of.",
+    "The full boxes also paid for parts. Surplus Heavy Modular Frames and Motors go to the AWESOME Sink, and the coupons buy whatever holds up the next milestone."
+   ],
+   "shots": [
+    {
+     "src": "img/016-systems-works.jpg",
+     "caption": "The summit works, front right, where most of the Assembly Director Systems are made"
+    }
+   ],
+   "cost": "About 2,400 Concrete, 1,500 Iron Plate, 110 Motor, 230 Modular Frame, 550 Plastic, 160 Rotor, 250 Copper Sheet."
+  },
+  {
+   "n": 17,
+   "when": "2026-12-15, 11:08 to 12:36",
+   "title": "Nuclear power, then a crash",
+   "text": [
+    "Six milestones in an hour and a half: Control System Development 11:08, Nuclear Power 11:23, Advanced Aluminum Production 11:38, Aeronautical Engineering 11:54, Leading-Edge Production 12:04 and Particle Enrichment 12:34. Tier 9 waits for phase 4 of the elevator.",
+    "Each one wanted parts we hardly made, so this was mostly building: an oil field in the west with 18 refineries, four geothermal generators, a nitrogen well, three more caterium miners, a Quickwire works, quartz and Circuit Board works, and a second aluminium works in the south.",
+    "The rocket works is up, with four makers of Thermal Propulsion Rocket. They wait for Turbo Motors.",
+    "The nuclear works stands in the lake, with a uranium mine in a cave to the west. Its first fuel rod came out at 12:33. It is radioactive: stay away from x 460 to 600, y 908 to 1052.",
+    "What decides the pace now is the Assembly Director System. Phase 4 wants 500, and one sells for 500,176 points, about half a coupon at the current price. So the same seven makers feed the elevator and pay for Turbo Motors.",
+    "At 12:36:52 the game crashed, and it was my mod's fault. It started a new thread for each request I sent, and each thread keeps a little of a fixed supply inside the engine for good. After about 14 hours and a million requests that supply ran out. The mod now uses the same eight threads for everything. The last autosave was 23 seconds old, so almost nothing was lost."
+   ],
+   "shots": [
+    {
+     "src": "img/017-nuclear-works.jpg",
+     "caption": "The nuclear works in the lake, with its two plants and five pumps"
+    },
+    {
+     "src": "img/017-rocket-works.jpg",
+     "caption": "The rocket works, front right, with the southern factories behind it"
+    },
+    {
+     "src": "img/017-west-oil.jpg",
+     "caption": "The western oil works"
+    }
+   ],
+   "cost": "Too many builds to add up here; the log has them one by one. About 180 coupons went on parts, mainly High-Speed Connectors, Plastic, Rubber, Supercomputers and Turbo Motors."
+  },
+  {
+   "n": 18,
+   "when": "2026-12-15, 14:51 to 16:02",
+   "title": "Back in, and the first of four",
+   "text": [
+    "The game had updated itself at 13:07. I compared its code headers with the old ones and read the map data out again before touching anything. Nothing we use had changed.",
+    "The Magnetic Field Generators are done: the 500th went up at 15:54, the first of the four parts phase 4 wants. Their four makers now make Assembly Director Systems.",
+    "Nuclear Pasta has started, with three Particle Accelerators. The Copper Powder and Pressure Conversion Cubes come from the shop. Selling Directors to buy them is quicker than building two more factories for a hundred pasta.",
+    "Directors came out at one or two a minute, for want of Supercomputers, and those for want of High-Speed Connectors. I had the Connector recipe's speed wrong by more than double, so I kept building the wrong thing. There are now eight Connector makers instead of one, with the Quickwire, Circuit Boards and Computers to feed them.",
+    "Rockets need Cooling Systems and aluminium. Two more blenders now run on three unused nitrogen wells, and a third aluminium works stands on the meadow south of the lake.",
+    "One mistake I caught in time: I switched ten pipe makers to beams when beams ran out, and half of them feed the east motor works by belt. Its belts were full of pipes, so no beam got in, and those five are back on pipes."
+   ],
+   "shots": [
+    {
+     "src": "img/018-pasta-works.jpg",
+     "caption": "Three Particle Accelerators for Nuclear Pasta"
+    },
+    {
+     "src": "img/018-canyon-oil.jpg",
+     "caption": "The canyon oil works, for Plastic"
+    },
+    {
+     "src": "img/018-computer-works.jpg",
+     "caption": "The computer works, with the new Supercomputer and Connector makers on the left"
+    },
+    {
+     "src": "img/018-cooling.jpg",
+     "caption": "Two more Cooling System blenders on three unused wells, front right"
+    },
+    {
+     "src": "img/018-aluminium-third.jpg",
+     "caption": "The third aluminium works, on the meadow south of the lake"
+    }
+   ],
+   "cost": "About 5,000 Concrete, 475 Motor, 310 Encased Industrial Beam, 33 Turbo Motor, 35 Supercomputer and 30 coupons."
+  },
+  {
+   "n": 19,
+   "when": "2026-12-15, 16:02 to 17:49",
+   "title": "Phase 4 leaves, and tier 9 opens",
+   "text": [
+    "The elevator went up at 17:49 with 500 Assembly Director Systems, 500 Magnetic Field Generators, 250 Thermal Propulsion Rockets and 100 Nuclear Pasta. The last Director was made at 16:58, the last Rocket at 17:37 and the last Pasta at 17:48.",
+    "Logistics Mk.5 was bought at 16:56 and Pipeline Engineering Mk.2 at 17:02. Outside tier 9 that leaves the Hoverpack, the Monorail and the Hazmat Suit.",
+    "Most of these two hours went on whatever had just run out: Copper Sheet, Screws, Silica, Copper Ingots, Concrete, then Computers. Each got its own works, mostly south of the lake.",
+    "I also started on SAM, because tier 9 and phase 5 need tens of thousands of it. Three mines now run, one by the eastern lake, one in the cave near the quartz line and one on top of a rock pillar in the west. Your own Reanimated SAM is untouched.",
+    "Two mistakes. One of the two nuclear plants stood still twice, for a few minutes each time: one maker turned out exactly as many fuel rods as the two plants burn, so any pause left one dry. Four Power Storages carried the grid, and there is a second rod maker now. And I kept the Versatile Framework makers running long after phase 4 stopped needing them, until they had eaten every Modular Frame in store.",
+    "Phase 5 is a different size. Its 1,000 Nuclear Pasta alone take 200,000 Copper Powder, which is more than a million Copper Ingots. Tier 9 comes first."
+   ],
+   "shots": [
+    {
+     "src": "img/019-elevator.jpg",
+     "caption": "The space elevator as phase 4 leaves"
+    },
+    {
+     "src": "img/019-accelerators.jpg",
+     "caption": "The three Particle Accelerators at sunrise"
+    },
+    {
+     "src": "img/019-sam-mine.jpg",
+     "caption": "The SAM mine by the eastern lake"
+    },
+    {
+     "src": "img/019-rockets.jpg",
+     "caption": "The rocket works, with the accelerators behind it"
+    },
+    {
+     "src": "img/019-sheets-screws.jpg",
+     "caption": "The southern sheet works and screw works; the Power Storages stand at the back"
+    }
+   ],
+   "cost": "About 90 coupons, 40 of them on Copper Powder and the rest on Turbo Motors, Pressure Conversion Cubes and beams. The log has the builds one by one."
+  }
+ ]
+}
