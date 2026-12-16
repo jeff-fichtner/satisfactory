@@ -74,7 +74,7 @@ import { ROWS as SUMMIT_ROWS, SUPERCOMPUTER_BOX } from "./specs/summit-works.mjs
 import { ROWS as NUCLEAR_ROWS, PLANTS, ROD_BOXES as FUEL_ROD_BOXES, SULFUR_BOXES, URANIUM_BOX } from "./specs/nuclear-works.mjs";
 import { ROWS as NUCLEAR_NORTH_ROWS, PLANTS as NORTH_PLANTS, ROD_BOXES as NORTH_ROD_BOXES, SULFUR_BOX as NORTH_SULFUR_BOX } from "./specs/nuclear-north.mjs";
 import { CABLE_ROW, ROCKET_ROW, TURBO_BOX } from "./specs/rocket-works.mjs";
-import { COAL_BOXES as DIAMOND_COAL, CUBE_BOXES, CUBE_STORE, DIAMOND_BOXES, LIMESTONE_BOX, PASTA_BOXES, POWDER_BOXES, POWDER_STORE, ROWS as CUBE_ROWS } from "./specs/pasta-works.mjs";
+import { COAL_BOXES as DIAMOND_COAL, CUBE_BOXES, CUBE_STORE, DIAMOND_BOXES, LIMESTONE_BOX, PASTA_BOXES, PASTA_MACHINES, POWDER_BOXES, POWDER_STORE, ROWS as CUBE_ROWS } from "./specs/pasta-works.mjs";
 import { ROWS as MATTER_ROWS } from "./specs/matter-works.mjs";
 import { SULFUR_MINED } from "./specs/sulfur-summit.mjs";
 import { ROWS as QUANTUM_ROWS } from "./specs/quantum-works.mjs";
@@ -328,7 +328,8 @@ export const ROUTES = [
   ...to("Copper Ore", [FAR_COPPER, ORE_MEADOW, ORE_MESA, COPPER_MINED], 800, 1600, ...POWDER_ORE),
   // The pasta works' parts, from the boxes the shop's go into.
   ...to("Copper Powder", YARD.powder, 200, 800, ...POWDER_BOXES),
-  ...to("Pressure Conversion Cube", [CUBE_STORE, ...made("Pressure Conversion Cube")], 1, 4, ...CUBE_BOXES),
+  // An accelerator takes 50 and uses one a minute, so what it holds counts as stock and the cubes go round all of them.
+  ...to("Pressure Conversion Cube", [CUBE_STORE, ...made("Pressure Conversion Cube")], 3, 6, ...CUBE_BOXES).map((r, i) => ({ ...r, machine: PASTA_MACHINES[i] })),
   // The iron works' ore.
   ...to("Iron Ore", [[1267, 52.3, 155.7], [1285.7, 35, 155.4]], 1200, 2400, [1321, 172, 113]),
   // Plate press: what the cast line leaves over.

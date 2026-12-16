@@ -31,6 +31,7 @@ export const CUBE_BOXES = cubes.map(point);
 export const LIMESTONE_BOX = point(limestone);
 export const COAL_BOXES = coal.map(point);
 export const DIAMOND_BOXES = out.slice(0, DIAMONDS.length).map(point);
+export const PASTA_MACHINES = PASTA.map(point);
 export const PASTA_BOXES = out.slice(DIAMONDS.length).map(point);
 
 export default {
