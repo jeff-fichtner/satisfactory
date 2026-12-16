@@ -10,15 +10,15 @@
   },
   {
    "label": "Milestones bought of 42",
-   "value": "34"
+   "value": "39"
   },
   {
    "label": "Nuclear Pasta sent of 1,000, for phase 5",
-   "value": "0"
+   "value": "449"
   },
   {
    "label": "Grid capacity, MW",
-   "value": "15400"
+   "value": "72000"
   }
  ],
  "entries": [
@@ -490,6 +490,47 @@
     }
    ],
    "cost": "About 90 coupons, 40 of them on Copper Powder and the rest on Turbo Motors, Pressure Conversion Cubes and beams. The log has the builds one by one."
+  },
+  {
+   "n": 20,
+   "when": "2026-12-15, 17:49 to 23:05",
+   "title": "Most of tier 9 is bought, and every part of phase 5 is being made",
+   "text": [
+    "Four of tier 9's milestones went in order: Matter Conversion at 18:04, Quantum Encoding at 19:02, Spatial Energy Regulation at 21:08 and Peak Efficiency at 22:23. Three milestones are left in the whole game: Monorail, Hazmat Suit and Blueprints Mk.3.",
+    "Phase 5 asks for 1,000 Nuclear Pasta, 1,000 Biochemical Sculptors, 256 AI Expansion Servers and 200 Ballistic Warp Drives. All four have been in production since 21:42. The pasta is the slow one: four Particle Accelerators make it, and all four are doubled with Somersloops.",
+    "Power grew from 15 to 72 GW. Eight nuclear plants run at 250%, and two Alien Power Augmenters add a fifth on top.",
+    "Your character toured the map twice while you were away, for 48 Somersloops, 58 purple slugs and 4 hard drives. The Somersloops doubled whatever was slowest at the time. From the hard drives I took Cloudy Diamonds (12 Coal a Diamond instead of 20) and Inflated Pocket Dimension (more room in your bag).",
+    "My worst mistake: at 20:26 I found your character dead of radiation. I had carried 104 Uranium by way of their bag and left it there. They are back, with everything they carried, and I have kept radioactive parts out of that bag since.",
+    "You're better equipped: a Rifle with 345 rounds, a Jetpack and a Hoverpack. The Jetpack's best fuel is Ionized Fuel, with a fifth more thrust than Turbofuel at less than half the use, so I researched it and built a small works that packs it.",
+    "Your to-do list now plans for you. It shows one thing to do now and why, and puts that building's parts on the game's own list. Anything you pin yourself is left alone."
+   ],
+   "shots": [
+    {
+     "src": "img/020-encoders.jpg",
+     "caption": "Three Quantum Encoders, with the Dark Matter Crystal accelerators behind them"
+    },
+    {
+     "src": "img/020-pasta.jpg",
+     "caption": "The pasta works: four accelerators for Nuclear Pasta, two for Diamonds"
+    },
+    {
+     "src": "img/020-reactors.jpg",
+     "caption": "The eight nuclear plants"
+    },
+    {
+     "src": "img/020-augmenters.jpg",
+     "caption": "The two Alien Power Augmenters, beside the quantum works"
+    },
+    {
+     "src": "img/020-jet-fuel.jpg",
+     "caption": "The jet fuel works: Nitric Acid, Rocket Fuel, then Ionized Fuel"
+    },
+    {
+     "src": "img/020-panel.jpg",
+     "caption": "The to-do panel on the right, seen from the cave SAM mine at 21:43"
+    }
+   ],
+   "cost": "Two Alien Power Augmenters took 20 Somersloops. The three Quantum Encoders and three more pasta accelerators took 90 Turbo Motors, 90 Supercomputers and 75 Fused Modular Frames. The log has the builds one by one."
   }
  ]
 }
