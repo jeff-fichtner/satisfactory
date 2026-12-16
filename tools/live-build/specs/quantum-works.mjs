@@ -10,8 +10,9 @@ const DARK_AT = { part: "accelerator", x0: 1010, row: 880, P };
 const RESIDUE_AT = { part: "converter", x0: 1052, row: 832, P };
 const OSCILLATOR = { recipe: "Superposition Oscillator", most: 300, parts: [["Dark Matter Crystal", 24, 120], ["Crystal Oscillator", 4, 15], ["Alclad Aluminum Sheet", 36, 135]] };
 const PROCESSOR = { recipe: "Neural-Quantum Processor", most: 400, parts: [["Time Crystal", 25, 90], ["Supercomputer", 5, 18], ["Ficsite Trigon", 75, 270]] };
+const SERVER = { recipe: "AI Expansion Server", most: 256, parts: [["Magnetic Field Generator", 3, 10], ["Neural-Quantum Processor", 3, 10], ["Superposition Oscillator", 3, 10]] };
 const DARK = { recipe: "Dark Matter Crystal", most: 2000, parts: [["Diamonds", 40, 120]] };
-const encoders = boxFedRow([{ id: "encoder1", ...OSCILLATOR }, { id: "encoder2", ...PROCESSOR }], ENCODERS_AT);
+const encoders = boxFedRow([{ id: "encoder1", ...OSCILLATOR }, { id: "encoder2", ...PROCESSOR }, { id: "encoder3", ...SERVER }], ENCODERS_AT);
 const dark = boxFedRow([1, 2].map((i) => ({ id: `dark${i}`, ...DARK })), DARK_AT);
 const residue = boxFedRow([{ id: "residue1", recipe: "Dark Matter Residue", parts: [["Reanimated SAM", 50, 200]] }], RESIDUE_AT);
 
@@ -24,12 +25,10 @@ const joint = (id, x, y) => ({ id, part: "junction", x, y, z: P + 1.75, yaw: 0, 
 const LIGHT_Y = ENCODERS_AT.row - 26.2;
 const REST_Y = ENCODERS_AT.row + 25.5;
 const DARK_Y = DARK_AT.row - 16;
-// The floor has room for three encoders; both pipes have a joint at each one's place.
-const PLACES = [1, 2, 3].map((n) => ({ id: `encoder${n}`, x: ENCODERS_AT.x0 + 24 * (n - 1) }));
 const E = encoders.at;
 const BEND = 986;
-const light = [...PLACES.map(({ id, x }) => ({ id: `${id}_light`, x: x + 6 })), { id: "lightEast", x: PHOTONIC.x - 2 }];
-const rest = [...PLACES.map(({ id, x }) => ({ id: `${id}_rest`, x: x + 2 })), { id: "restEast", x: BEND }];
+const light = [...E.map(({ id, x }) => ({ id: `${id}_light`, x: x + 6 })), { id: "lightEast", x: PHOTONIC.x - 2 }];
+const rest = [...E.map(({ id, x }) => ({ id: `${id}_rest`, x: x + 2 })), { id: "restEast", x: BEND }];
 const along = (list) => list.slice(1).map(({ id }, i) => ({ id: `${list[i].id}_on`, from: `${list[i].id}.Connection1`, to: `${id}.Connection0` }));
 // Each accelerator takes its residue from a joint north of it; the Converter's comes in at the last one.
 const inlets = dark.at.map(({ id, x }) => ({ id: `${id}In`, x: x + 8 }));

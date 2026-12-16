@@ -37,6 +37,7 @@ const SOURCES = {
   // The elevator's Ballistic Warp Drives take 100 of it as Singularity Cells, which have to be made first.
   "Nuclear Pasta": { from: YARD.pasta, leave: 100 },
   "Superposition Oscillator": { from: YARD.superpositions },
+  "AI Expansion Server": { from: YARD.servers },
   "Biochemical Sculptor": { from: YARD.sculptors },
   "Neural-Quantum Processor": { from: YARD.processors },
   "Ballistic Warp Drive": { from: YARD.drives },

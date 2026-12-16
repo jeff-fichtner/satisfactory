@@ -8,7 +8,7 @@ const CONVERTERS_AT = { part: "converter", x0: 866, row: 880, P };
 const TRIGONS_AT = { part: "constructor", x0: 866, row: 826, P };
 const FICSITE = { recipe: "Ficsite Ingot", alternate: "Ficsite Ingot (Aluminum)", most: 1000, parts: [["Reanimated SAM", 120, 400, "Conveyor Belt Mk.2"], ["Aluminum Ingot", 240, 600, "Conveyor Belt Mk.3"]] };
 const TRIGON = { recipe: "Ficsite Trigon", most: 3000, parts: [["Ficsite Ingot", 24, 60]] };
-const CRYSTAL = { recipe: "Time Crystal", most: 600, parts: [["Diamonds", 24, 60]] };
+const CRYSTAL = { recipe: "Time Crystal", most: 600, parts: [["Diamonds", 60, 180]] };
 const converters = boxFedRow([{ id: "ficsite1", ...FICSITE }, { id: "crystal1", ...CRYSTAL }], CONVERTERS_AT);
 const trigons = boxFedRow([1, 2, 3].map((i) => ({ id: `trigon${i}`, ...TRIGON })), TRIGONS_AT);
 

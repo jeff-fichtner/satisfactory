@@ -89,9 +89,10 @@ const ROWS = [
   ...NUCLEAR_NORTH_ROWS,
   // Ahead of the Adaptive Control Unit makers, which draw on the same parts: the rockets and all that goes into them, and
   // the Radio Control Units.
+  // Diamonds go to the Time Crystals before the Dark Matter Crystals.
+  ...MATTER_ROWS,
   ...QUANTUM_ROWS,
   ...CUBE_ROWS,
-  ...MATTER_ROWS,
   ROCKET_ROW,
   ...DRIVE_ROWS,
   ...NITROGEN_ROWS,
@@ -203,6 +204,7 @@ export const YARD = {
   processors: made("Neural-Quantum Processor"),
   directors: made("Assembly Director System"),
   sculptors: made("Biochemical Sculptor"),
+  servers: made("AI Expansion Server"),
   scrap: [ALUMINIUM.scrap, SOUTH_ALUMINIUM.scrap, THIRD_ALUMINIUM.scrap, FOURTH_ALUMINIUM.scrap, FIFTH_ALUMINIUM.scrap],
   aluminium: made("Aluminum Ingot"),
   casing: made("Aluminum Casing"),
