@@ -1458,3 +1458,12 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
 - 22:54: the milestone rests and the steward pays only the elevator, as Monorail took every Steel Beam.
 - 23:01: Ionized Fuel researched (1 Hard Drive, 100 Power Shard, 200 Packaged Rocket Fuel). The shards came out of makers
   that stand idle (Stators, Radio Control Units, Alclad, Control Rods, the fuel bench) and four copper smelters.
+- 23:07: 62 Packaged Ionized Fuel (8 Power Shards, 62 Empty Fluid Tanks) in Jeff's bag and selected on the Jetpack.
+- 23:08-23:12: makers whose parts are in store for the last payments rest (Radio Control Units, Motors, Caterium Circuit
+  Boards and Computers, High-Speed Connectors, Directors, Cooling Systems and their feeders); the AI Expansion Servers are
+  paid in full. The shards and Somersloops of the resting Magnetic Field Generator, Adaptive Control Unit and Control Rod
+  makers came out; the Pressure Conversion Cube maker runs at 250%.
+- 23:10-23:21: the four pasta accelerators at 250% emptied the batteries from 240 to 103 in four minutes, so they run at
+  225%, a quarter of a cycle apart: 9 Nuclear Pasta a minute on a steady 46 GW.
+- 23:25: the Superposition Oscillator encoder, the photonic converter and the Crystal Oscillator makers rest; 54
+  oscillators are in store for the last Warp Drives.
