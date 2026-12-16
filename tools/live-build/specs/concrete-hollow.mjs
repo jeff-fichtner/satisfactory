@@ -7,7 +7,7 @@ const P = 106;
 const NODE = { x: 1200.8, y: -99.6, z: 104.5 };
 const PLACE = { part: "assembler", x0: 1146, row: -62, P };
 const row = boxFedRow([1, 2, 3, 4].map((i) => ({
-  id: `concrete${i}`, recipe: "Concrete", alternate: "Fine Concrete", most: 500, parts: [["Limestone", 100, 400], ["Silica", 30, 100]],
+  id: `concrete${i}`, recipe: "Concrete", alternate: "Fine Concrete", most: 20, parts: [["Limestone", 100, 400], ["Silica", 30, 100]],
 })), PLACE);
 
 export const MINED = [NODE.x - 16, NODE.y, NODE.z + 1];
