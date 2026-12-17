@@ -1499,3 +1499,8 @@ up any items i'm behind on … rip and awaken when 5hr usage resets … just go"
 - 00:26: 28 Somersloops and 12 Power Shards from the makers that rest lie in the yard box (-521, 2408, -37); 10 of the
   shards cost 10 coupons, which leaves 1.
 - 00:40: **Jeff made the last launch; the game marks the save completed.** 42 of 42 milestones, 81 of 120 MAM topics.
+- 2026-12-16 22:19: map markers for the whole run, at no cost: 82 added from `plans/fxmas-markers.json` by
+  `tools/live-build/markers.mjs` (80 New, 2 Hazards), 96 in all, every one off the compass, saved as fxmas_161226-221927.
+  The 14 from before are unchanged. Salvage Post West, Quartz Works and Sulfur Relay stay Planned: what stands there is
+  Jeff's own early camp, and the designed build has not started. Small rows beside a marked place have no marker of their own.
+  The poison gas marker's place comes from the earlier photos of the frame row, the others from the specs and the live game.
